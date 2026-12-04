@@ -1,6 +1,6 @@
 fastapi
 uvicorn
-sqlalchemy
+sqlalchemy>=2.0,<2.1
 pydantic
 python-dotenv
 google-genai
@@ -9,5 +9,6 @@ python-jose[cryptography]
 bcrypt
 python-docx
 psycopg2-binary
+psycopg[binary]
 reportlab
 email-validator
