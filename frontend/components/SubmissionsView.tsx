@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { ArrowLeft, FileText, Calendar, User, Trash2, Eye } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowLeft, FileText, Calendar, User, Trash2, Eye, Download } from 'lucide-react';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -43,99 +43,90 @@ export default function SubmissionsView({ students, submissions, onRefresh, onBa
     }, {});
 
     return (
-        <div className="animate-slide-up max-w-7xl mx-auto space-y-8">
+        <div className="animate-fade-in space-y-6">
             <button
                 onClick={onBack}
-                className="flex items-center gap-2 text-gray-500 hover:text-indigo-600 transition-colors font-medium"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-950 transition-colors"
             >
-                <ArrowLeft size={20} /> Retour au tableau de bord
+                <ArrowLeft size={15} strokeWidth={1.75} /> Retour au tableau de bord
             </button>
 
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-                <div className="flex justify-between items-center mb-6">
-                    <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-                        <FileText className="text-indigo-600" />
-                        Documents Déposés par les Étudiants
-                    </h2>
-                    <div className="flex gap-2">
-                        <button
-                            onClick={() => setFilterType('all')}
-                            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${filterType === 'all'
-                                ? 'bg-indigo-600 text-white'
-                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            <div className="bg-white rounded-xl border border-zinc-200 p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-zinc-200">
+                    <div>
+                        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-blue-700 mb-1">Archives</p>
+                        <h2 className="text-lg font-semibold text-zinc-950">Documents déposés</h2>
+                    </div>
+                    <div className="flex bg-zinc-100 p-1 rounded-lg border border-zinc-200/80 self-start sm:self-auto">
+                        {[
+                            { value: 'all', label: `Tous (${submissions.length})` },
+                            { value: 'E4_SITUATION', label: 'E4' },
+                            { value: 'E6_CR', label: 'E6' }
+                        ].map(tab => (
+                            <button
+                                key={tab.value}
+                                onClick={() => setFilterType(tab.value)}
+                                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
+                                    filterType === tab.value
+                                        ? 'bg-white text-zinc-950 shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
+                                        : 'text-zinc-500 hover:text-zinc-900'
                                 }`}
-                        >
-                            Tous ({submissions.length})
-                        </button>
-                        <button
-                            onClick={() => setFilterType('E4_SITUATION')}
-                            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${filterType === 'E4_SITUATION'
-                                ? 'bg-purple-600 text-white'
-                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                                }`}
-                        >
-                            E4
-                        </button>
-                        <button
-                            onClick={() => setFilterType('E6_CR')}
-                            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${filterType === 'E6_CR'
-                                ? 'bg-indigo-600 text-white'
-                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                                }`}
-                        >
-                            E6
-                        </button>
+                            >
+                                {tab.label}
+                            </button>
+                        ))}
                     </div>
                 </div>
 
                 {filteredSubmissions.length === 0 ? (
-                    <div className="text-center py-12 text-gray-400">
-                        <FileText size={48} className="mx-auto mb-4 opacity-50" />
-                        <p>Aucun document déposé pour le moment.</p>
+                    <div className="text-center py-12 text-zinc-400">
+                        <FileText size={32} strokeWidth={1.5} className="mx-auto mb-3 opacity-60" />
+                        <p className="text-sm text-zinc-500">Aucun document déposé pour le moment.</p>
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        {/* Liste des soumissions */}
-                        <div className="space-y-4 max-h-[600px] overflow-y-auto">
+                        <div className="space-y-3 max-h-[600px] overflow-y-auto pr-1">
                             {Object.keys(submissionsByStudent).map(studentId => {
                                 const studentSubs = submissionsByStudent[studentId];
                                 return (
-                                    <div key={studentId} className="border border-gray-200 rounded-xl p-4">
-                                        <h3 className="font-bold text-gray-900 mb-3 flex items-center gap-2">
-                                            <User size={18} className="text-indigo-600" />
-                                            {getStudentName(parseInt(studentId))}
-                                            <span className="text-xs bg-gray-100 px-2 py-1 rounded-full">
+                                    <div key={studentId} className="border border-zinc-200 rounded-xl p-4">
+                                        <h3 className="text-sm font-semibold text-zinc-950 mb-3 flex items-center justify-between">
+                                            <span className="inline-flex items-center gap-2">
+                                                <User size={15} strokeWidth={1.75} className="text-zinc-400" />
+                                                {getStudentName(parseInt(studentId))}
+                                            </span>
+                                            <span className="font-mono text-[11px] bg-zinc-100 border border-zinc-200 text-zinc-600 px-2 py-0.5 rounded">
                                                 {studentSubs.length} doc{studentSubs.length > 1 ? 's' : ''}
                                             </span>
                                         </h3>
-                                        <div className="space-y-2">
+                                        <div className="space-y-1.5">
                                             {studentSubs.map((sub: any) => (
-                                                <div
+                                                <button
                                                     key={sub.id}
+                                                    type="button"
                                                     onClick={() => setSelectedSubmission(sub)}
-                                                    className={`p-3 rounded-lg cursor-pointer transition-colors ${selectedSubmission?.id === sub.id
-                                                        ? 'bg-indigo-50 border-2 border-indigo-600'
-                                                        : 'bg-gray-50 hover:bg-gray-100 border-2 border-transparent'
-                                                        }`}
+                                                    className={`w-full text-left p-3 rounded-lg border transition-colors ${
+                                                        selectedSubmission?.id === sub.id
+                                                            ? 'bg-blue-50/60 border-blue-700'
+                                                            : 'bg-zinc-50/70 hover:bg-zinc-100/70 border-transparent'
+                                                    }`}
                                                 >
-                                                    <div className="flex justify-between items-start">
-                                                        <div className="flex-1">
-                                                            <p className="font-medium text-gray-900 text-sm">
-                                                                {sub.title}
-                                                            </p>
-                                                            <div className="flex items-center gap-3 mt-1 text-xs text-gray-500">
-                                                                <span className="flex items-center gap-1">
-                                                                    <Calendar size={12} />
+                                                    <div className="flex justify-between items-start gap-2">
+                                                        <div className="min-w-0">
+                                                            <p className="font-medium text-zinc-900 text-xs truncate">{sub.title}</p>
+                                                            <div className="flex items-center gap-3 mt-1 text-[11px] font-mono text-zinc-500">
+                                                                <span className="inline-flex items-center gap-1">
+                                                                    <Calendar size={11} strokeWidth={1.75} />
                                                                     {new Date(sub.date).toLocaleDateString()}
                                                                 </span>
-                                                                <span className="px-2 py-0.5 bg-white rounded-full text-xs font-medium">
+                                                                <span className="px-1.5 py-0.5 bg-white border border-zinc-200 rounded text-[10px] text-zinc-700">
                                                                     {sub.submission_type === 'E4_SITUATION' ? 'E4' : 'E6'}
                                                                 </span>
                                                             </div>
                                                         </div>
-                                                        <Eye size={16} className="text-gray-400" />
+                                                        <Eye size={14} strokeWidth={1.75} className="text-zinc-400 shrink-0 mt-0.5" />
                                                     </div>
-                                                </div>
+                                                </button>
                                             ))}
                                         </div>
                                     </div>
@@ -143,62 +134,56 @@ export default function SubmissionsView({ students, submissions, onRefresh, onBa
                             })}
                         </div>
 
-                        {/* Détail de la soumission sélectionnée */}
-                        <div className="bg-gray-50 rounded-xl p-6 border border-gray-200">
+                        <div className="bg-zinc-50 rounded-xl p-5 border border-zinc-200">
                             {selectedSubmission ? (
                                 <div className="space-y-4">
-                                    <div className="flex justify-between items-start">
+                                    <div className="flex justify-between items-start gap-3">
                                         <div>
-                                            <h3 className="text-xl font-bold text-gray-900">
-                                                {selectedSubmission.title}
-                                            </h3>
-                                            <p className="text-sm text-gray-500 mt-1">
+                                            <h3 className="text-base font-semibold text-zinc-950">{selectedSubmission.title}</h3>
+                                            <p className="text-xs text-zinc-500 mt-0.5">
                                                 Par {getStudentName(selectedSubmission.student_id)}
                                             </p>
                                         </div>
                                         <button
                                             onClick={() => handleDelete(selectedSubmission.id)}
-                                            className="text-red-600 hover:text-red-800 transition-colors"
+                                            className="p-1.5 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                            title="Supprimer"
                                         >
-                                            <Trash2 size={20} />
+                                            <Trash2 size={16} strokeWidth={1.75} />
                                         </button>
                                     </div>
 
-                                    <div className="flex items-center gap-4 text-sm text-gray-600">
-                                        <span className="flex items-center gap-1">
-                                            <Calendar size={16} />
+                                    <div className="flex items-center gap-3 text-xs font-mono text-zinc-500">
+                                        <span className="inline-flex items-center gap-1.5">
+                                            <Calendar size={13} strokeWidth={1.75} />
                                             {new Date(selectedSubmission.date).toLocaleDateString('fr-FR', {
                                                 day: 'numeric',
-                                                month: 'long',
+                                                month: 'short',
                                                 year: 'numeric'
                                             })}
                                         </span>
-                                        <span className="px-3 py-1 bg-white rounded-full text-xs font-medium">
+                                        <span className="px-2 py-0.5 bg-white border border-zinc-200 rounded text-[11px] text-zinc-700">
                                             {selectedSubmission.submission_type}
                                         </span>
                                     </div>
 
-                                    <div className="border-t border-gray-200 pt-4">
-                                        <h4 className="font-semibold text-gray-700 mb-2">Contenu / Fichier :</h4>
-
+                                    <div className="border-t border-zinc-200 pt-4 space-y-3">
                                         {selectedSubmission.file_url && (
-                                            <div className="mb-4">
-                                                <a
-                                                    href={`${API_URL}${selectedSubmission.file_url}`}
-                                                    download
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                    className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-bold text-sm transition-colors"
-                                                >
-                                                    <FileText size={16} /> Télécharger le document
-                                                </a>
-                                            </div>
+                                            <a
+                                                href={`${API_URL}${selectedSubmission.file_url}`}
+                                                download
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="inline-flex items-center gap-1.5 bg-blue-700 hover:bg-blue-800 text-white px-3.5 py-2 rounded-lg font-medium text-xs transition-colors"
+                                            >
+                                                <Download size={14} strokeWidth={1.75} /> Télécharger le document
+                                            </a>
                                         )}
 
                                         {selectedSubmission.content && (
-                                            <div className="bg-white rounded-lg p-4 border border-gray-100">
-                                                <p className="text-xs font-bold text-gray-400 uppercase mb-1">Message / Note :</p>
-                                                <pre className="whitespace-pre-wrap text-sm text-gray-700 font-sans">
+                                            <div className="bg-white rounded-lg p-4 border border-zinc-200">
+                                                <p className="font-mono text-[10px] font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Contenu</p>
+                                                <pre className="whitespace-pre-wrap text-xs text-zinc-700 font-sans leading-relaxed">
                                                     {selectedSubmission.content}
                                                 </pre>
                                             </div>
@@ -206,9 +191,9 @@ export default function SubmissionsView({ students, submissions, onRefresh, onBa
                                     </div>
                                 </div>
                             ) : (
-                                <div className="text-center py-12 text-gray-400">
-                                    <Eye size={48} className="mx-auto mb-4 opacity-50" />
-                                    <p>Sélectionnez un document pour voir les détails</p>
+                                <div className="text-center py-14 text-zinc-400">
+                                    <Eye size={28} strokeWidth={1.5} className="mx-auto mb-2.5 opacity-60" />
+                                    <p className="text-xs text-zinc-500">Sélectionnez un document pour afficher son aperçu.</p>
                                 </div>
                             )}
                         </div>

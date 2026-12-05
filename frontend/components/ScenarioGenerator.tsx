@@ -1,6 +1,5 @@
-
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Sparkles, Wand2, Copy, AlertCircle, Download } from 'lucide-react';
+import { ArrowLeft, Terminal, SlidersHorizontal, Copy, AlertCircle, Download, Play } from 'lucide-react';
 
 interface ScenarioGeneratorProps {
     onBack: () => void;
@@ -10,14 +9,13 @@ interface ScenarioGeneratorProps {
 
 export default function ScenarioGenerator({ onBack, blockType, students = [] }: ScenarioGeneratorProps) {
     const [topic, setTopic] = useState('');
-    const [scenarioType, setScenarioType] = useState('jeu_de_role_evenement'); // Default to Event
+    const [scenarioType, setScenarioType] = useState('jeu_de_role_evenement');
     const [generatedContent, setGeneratedContent] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [refineInstruction, setRefineInstruction] = useState('');
     const [refining, setRefining] = useState(false);
 
-    // New state for student loader
     const [selectedStudentId, setSelectedStudentId] = useState<number | null>(null);
     const [studentSubmissions, setStudentSubmissions] = useState<any[]>([]);
 
@@ -35,7 +33,7 @@ export default function ScenarioGenerator({ onBack, blockType, students = [] }: 
 
     const loadSubmission = (content: string) => {
         setTopic(content);
-        alert("Contenu chargé !");
+        alert("Contenu chargé.");
     };
 
     const handleGenerate = async () => {
@@ -52,8 +50,8 @@ export default function ScenarioGenerator({ onBack, blockType, students = [] }: 
                 body: JSON.stringify({
                     topic: topic,
                     document_type: scenarioType,
-                    category: 'NDRC', // Hardcoded for now
-                    duration_hours: 4 // Default
+                    category: 'NDRC',
+                    duration_hours: 4
                 })
             });
 
@@ -96,7 +94,7 @@ export default function ScenarioGenerator({ onBack, blockType, students = [] }: 
 
             const data = await response.json();
             setGeneratedContent(data.content);
-            setRefineInstruction(''); // Clear instruction after success
+            setRefineInstruction('');
         } catch (err: any) {
             console.error(err);
             setError(err.message);
@@ -107,14 +105,12 @@ export default function ScenarioGenerator({ onBack, blockType, students = [] }: 
 
     const copyToClipboard = () => {
         navigator.clipboard.writeText(generatedContent);
-        alert('Copié dans le presse-papier !');
+        alert('Copié dans le presse-papier.');
     };
 
     const handleExport = async (format: 'pdf' | 'docx') => {
         try {
             const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-
-            // Get student name if a student is selected
             const selectedStudent = students?.find(s => s.id === selectedStudentId);
             const studentName = selectedStudent?.name || "";
 
@@ -150,76 +146,87 @@ export default function ScenarioGenerator({ onBack, blockType, students = [] }: 
     };
 
     return (
-        <div className="max-w-4xl mx-auto animate-fade-in pb-20">
-            <button onClick={onBack} className="flex items-center gap-2 text-gray-500 hover:text-black mb-6 transition-colors">
-                <ArrowLeft size={18} /> Retour au tableau de bord
+        <div className="p-6 lg:p-8 max-w-4xl mx-auto animate-fade-in space-y-6">
+            <button
+                onClick={onBack}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-950 transition-colors"
+            >
+                <ArrowLeft size={15} strokeWidth={1.75} /> Retour
             </button>
 
-            <div className="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
-                <div className="bg-gradient-to-r from-purple-600 to-indigo-600 p-8 text-white relative overflow-hidden">
-                    <div className="absolute top-0 right-0 p-4 opacity-10">
-                        <Sparkles size={120} />
+            <div className="bg-white rounded-xl border border-zinc-200 shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
+                <div className="bg-tech-grid-dark px-6 py-6 text-white border-b border-zinc-800">
+                    <div className="flex items-center justify-between gap-4">
+                        <div>
+                            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-blue-400 mb-1">
+                                Moteur IA · Référentiel {blockType}
+                            </p>
+                            <h2 className="text-xl font-semibold tracking-[-0.02em] flex items-center gap-2.5">
+                                <Terminal size={18} strokeWidth={1.75} className="text-blue-400" />
+                                Générateur de scénarios {blockType}
+                            </h2>
+                            <p className="text-xs text-zinc-400 mt-1 max-w-xl">
+                                Produisez des sujets d&apos;examen structurés (contexte, rôle jury, objections) à partir d&apos;une fiche étudiante.
+                            </p>
+                        </div>
                     </div>
-                    <h2 className="text-2xl font-bold flex items-center gap-3 relative z-10">
-                        <Wand2 /> Générateur de Scénarios {blockType} (IA)
-                    </h2>
-                    <p className="text-purple-100 mt-2 relative z-10 max-w-xl">
-                        Créez instantanément des sujets d'examen officiels conformes au référentiel {blockType}.
-                    </p>
                 </div>
 
-                <div className="p-8">
-                    <div className="grid gap-6 md:grid-cols-2 mb-8">
+                <div className="p-6 space-y-6">
+                    <div className="grid gap-5 md:grid-cols-2">
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">Type de Sujet</label>
+                            <label className="block text-xs font-medium text-zinc-700 mb-1.5">Type de mise en situation</label>
                             <select
                                 value={scenarioType}
                                 onChange={(e) => setScenarioType(e.target.value)}
-                                className="w-full p-4 border border-gray-200 rounded-xl bg-gray-50 font-medium text-gray-900 focus:ring-2 focus:ring-purple-500 outline-none"
+                                className="w-full px-3 py-2 text-sm bg-white border border-zinc-200 rounded-lg text-zinc-950 focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15 outline-none"
                             >
-                                <option value="jeu_de_role_evenement">Situation B : Évènement Commercial</option>
-                                <option value="jeu_de_role">Situation A : Négociation Vente</option>
+                                <option value="jeu_de_role_evenement">Situation B : Évènement commercial</option>
+                                <option value="jeu_de_role">Situation A : Négociation vente</option>
                             </select>
                         </div>
-                        <div className="md:col-span-2">
-                            {/* Student Submission Loader */}
-                            {students && students.length > 0 && (
-                                <div className="mb-4 bg-purple-50 p-4 rounded-xl border border-purple-100">
-                                    <h4 className="font-bold text-purple-900 mb-2 flex items-center gap-2">
-                                        <Download size={16} /> Charger depuis une fiche étudiante
-                                    </h4>
-                                    <div className="flex gap-4">
+
+                        {students && students.length > 0 && (
+                            <div className="md:col-span-2 bg-zinc-50 p-4 rounded-xl border border-zinc-200 space-y-2.5">
+                                <h4 className="font-mono text-[11px] font-semibold text-zinc-600 uppercase tracking-[0.14em] flex items-center gap-1.5">
+                                    <Download size={13} strokeWidth={1.75} className="text-blue-700" />
+                                    Importer depuis une fiche déposée
+                                </h4>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <select
+                                        className="px-3 py-2 bg-white border border-zinc-200 rounded-lg text-xs text-zinc-800 outline-none focus:border-blue-700"
+                                        onChange={(e) => setSelectedStudentId(e.target.value ? parseInt(e.target.value) : null)}
+                                        value={selectedStudentId || ''}
+                                    >
+                                        <option value="">Sélectionner un étudiant...</option>
+                                        {students.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                                    </select>
+
+                                    {selectedStudentId && (
                                         <select
-                                            className="flex-1 p-2 border border-purple-200 rounded-lg text-sm"
-                                            onChange={(e) => setSelectedStudentId(parseInt(e.target.value))}
-                                            value={selectedStudentId || ''}
+                                            className="px-3 py-2 bg-white border border-zinc-200 rounded-lg text-xs text-zinc-800 outline-none focus:border-blue-700"
+                                            onChange={(e) => {
+                                                const sub = studentSubmissions.find(s => s.id === parseInt(e.target.value));
+                                                if (sub) loadSubmission(sub.content);
+                                            }}
                                         >
-                                            <option value="">-- Sélectionner un étudiant --</option>
-                                            {students.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                                            <option value="">Choisir une fiche...</option>
+                                            {studentSubmissions.map(s => <option key={s.id} value={s.id}>{s.title} ({s.date})</option>)}
                                         </select>
-
-                                        {selectedStudentId && (
-                                            <select
-                                                className="flex-1 p-2 border border-purple-200 rounded-lg text-sm"
-                                                onChange={(e) => {
-                                                    const sub = studentSubmissions.find(s => s.id === parseInt(e.target.value));
-                                                    if (sub) loadSubmission(sub.content);
-                                                }}
-                                            >
-                                                <option value="">-- Choisir une fiche --</option>
-                                                {studentSubmissions.map(s => <option key={s.id} value={s.id}>{s.title} ({s.date})</option>)}
-                                            </select>
-                                        )}
-                                    </div>
+                                    )}
                                 </div>
-                            )}
+                            </div>
+                        )}
 
-                            <label className="block text-sm font-bold text-gray-700 mb-2">Contenu de la Fiche Situation Étudiant / Contexte</label>
+                        <div className="md:col-span-2">
+                            <label className="block text-xs font-medium text-zinc-700 mb-1.5">
+                                Contexte / Fiche situation de l&apos;étudiant
+                            </label>
                             <textarea
-                                placeholder="Copiez-collez ici le contenu de la fiche situation de l'étudiant (Contexte, Produit, Cible, Objectifs...)"
+                                placeholder="Collez ici les éléments de la fiche situation (entreprise, offre, cible, objectifs, contraintes)..."
                                 value={topic}
                                 onChange={(e) => setTopic(e.target.value)}
-                                className="w-full p-4 border border-gray-200 rounded-xl bg-gray-50 font-medium text-gray-900 focus:ring-2 focus:ring-purple-500 outline-none h-40"
+                                className="w-full p-3.5 text-sm bg-white border border-zinc-200 rounded-lg text-zinc-950 placeholder:text-zinc-400 focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15 outline-none h-40 resize-y"
                             />
                         </div>
                     </div>
@@ -227,73 +234,87 @@ export default function ScenarioGenerator({ onBack, blockType, students = [] }: 
                     <button
                         onClick={handleGenerate}
                         disabled={loading || !topic}
-                        className={`w-full py-4 rounded-xl text-white font-bold text-lg shadow-lg flex items-center justify-center gap-3 transition-all ${loading ? 'bg-gray-400 cursor-not-allowed' : 'bg-gray-900 hover:bg-black hover:scale-[1.01]'}`}
+                        className={`w-full py-2.5 px-4 rounded-lg text-sm font-medium flex items-center justify-center gap-2 transition-colors ${
+                            loading || !topic
+                                ? 'bg-zinc-100 text-zinc-400 border border-zinc-200 cursor-not-allowed'
+                                : 'bg-blue-700 hover:bg-blue-800 text-white'
+                        }`}
                     >
                         {loading ? (
                             <>
-                                <span className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></span>
+                                <span className="animate-spin rounded-full h-4 w-4 border-2 border-zinc-400 border-t-transparent" />
                                 Génération en cours...
                             </>
                         ) : (
                             <>
-                                <Sparkles size={20} /> Générer le Sujet
+                                <Play size={14} strokeWidth={1.75} /> Générer le sujet {blockType}
                             </>
                         )}
                     </button>
 
                     {error && (
-                        <div className="mt-6 p-4 bg-red-50 text-red-600 rounded-xl flex items-center gap-3 border border-red-100">
-                            <AlertCircle size={20} />
+                        <div className="p-3.5 bg-red-50 text-red-700 rounded-lg flex items-center gap-2.5 border border-red-200 text-xs">
+                            <AlertCircle size={16} strokeWidth={1.75} className="shrink-0" />
                             <span>{error}</span>
                         </div>
                     )}
 
                     {generatedContent && (
-                        <div className="mt-10 animate-slide-up space-y-6">
-                            <div className="flex justify-between items-center">
-                                <h3 className="font-bold text-lg text-gray-800">Sujet Généré</h3>
+                        <div className="pt-6 border-t border-zinc-200 space-y-5 animate-fade-in">
+                            <div className="flex flex-wrap justify-between items-center gap-3">
+                                <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-zinc-500">
+                                    Sujet généré
+                                </h3>
                                 <div className="flex gap-2">
                                     <button
                                         onClick={() => handleExport('pdf')}
-                                        className="text-red-600 hover:text-red-800 font-medium text-sm flex items-center gap-1 bg-red-50 px-3 py-1.5 rounded-lg border border-red-100 hover:bg-red-100 transition-colors"
+                                        className="text-zinc-700 hover:text-zinc-950 font-medium text-xs inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-lg border border-zinc-200 hover:bg-zinc-50 transition-colors"
                                     >
-                                        <Download size={16} /> PDF
+                                        <Download size={13} strokeWidth={1.75} /> PDF
                                     </button>
                                     <button
                                         onClick={() => handleExport('docx')}
-                                        className="text-blue-600 hover:text-blue-800 font-medium text-sm flex items-center gap-1 bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-100 hover:bg-blue-100 transition-colors"
+                                        className="text-zinc-700 hover:text-zinc-950 font-medium text-xs inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-lg border border-zinc-200 hover:bg-zinc-50 transition-colors"
                                     >
-                                        <Download size={16} /> Word
+                                        <Download size={13} strokeWidth={1.75} /> Word
                                     </button>
-                                    <button onClick={copyToClipboard} className="text-purple-600 hover:text-purple-800 font-medium text-sm flex items-center gap-1 bg-purple-50 px-3 py-1.5 rounded-lg border border-purple-100 hover:bg-purple-100 transition-colors">
-                                        <Copy size={16} /> Copier
+                                    <button
+                                        onClick={copyToClipboard}
+                                        className="text-blue-700 hover:text-blue-900 font-medium text-xs inline-flex items-center gap-1.5 bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-200 hover:bg-blue-100/70 transition-colors"
+                                    >
+                                        <Copy size={13} strokeWidth={1.75} /> Copier
                                     </button>
                                 </div>
                             </div>
 
-                            <div className="bg-gray-50 p-6 rounded-xl border border-gray-200 font-mono text-sm whitespace-pre-wrap text-gray-800 shadow-inner max-h-[600px] overflow-y-auto">
+                            <div className="bg-zinc-50 p-5 rounded-xl border border-zinc-200 font-mono text-xs leading-relaxed whitespace-pre-wrap text-zinc-800 max-h-[540px] overflow-y-auto">
                                 {generatedContent}
                             </div>
 
-                            <div className="bg-purple-50 p-6 rounded-xl border border-purple-100 space-y-4">
-                                <h4 className="font-bold text-purple-900 flex items-center gap-2">
-                                    <Wand2 size={18} /> Affiner / Modifier le Sujet
+                            <div className="bg-zinc-50 p-4 rounded-xl border border-zinc-200 space-y-3">
+                                <h4 className="font-mono text-[11px] font-semibold text-zinc-600 uppercase tracking-[0.14em] flex items-center gap-1.5">
+                                    <SlidersHorizontal size={13} strokeWidth={1.75} className="text-blue-700" />
+                                    Itérer / ajuster le scénario
                                 </h4>
-                                <div className="flex gap-4">
+                                <div className="flex gap-2">
                                     <input
                                         type="text"
-                                        placeholder="Ex: Rends le client plus agressif, Ajoute une objection sur le prix..."
+                                        placeholder="Ex: Ajouter une objection tarifaire, rendre l'acheteur plus exigeant..."
                                         value={refineInstruction}
                                         onChange={(e) => setRefineInstruction(e.target.value)}
-                                        className="flex-1 p-3 border border-purple-200 rounded-lg focus:ring-2 focus:ring-purple-400 outline-none"
+                                        className="flex-1 px-3 py-2 text-xs bg-white border border-zinc-200 rounded-lg focus:border-blue-700 outline-none"
                                         onKeyDown={(e) => e.key === 'Enter' && handleRefine()}
                                     />
                                     <button
                                         onClick={handleRefine}
                                         disabled={refining || !refineInstruction}
-                                        className={`px-6 py-2 rounded-lg font-bold text-white transition-all ${refining ? 'bg-purple-400 cursor-not-allowed' : 'bg-purple-600 hover:bg-purple-700'}`}
+                                        className={`px-4 py-2 rounded-lg text-xs font-medium text-white transition-colors ${
+                                            refining || !refineInstruction
+                                                ? 'bg-zinc-300 cursor-not-allowed'
+                                                : 'bg-zinc-950 hover:bg-zinc-800'
+                                        }`}
                                     >
-                                        {refining ? 'Modification...' : 'Modifier'}
+                                        {refining ? 'Traitement...' : 'Appliquer'}
                                     </button>
                                 </div>
                             </div>

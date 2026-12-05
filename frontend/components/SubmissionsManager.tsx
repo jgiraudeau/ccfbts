@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
-    FileText, Search, Filter, Download, Eye,
-    CheckCircle, Clock, AlertTriangle, User,
-    Calendar, ChevronRight, ExternalLink
+    FileText, Search, Eye, CheckCircle2, Clock,
+    AlertCircle, User, Calendar, ExternalLink, X
 } from 'lucide-react';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
@@ -88,7 +87,7 @@ export default function SubmissionsManager() {
             if (response.ok) {
                 setShowReviewModal(false);
                 fetchSubmissions();
-                alert('Évaluation enregistrée ! ✅');
+                alert('Évaluation enregistrée.');
             }
         } catch (error) {
             console.error('Error submitting review:', error);
@@ -99,7 +98,7 @@ export default function SubmissionsManager() {
     const formatDate = (dateString: string) => {
         return new Date(dateString).toLocaleDateString('fr-FR', {
             day: '2-digit',
-            month: 'long',
+            month: 'short',
             year: 'numeric',
             hour: '2-digit',
             minute: '2-digit'
@@ -108,19 +107,19 @@ export default function SubmissionsManager() {
 
     const getStatusStyle = (status: string) => {
         switch (status) {
-            case 'approved': return 'bg-emerald-100 text-emerald-700 border-emerald-200';
-            case 'rejected': return 'bg-red-100 text-red-700 border-red-200';
-            case 'reviewed': return 'bg-blue-100 text-blue-700 border-blue-200';
-            default: return 'bg-amber-100 text-amber-700 border-amber-200';
+            case 'approved': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+            case 'rejected': return 'bg-red-50 text-red-700 border-red-200';
+            case 'reviewed': return 'bg-blue-50 text-blue-700 border-blue-200';
+            default: return 'bg-amber-50 text-amber-700 border-amber-200';
         }
     };
 
     const getStatusIcon = (status: string) => {
         switch (status) {
-            case 'approved': return <CheckCircle size={14} />;
-            case 'rejected': return <AlertTriangle size={14} />;
-            case 'reviewed': return <Eye size={14} />;
-            default: return <Clock size={14} />;
+            case 'approved': return <CheckCircle2 size={12} strokeWidth={1.75} />;
+            case 'rejected': return <AlertCircle size={12} strokeWidth={1.75} />;
+            case 'reviewed': return <Eye size={12} strokeWidth={1.75} />;
+            default: return <Clock size={12} strokeWidth={1.75} />;
         }
     };
 
@@ -135,176 +134,176 @@ export default function SubmissionsManager() {
         return matchesSearch && matchesStatus;
     });
 
+    const reviewStatusOptions = [
+        { id: 'reviewed', label: 'Relu', icon: Eye, activeClass: 'bg-blue-50 border-blue-700 text-blue-700' },
+        { id: 'approved', label: 'Approuvé', icon: CheckCircle2, activeClass: 'bg-emerald-50 border-emerald-600 text-emerald-700' },
+        { id: 'rejected', label: 'À reprendre', icon: AlertCircle, activeClass: 'bg-red-50 border-red-600 text-red-700' }
+    ];
+
     return (
-        <div className="min-h-screen bg-slate-50 p-8">
-            <div className="max-w-7xl mx-auto">
-                <div className="mb-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-                    <div>
-                        <h1 className="text-4xl font-black text-gray-900 tracking-tight">Documents Déposés</h1>
-                        <p className="text-gray-500 mt-2 text-lg font-medium">Consultez et évaluez les travaux de vos élèves</p>
-                    </div>
-
-                    <div className="flex bg-white p-1 rounded-2xl shadow-sm border border-gray-100">
-                        {['all', 'pending', 'reviewed', 'approved'].map((status) => (
-                            <button
-                                key={status}
-                                onClick={() => setStatusFilter(status)}
-                                className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${statusFilter === status
-                                        ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-100'
-                                        : 'text-gray-400 hover:text-gray-600'
-                                    }`}
-                            >
-                                {status === 'all' ? 'Tous' : status === 'pending' ? 'À corriger' : status === 'reviewed' ? 'Relus' : 'Approuvés'}
-                            </button>
-                        ))}
-                    </div>
+        <div className="p-6 lg:p-8 max-w-6xl mx-auto space-y-6 animate-fade-in">
+            {/* Header */}
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-zinc-200 pb-5">
+                <div>
+                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-blue-700 mb-1">
+                        Correction &amp; archivage
+                    </p>
+                    <h1 className="text-2xl font-semibold tracking-[-0.025em] text-zinc-950">
+                        Documents déposés
+                    </h1>
+                    <p className="text-sm text-zinc-500 mt-1">
+                        Consultez, notez et validez les livrables remis par vos élèves.
+                    </p>
                 </div>
 
-                {/* Search and Filters */}
-                <div className="bg-white rounded-[2rem] shadow-xl shadow-gray-100 border border-gray-50 p-6 mb-8">
-                    <div className="relative">
-                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-                        <input
-                            type="text"
-                            placeholder="Rechercher un élève, un document ou un titre..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full pl-12 pr-4 py-4 bg-gray-50 rounded-2xl border-2 border-transparent focus:border-indigo-600 focus:bg-white transition-all font-bold text-gray-700 outline-none"
-                        />
-                    </div>
+                <div className="flex bg-zinc-100 p-1 rounded-lg border border-zinc-200/80 self-start md:self-auto">
+                    {['all', 'pending', 'reviewed', 'approved'].map((status) => (
+                        <button
+                            key={status}
+                            onClick={() => setStatusFilter(status)}
+                            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
+                                statusFilter === status
+                                    ? 'bg-white text-zinc-950 shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
+                                    : 'text-zinc-500 hover:text-zinc-900'
+                            }`}
+                        >
+                            {status === 'all' ? 'Tous' : status === 'pending' ? 'À corriger' : status === 'reviewed' ? 'Relus' : 'Approuvés'}
+                        </button>
+                    ))}
                 </div>
-
-                {loading ? (
-                    <div className="flex flex-col items-center justify-center py-24">
-                        <div className="w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mb-4"></div>
-                        <p className="text-gray-500 font-bold uppercase tracking-widest text-xs">Chargement des documents...</p>
-                    </div>
-                ) : (
-                    <div className="space-y-4">
-                        {filteredSubmissions.length === 0 ? (
-                            <div className="text-center py-24 bg-white rounded-[3rem] shadow-xl shadow-gray-100 border-2 border-dashed border-gray-100">
-                                <FileText size={48} className="mx-auto text-gray-200 mb-4" />
-                                <h2 className="text-2xl font-black text-gray-900 mb-2">Aucun document</h2>
-                                <p className="text-gray-400 font-medium">Aucune soumission ne correspond à vos critères.</p>
-                            </div>
-                        ) : (
-                            <div className="grid grid-cols-1 gap-4">
-                                {filteredSubmissions.map((submission) => (
-                                    <div
-                                        key={submission.id}
-                                        className="bg-white rounded-[2rem] p-6 shadow-sm border border-transparent hover:border-indigo-100 hover:shadow-xl hover:shadow-indigo-50/50 transition-all group"
-                                    >
-                                        <div className="flex flex-col lg:flex-row lg:items-center gap-6">
-                                            {/* Info Document */}
-                                            <div className="flex-1 min-w-0">
-                                                <div className="flex items-center gap-3 mb-2">
-                                                    <div className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-tighter border flex items-center gap-1.5 ${getStatusStyle(submission.status)}`}>
-                                                        {getStatusIcon(submission.status)}
-                                                        {submission.status === 'pending' ? 'En attente' :
-                                                            submission.status === 'reviewed' ? 'Relu' :
-                                                                submission.status === 'approved' ? 'Approuvé' : 'À refaire'}
-                                                    </div>
-                                                    <span className="text-xs text-gray-400 font-bold uppercase tracking-widest">
-                                                        {submission.deadline_title || 'Sans échéance'}
-                                                    </span>
-                                                </div>
-                                                <h3 className="text-xl font-black text-gray-900 truncate group-hover:text-indigo-600 transition-colors">
-                                                    {submission.file_name || 'Document sans nom'}
-                                                </h3>
-                                                <div className="flex items-center gap-4 mt-3">
-                                                    <div className="flex items-center gap-2 text-sm">
-                                                        <div className="w-6 h-6 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600">
-                                                            <User size={12} />
-                                                        </div>
-                                                        <span className="font-bold text-gray-700">{submission.student_name}</span>
-                                                    </div>
-                                                    <div className="flex items-center gap-2 text-sm text-gray-400">
-                                                        <Calendar size={14} />
-                                                        <span className="font-medium">{formatDate(submission.submitted_at)}</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            {/* Note & Feedback Quick View */}
-                                            {submission.grade !== null && (
-                                                <div className="lg:px-8 border-l border-gray-100 hidden xl:block">
-                                                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Note</p>
-                                                    <p className="text-2xl font-black text-indigo-600">{submission.grade}<span className="text-xs text-gray-300">/20</span></p>
-                                                </div>
-                                            )}
-
-                                            {/* Actions */}
-                                            <div className="flex items-center gap-3 lg:ml-auto">
-                                                {submission.file_url && (
-                                                    <a
-                                                        href={`${API_URL}${submission.file_url}`}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="p-4 bg-gray-50 text-gray-400 rounded-2xl hover:bg-indigo-50 hover:text-indigo-600 transition-all"
-                                                        title="Ouvrir le document"
-                                                    >
-                                                        <ExternalLink size={20} />
-                                                    </a>
-                                                )}
-                                                <button
-                                                    onClick={() => handleReview(submission)}
-                                                    className="px-6 py-4 bg-gray-900 text-white font-bold rounded-2xl hover:bg-indigo-600 shadow-lg shadow-gray-200 hover:shadow-indigo-100 transition-all flex items-center gap-2"
-                                                >
-                                                    <Eye size={18} />
-                                                    {submission.grade !== null ? 'Modifier' : 'Évaluer'}
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-                )}
             </div>
+
+            {/* Recherche */}
+            <div className="relative">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" size={16} strokeWidth={1.75} />
+                <input
+                    type="text"
+                    placeholder="Rechercher un étudiant, un document ou une échéance..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2.5 bg-white rounded-xl border border-zinc-200 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15 outline-none transition-all"
+                />
+            </div>
+
+            {loading ? (
+                <div className="flex flex-col items-center justify-center py-20">
+                    <div className="w-6 h-6 border-2 border-blue-700 border-t-transparent rounded-full animate-spin mb-3" />
+                    <p className="text-xs font-mono text-zinc-500 uppercase tracking-wider">Chargement...</p>
+                </div>
+            ) : filteredSubmissions.length === 0 ? (
+                <div className="text-center py-14 bg-white rounded-xl border border-dashed border-zinc-300">
+                    <FileText size={30} strokeWidth={1.5} className="mx-auto text-zinc-300 mb-3" />
+                    <h2 className="text-sm font-semibold text-zinc-900 mb-1">Aucun document</h2>
+                    <p className="text-xs text-zinc-500">Aucune soumission ne correspond aux filtres actifs.</p>
+                </div>
+            ) : (
+                <div className="space-y-3">
+                    {filteredSubmissions.map((submission) => (
+                        <div
+                            key={submission.id}
+                            className="bg-white rounded-xl p-5 border border-zinc-200 hover:border-zinc-300 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                        >
+                            <div className="flex flex-col lg:flex-row lg:items-center gap-4">
+                                <div className="flex-1 min-w-0">
+                                    <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                                        <span className={`px-2 py-0.5 rounded-md text-[11px] font-medium border inline-flex items-center gap-1.5 ${getStatusStyle(submission.status)}`}>
+                                            {getStatusIcon(submission.status)}
+                                            {submission.status === 'pending' ? 'En attente' :
+                                                submission.status === 'reviewed' ? 'Relu' :
+                                                    submission.status === 'approved' ? 'Approuvé' : 'À reprendre'}
+                                        </span>
+                                        <span className="font-mono text-[11px] text-zinc-400">
+                                            {submission.deadline_title || 'Sans échéance'}
+                                        </span>
+                                    </div>
+                                    <h3 className="text-sm font-semibold text-zinc-950 truncate">
+                                        {submission.file_name || 'Document sans nom'}
+                                    </h3>
+                                    <div className="flex flex-wrap items-center gap-4 mt-2 text-xs text-zinc-500">
+                                        <span className="inline-flex items-center gap-1.5 font-medium text-zinc-700">
+                                            <User size={13} strokeWidth={1.75} className="text-zinc-400" />
+                                            {submission.student_name}
+                                        </span>
+                                        <span className="inline-flex items-center gap-1.5 font-mono text-[11px]">
+                                            <Calendar size={12} strokeWidth={1.75} className="text-zinc-400" />
+                                            {formatDate(submission.submitted_at)}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                {submission.grade !== null && (
+                                    <div className="lg:px-5 lg:border-l border-zinc-200">
+                                        <p className="font-mono text-[10px] text-zinc-400 uppercase tracking-wider">Note</p>
+                                        <p className="font-mono text-lg font-semibold text-zinc-950 tabular-nums">
+                                            {submission.grade}<span className="text-xs font-normal text-zinc-400">/20</span>
+                                        </p>
+                                    </div>
+                                )}
+
+                                <div className="flex items-center gap-2 lg:ml-auto">
+                                    {submission.file_url && (
+                                        <a
+                                            href={`${API_URL}${submission.file_url}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="p-2 bg-white border border-zinc-200 text-zinc-600 rounded-lg hover:bg-zinc-50 hover:text-zinc-950 transition-colors"
+                                            title="Ouvrir le document"
+                                        >
+                                            <ExternalLink size={15} strokeWidth={1.75} />
+                                        </a>
+                                    )}
+                                    <button
+                                        onClick={() => handleReview(submission)}
+                                        className="px-3.5 py-2 bg-zinc-950 text-white text-xs font-medium rounded-lg hover:bg-zinc-800 transition-colors inline-flex items-center gap-1.5"
+                                    >
+                                        <Eye size={14} strokeWidth={1.75} />
+                                        {submission.grade !== null ? 'Modifier' : 'Évaluer'}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            )}
 
             {/* Modal de notation */}
             {showReviewModal && selectedSubmission && (
-                <div className="fixed inset-0 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4">
-                    <div className="bg-white rounded-[2.5rem] shadow-2xl max-w-lg w-full p-10 animate-in zoom-in duration-300">
-                        <div className="flex items-center gap-4 mb-8">
-                            <div className="p-3 bg-indigo-600 rounded-2xl text-white">
-                                <FileText size={24} />
-                            </div>
+                <div className="fixed inset-0 bg-zinc-950/50 backdrop-blur-[2px] flex items-center justify-center z-[100] p-4">
+                    <div className="bg-white rounded-xl border border-zinc-200 shadow-xl max-w-md w-full overflow-hidden">
+                        <div className="px-6 py-4 border-b border-zinc-200 flex items-center justify-between">
                             <div>
-                                <h2 className="text-2xl font-black text-gray-900 leading-tight">Évaluer le Document</h2>
-                                <p className="text-gray-400 text-sm font-bold uppercase tracking-widest mt-1">
-                                    {selectedSubmission.student_name}
-                                </p>
+                                <h2 className="text-base font-semibold text-zinc-950">Évaluer le document</h2>
+                                <p className="text-xs text-zinc-500 mt-0.5">{selectedSubmission.student_name}</p>
                             </div>
+                            <button onClick={() => setShowReviewModal(false)} className="p-1.5 text-zinc-400 hover:text-zinc-700 rounded-lg hover:bg-zinc-100">
+                                <X size={16} strokeWidth={1.75} />
+                            </button>
                         </div>
 
-                        <div className="space-y-6">
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] pl-1">Statut de la correction</label>
-                                <div className="grid grid-cols-3 gap-3">
-                                    {[
-                                        { id: 'reviewed', label: 'Relu', icon: Eye, color: 'blue' },
-                                        { id: 'approved', label: 'Approuvé', icon: CheckCircle, color: 'emerald' },
-                                        { id: 'rejected', label: 'À refaire', icon: AlertTriangle, color: 'red' }
-                                    ].map((s) => (
+                        <div className="p-6 space-y-4">
+                            <div>
+                                <label className="block text-xs font-medium text-zinc-700 mb-2">Statut</label>
+                                <div className="grid grid-cols-3 gap-2">
+                                    {reviewStatusOptions.map((s) => (
                                         <button
                                             key={s.id}
+                                            type="button"
                                             onClick={() => setReviewData({ ...reviewData, status: s.id })}
-                                            className={`flex flex-col items-center gap-2 p-4 rounded-2xl border-2 transition-all ${reviewData.status === s.id
-                                                    ? `bg-${s.color}-50 border-${s.color}-600 text-${s.color}-700`
-                                                    : 'border-gray-50 bg-gray-50 text-gray-400 hover:border-gray-200'
-                                                }`}
+                                            className={`flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-lg border text-xs font-medium transition-colors ${
+                                                reviewData.status === s.id
+                                                    ? s.activeClass
+                                                    : 'border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50'
+                                            }`}
                                         >
-                                            <s.icon size={20} />
-                                            <span className="text-[10px] font-black uppercase tracking-tighter">{s.label}</span>
+                                            <s.icon size={15} strokeWidth={1.75} />
+                                            <span>{s.label}</span>
                                         </button>
                                     ))}
                                 </div>
                             </div>
 
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] pl-1">Note (facultatif)</label>
+                            <div>
+                                <label className="block text-xs font-medium text-zinc-700 mb-1.5">Note (facultatif)</label>
                                 <div className="relative">
                                     <input
                                         type="number"
@@ -313,36 +312,36 @@ export default function SubmissionsManager() {
                                         step="0.5"
                                         value={reviewData.grade}
                                         onChange={(e) => setReviewData({ ...reviewData, grade: e.target.value })}
-                                        className="w-full px-5 py-4 bg-gray-50 rounded-2xl border-2 border-transparent focus:border-indigo-600 focus:bg-white transition-all font-black text-2xl text-gray-700 outline-none"
-                                        placeholder="--"
+                                        className="w-full px-3 py-2 text-sm font-mono bg-white border border-zinc-200 rounded-lg focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15 outline-none"
+                                        placeholder="15.5"
                                     />
-                                    <span className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-300 font-black text-xl">/ 20</span>
+                                    <span className="absolute right-3.5 top-1/2 -translate-y-1/2 font-mono text-xs text-zinc-400">/ 20</span>
                                 </div>
                             </div>
 
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] pl-1">Commentaires & Feedback</label>
+                            <div>
+                                <label className="block text-xs font-medium text-zinc-700 mb-1.5">Commentaire</label>
                                 <textarea
                                     value={reviewData.feedback}
                                     onChange={(e) => setReviewData({ ...reviewData, feedback: e.target.value })}
-                                    className="w-full px-5 py-4 bg-gray-50 rounded-2xl border-2 border-transparent focus:border-indigo-600 focus:bg-white transition-all font-bold text-gray-700 outline-none min-h-[120px] resize-none"
-                                    placeholder="Quels sont les points d'amélioration ?"
+                                    className="w-full px-3 py-2 text-sm bg-white border border-zinc-200 rounded-lg focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15 outline-none min-h-[100px] resize-none"
+                                    placeholder="Points forts et axes d'amélioration..."
                                 />
                             </div>
                         </div>
 
-                        <div className="flex gap-4 mt-10">
+                        <div className="px-6 py-4 bg-zinc-50 border-t border-zinc-200 flex justify-end gap-2">
                             <button
                                 onClick={() => setShowReviewModal(false)}
-                                className="flex-1 px-8 py-4 bg-gray-50 text-gray-400 font-black rounded-2xl hover:bg-gray-100 transition-all uppercase tracking-widest text-xs"
+                                className="px-4 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-200 rounded-lg hover:bg-zinc-50"
                             >
                                 Annuler
                             </button>
                             <button
                                 onClick={submitReview}
-                                className="flex-[1.5] px-8 py-4 bg-indigo-600 text-white font-black rounded-2xl hover:bg-indigo-700 shadow-xl shadow-indigo-100 transition-all uppercase tracking-widest text-xs"
+                                className="px-4 py-2 text-xs font-medium bg-blue-700 text-white rounded-lg hover:bg-blue-800"
                             >
-                                Valider la Correction
+                                Enregistrer
                             </button>
                         </div>
                     </div>

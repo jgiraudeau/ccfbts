@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from 'react';
-import { User, Lock, Users, School, Shield, Sparkles } from 'lucide-react';
+import { User, Lock, Users, Briefcase, ShieldCheck, ClipboardCheck, LineChart, Terminal, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import BrandLogo from './BrandLogo';
 
 interface LoginPageProps {
     onTeacherLogin: (user: any) => void;
@@ -101,284 +102,346 @@ export default function LoginPage({ onTeacherLogin, onStudentLogin }: LoginPageP
         } catch (err) { alert("Erreur d'authentification"); }
     };
 
-    return (
-        <div className="min-h-screen bg-slate-50 flex overflow-hidden">
-            {/* Colonne Marketing (Gauche) */}
-            <div className="hidden mt-4 ml-4 mb-4 lg:flex lg:w-5/12 bg-gradient-to-br from-indigo-800 via-indigo-700 to-purple-800 rounded-3xl text-white p-12 flex-col justify-between relative shadow-2xl overflow-hidden shadow-indigo-500/20">
-                {/* Decorative background elements */}
-                <div className="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 rounded-full bg-white opacity-5 blur-3xl"></div>
-                <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-purple-400 opacity-20 blur-3xl"></div>
-                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-indigo-500/20 rounded-full blur-[100px] mix-blend-screen pointer-events-none"></div>
+    const inputClass =
+        "w-full pl-10 pr-3.5 py-2.5 bg-white border border-zinc-200 rounded-lg text-sm text-zinc-950 placeholder:text-zinc-400 hover:border-zinc-300 focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15 outline-none transition-all";
 
-                <div className="relative z-10 animate-fade-in">
-                    <div className="flex items-center gap-3 mb-10">
-                        <div className="bg-white/10 p-3 rounded-2xl backdrop-blur-md border border-white/20 shadow-inner">
-                            <Shield size={28} className="text-indigo-200" />
-                        </div>
-                        <h1 className="text-2xl font-extrabold tracking-tight">CCF BTS <span className="text-indigo-300">NDRC</span></h1>
+    return (
+        <div className="min-h-screen bg-zinc-50 flex">
+            {/* Panneau architectural gauche */}
+            <aside className="hidden lg:flex lg:w-[44%] bg-tech-grid-dark text-white p-12 flex-col justify-between border-r border-zinc-800 relative">
+                <div className="animate-fade-in">
+                    <div className="flex items-center justify-between mb-16">
+                        <BrandLogo size="md" variant="light" subtitle="Évaluation & Suivi" />
+                        <span className="font-mono text-[11px] text-zinc-400 border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 rounded-md tracking-wider">
+                            BTS NDRC · E4 / E6
+                        </span>
                     </div>
 
-                    <h2 className="text-4xl xl:text-5xl font-extrabold mb-6 leading-tight">L'assistant pédagogique nouvelle génération <br />pour le BTS NDRC.</h2>
-                    <p className="text-lg xl:text-xl text-indigo-100/90 mb-10 max-w-lg leading-relaxed font-medium">
-                        Simplifiez vos évaluations CCF, suivez la progression de vos étudiants en temps réel, et profitez de la puissance de l'IA pour vos scénarios.
+                    <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-blue-400 mb-4">
+                        Environnement pédagogique
+                    </p>
+                    <h1 className="text-3xl xl:text-[38px] font-semibold tracking-[-0.03em] leading-[1.15] text-white mb-5 max-w-md">
+                        Gestion rigoureuse des CCF et suivi de compétences.
+                    </h1>
+                    <p className="text-sm text-zinc-400 leading-relaxed max-w-md mb-12">
+                        Centralisez les dépôts élèves, évaluez sur les grilles officielles E4 et E6, et pilotez la progression de vos classes sur une interface unifiée.
                     </p>
 
-                    <div className="space-y-6">
-                        <div className="flex items-start gap-4 p-4 rounded-2xl hover:bg-white/5 transition-colors border border-transparent hover:border-white/10">
-                            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-white/20 to-white/5 flex items-center justify-center backdrop-blur-md shadow-inner border border-white/10 mt-1 flex-shrink-0">
-                                <School size={22} className="text-white" />
+                    <div className="space-y-3 border-t border-zinc-800/90 pt-8">
+                        <div className="flex items-start gap-3.5 py-2">
+                            <div className="w-8 h-8 rounded-md bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0 mt-0.5 text-blue-400">
+                                <ClipboardCheck size={16} strokeWidth={1.75} />
                             </div>
                             <div>
-                                <h3 className="font-bold text-lg text-white mb-1">Évaluations E4 & E6 simplifiées</h3>
-                                <p className="text-indigo-200 text-sm leading-relaxed">Grilles officielles CCF intégrées, calcul automatisé des notes et édition facilitée en cours de formation.</p>
+                                <h2 className="text-sm font-medium text-zinc-100">Grilles officielles E4 &amp; E6</h2>
+                                <p className="text-xs text-zinc-400 mt-0.5 leading-relaxed">
+                                    Calcul automatisé, suivi formatif continu et export prêt pour le jury CCF.
+                                </p>
                             </div>
                         </div>
-                        <div className="flex items-start gap-4 p-4 rounded-2xl hover:bg-white/5 transition-colors border border-transparent hover:border-white/10">
-                            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-white/20 to-white/5 flex items-center justify-center backdrop-blur-md shadow-inner border border-white/10 mt-1 flex-shrink-0">
-                                <Users size={22} className="text-white" />
-                            </div>
-                            <div>
-                                <h3 className="font-bold text-lg text-white mb-1">Suivi hyper-individualisé</h3>
-                                <p className="text-indigo-200 text-sm leading-relaxed">Tableaux de bord détaillés par étudiant, analyses d'écarts de compétences et portail élève transparent.</p>
-                            </div>
-                        </div>
-                        <div className="flex items-start gap-4 p-4 rounded-2xl hover:bg-white/5 transition-colors border border-transparent hover:border-white/10">
-                            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-white/20 to-white/5 flex items-center justify-center backdrop-blur-md shadow-inner border border-white/10 mt-1 flex-shrink-0">
-                                <Sparkles size={22} className="text-white" />
-                            </div>
-                            <div>
-                                <h3 className="font-bold text-lg text-white mb-1">Scénarios générés par IA</h3>
-                                <p className="text-indigo-200 text-sm leading-relaxed">Création instantanée de contextes de négociation (Cible, Objectifs, Objections) grâce au modèle Gemini.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
 
-                <div className="relative z-10 mt-8">
-                    <div className="bg-white/10 backdrop-blur-lg p-6 rounded-3xl border border-white/20 shadow-xl overflow-hidden relative">
-                        <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none"></div>
-                        <p className="text-sm font-medium text-indigo-50 leading-relaxed italic mb-4">"Une plateforme tout-en-un qui modernise enfin l'accès et le suivi de nos grilles de CCF, avec une fluidité remarquable."</p>
-                        <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-purple-400 to-indigo-400 border border-white/50"></div>
+                        <div className="flex items-start gap-3.5 py-2">
+                            <div className="w-8 h-8 rounded-md bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0 mt-0.5 text-blue-400">
+                                <LineChart size={16} strokeWidth={1.75} />
+                            </div>
                             <div>
-                                <p className="text-xs font-bold text-white">Formateur NDRC</p>
-                                <p className="text-[10px] text-indigo-200 uppercase tracking-wider">Témoignage</p>
+                                <h2 className="text-sm font-medium text-zinc-100">Analyse d&apos;écarts &amp; traçabilité</h2>
+                                <p className="text-xs text-zinc-400 mt-0.5 leading-relaxed">
+                                    Suivi individuel des échéances, des fiches déposées et de l&apos;évolution des compétences.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="flex items-start gap-3.5 py-2">
+                            <div className="w-8 h-8 rounded-md bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0 mt-0.5 text-blue-400">
+                                <Terminal size={16} strokeWidth={1.75} />
+                            </div>
+                            <div>
+                                <h2 className="text-sm font-medium text-zinc-100">Génération de scénarios E4</h2>
+                                <p className="text-xs text-zinc-400 mt-0.5 leading-relaxed">
+                                    Production structurée de contextes de négociation et d&apos;objections assistée par IA.
+                                </p>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            {/* Colonne Connexion (Droite) */}
-            <div className="w-full lg:w-7/12 flex flex-col items-center justify-center p-6 sm:p-12 relative">
-                {/* Mobile header (hidden on desktop) */}
-                <div className="lg:hidden w-full max-w-md text-center mb-8">
-                    <div className="mx-auto w-16 h-16 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center mb-4">
-                        <Shield size={32} />
-                    </div>
-                    <h1 className="text-2xl font-extrabold text-gray-900">CCF BTS <span className="text-indigo-600">NDRC</span></h1>
-                    <p className="text-gray-500 mt-2">Assistant pédagogique BTS NDRC</p>
+                <div className="pt-8 border-t border-zinc-800/80 flex items-center justify-between text-[11px] font-mono text-zinc-500">
+                    <span>ACCÈS SÉCURISÉ · RGPD</span>
+                    <span>SESSION {new Date().getFullYear()}</span>
+                </div>
+            </aside>
+
+            {/* Colonne Connexion */}
+            <main className="w-full lg:w-[56%] flex flex-col items-center justify-center p-6 sm:p-12 bg-tech-grid-light">
+                {/* Mobile Brand */}
+                <div className="lg:hidden mb-8">
+                    <BrandLogo size="lg" variant="dark" subtitle="BTS NDRC · E4 / E6" />
                 </div>
 
-                <div className="w-full max-w-[440px]">
-                    <div className="mb-8 text-center text-gray-500 font-medium">
-                        Connectez-vous à votre espace
+                <div className="w-full max-w-[420px]">
+                    <div className="mb-6">
+                        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500 mb-1.5">
+                            Authentification
+                        </p>
+                        <h2 className="text-2xl font-semibold tracking-[-0.02em] text-zinc-950">
+                            Accéder à votre espace
+                        </h2>
                     </div>
 
-                    <div className="bg-white rounded-[2rem] shadow-xl shadow-gray-200/50 border border-gray-100 overflow-hidden relative z-10 w-full">
-                        {/* Onglets */}
-                        <div className="flex bg-gray-50/80 p-2 gap-2 border-b border-gray-100">
+                    <div className="bg-white rounded-xl border border-zinc-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden">
+                        {/* Sélecteur de profil sobre */}
+                        <div className="grid grid-cols-3 bg-zinc-100/80 p-1.5 gap-1 border-b border-zinc-200">
                             <button
+                                type="button"
                                 onClick={() => setMode('student')}
-                                className={`flex-1 py-3 px-2 rounded-xl font-bold text-center transition-all text-xs sm:text-sm ${mode === 'student' ? 'bg-white text-indigo-700 shadow-sm ring-1 ring-gray-900/5' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100/50'}`}
+                                className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-medium transition-all ${
+                                    mode === 'student'
+                                        ? 'bg-white text-zinc-950 shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-zinc-200/80'
+                                        : 'text-zinc-500 hover:text-zinc-800'
+                                }`}
                             >
-                                <Users size={16} className="inline mr-1.5 mb-0.5 opacity-70" />
-                                <span className="hidden sm:inline">Espace</span> Élève
+                                <Users size={14} strokeWidth={1.75} />
+                                <span>Élève</span>
                             </button>
                             <button
+                                type="button"
                                 onClick={() => setMode('teacher')}
-                                className={`flex-1 py-3 px-2 rounded-xl font-bold text-center transition-all text-xs sm:text-sm ${mode === 'teacher' ? 'bg-white text-purple-700 shadow-sm ring-1 ring-gray-900/5' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100/50'}`}
+                                className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-medium transition-all ${
+                                    mode === 'teacher'
+                                        ? 'bg-white text-zinc-950 shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-zinc-200/80'
+                                        : 'text-zinc-500 hover:text-zinc-800'
+                                }`}
                             >
-                                <School size={16} className="inline mr-1.5 mb-0.5 opacity-70" />
-                                <span className="hidden sm:inline">Espace</span> Prof
+                                <Briefcase size={14} strokeWidth={1.75} />
+                                <span>Formateur</span>
                             </button>
                             <button
+                                type="button"
                                 onClick={() => setMode('admin')}
-                                className={`flex-1 py-3 px-2 rounded-xl font-bold text-center transition-all text-xs sm:text-sm ${mode === 'admin' ? 'bg-white text-red-700 shadow-sm ring-1 ring-gray-900/5' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100/50'}`}
+                                className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-medium transition-all ${
+                                    mode === 'admin'
+                                        ? 'bg-white text-zinc-950 shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-zinc-200/80'
+                                        : 'text-zinc-500 hover:text-zinc-800'
+                                }`}
                             >
-                                <Shield size={16} className="inline mr-1.5 mb-0.5 opacity-70" />
-                                Admin
+                                <ShieldCheck size={14} strokeWidth={1.75} />
+                                <span>Admin</span>
                             </button>
                         </div>
 
                         {/* Formulaires */}
-                        <div className="p-8 sm:p-10">
+                        <div className="p-6 sm:p-7">
                             {mode === 'admin' && (
-                                <form onSubmit={handleAdminSubmit} className="space-y-6 animate-fade-in">
-                                    <div className="text-center mb-8">
-                                        <h2 className="text-2xl font-bold text-gray-900">Administration</h2>
-                                        <p className="text-gray-500 text-sm mt-1">Gestion de la plateforme via identifiants sécurisés</p>
+                                <form onSubmit={handleAdminSubmit} className="space-y-4 animate-fade-in">
+                                    <div className="pb-2">
+                                        <h3 className="text-base font-semibold text-zinc-950">Administration</h3>
+                                        <p className="text-xs text-zinc-500 mt-0.5">
+                                            Gestion des comptes formateurs et supervision de la plateforme.
+                                        </p>
                                     </div>
 
-                                    <div className="space-y-5">
+                                    <div className="space-y-3.5">
                                         <div>
-                                            <label className="block text-sm font-semibold text-gray-700 mb-2 ml-1">Email administrateur</label>
+                                            <label htmlFor="admin-email" className="block text-xs font-medium text-zinc-700 mb-1.5">
+                                                Email administrateur
+                                            </label>
                                             <div className="relative">
-                                                <User className="absolute left-4 top-3.5 text-gray-400" size={18} />
+                                                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" size={15} strokeWidth={1.75} />
                                                 <input
+                                                    id="admin-email"
                                                     type="email"
+                                                    required
                                                     value={aEmail}
                                                     onChange={e => setAEmail(e.target.value)}
-                                                    className="w-full pl-11 pr-4 py-3.5 bg-gray-50/50 border border-gray-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all placeholder-gray-400 font-medium text-gray-800"
+                                                    className={inputClass}
                                                     placeholder="admin@etablissement.fr"
                                                 />
                                             </div>
                                         </div>
 
                                         <div>
-                                            <label className="block text-sm font-semibold text-gray-700 mb-2 ml-1">Mot de passe</label>
+                                            <label htmlFor="admin-password" className="block text-xs font-medium text-zinc-700 mb-1.5">
+                                                Mot de passe
+                                            </label>
                                             <div className="relative">
-                                                <Lock className="absolute left-4 top-3.5 text-gray-400" size={18} />
+                                                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" size={15} strokeWidth={1.75} />
                                                 <input
+                                                    id="admin-password"
                                                     type="password"
+                                                    required
                                                     value={aPassword}
                                                     onChange={e => setAPassword(e.target.value)}
-                                                    className="w-full pl-11 pr-4 py-3.5 bg-gray-50/50 border border-gray-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all placeholder-gray-400 font-medium text-gray-800"
-                                                    placeholder="••••••••"
+                                                    className={inputClass}
+                                                    placeholder="••••••••••••"
                                                 />
                                             </div>
                                         </div>
                                     </div>
 
-                                    <button type="submit" className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 rounded-2xl transition-all shadow-lg shadow-red-200 hover:shadow-xl shadow-red-200/50 hover:-translate-y-0.5 mt-4">
-                                        Ouvrir le panneau d'administration
+                                    <button
+                                        type="submit"
+                                        className="w-full mt-2 bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-medium py-2.5 px-4 rounded-lg transition-colors flex items-center justify-center gap-2"
+                                    >
+                                        <span>Ouvrir la console admin</span>
+                                        <ArrowRight size={15} strokeWidth={1.75} />
                                     </button>
                                 </form>
                             )}
 
                             {mode === 'teacher' && (
-                                <form onSubmit={handleTeacherSubmit} className="space-y-6 animate-fade-in">
-                                    <div className="text-center mb-8">
-                                        <h2 className="text-2xl font-bold text-gray-900">Bienvenue, Formateur</h2>
-                                        <p className="text-gray-500 text-sm mt-1">Accédez à votre tableau de bord et à vos classes</p>
+                                <form onSubmit={handleTeacherSubmit} className="space-y-4 animate-fade-in">
+                                    <div className="pb-2">
+                                        <h3 className="text-base font-semibold text-zinc-950">Espace Formateur</h3>
+                                        <p className="text-xs text-zinc-500 mt-0.5">
+                                            Accédez à vos classes, grilles d&apos;évaluation et dépôts.
+                                        </p>
                                     </div>
 
-                                    <div className="space-y-5">
+                                    <div className="space-y-3.5">
                                         <div>
-                                            <label className="block text-sm font-semibold text-gray-700 mb-2 ml-1">Email académique ou privé</label>
+                                            <label htmlFor="teacher-email" className="block text-xs font-medium text-zinc-700 mb-1.5">
+                                                Email professionnel
+                                            </label>
                                             <div className="relative">
-                                                <User className="absolute left-4 top-3.5 text-gray-400" size={18} />
+                                                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" size={15} strokeWidth={1.75} />
                                                 <input
+                                                    id="teacher-email"
                                                     type="text"
+                                                    required
                                                     value={tEmail}
                                                     onChange={e => setTEmail(e.target.value)}
-                                                    className="w-full pl-11 pr-4 py-3.5 bg-gray-50/50 border border-gray-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none transition-all placeholder-gray-400 font-medium text-gray-800"
-                                                    placeholder="professeur@ecole.fr"
+                                                    className={inputClass}
+                                                    placeholder="formateur@etablissement.fr"
                                                 />
                                             </div>
                                         </div>
 
                                         <div>
-                                            <label className="block text-sm font-semibold text-gray-700 mb-2 ml-1">Mot de passe</label>
+                                            <label htmlFor="teacher-password" className="block text-xs font-medium text-zinc-700 mb-1.5">
+                                                Mot de passe
+                                            </label>
                                             <div className="relative">
-                                                <Lock className="absolute left-4 top-3.5 text-gray-400" size={18} />
+                                                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" size={15} strokeWidth={1.75} />
                                                 <input
+                                                    id="teacher-password"
                                                     type="password"
+                                                    required
                                                     value={tPin}
                                                     onChange={e => setTPin(e.target.value)}
-                                                    className="w-full pl-11 pr-4 py-3.5 bg-gray-50/50 border border-gray-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none transition-all placeholder-gray-400 font-medium text-gray-800"
-                                                    placeholder="••••••••"
+                                                    className={inputClass}
+                                                    placeholder="••••••••••••"
                                                 />
                                             </div>
                                         </div>
                                     </div>
 
-                                    <button type="submit" className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-4 rounded-2xl transition-all shadow-lg shadow-purple-200 hover:shadow-xl shadow-purple-200/50 hover:-translate-y-0.5 mt-4">
-                                        Accéder à mon espace
+                                    <button
+                                        type="submit"
+                                        className="w-full mt-2 bg-blue-700 hover:bg-blue-800 text-white text-sm font-medium py-2.5 px-4 rounded-lg transition-colors flex items-center justify-center gap-2"
+                                    >
+                                        <span>Se connecter</span>
+                                        <ArrowRight size={15} strokeWidth={1.75} />
                                     </button>
                                 </form>
                             )}
 
                             {mode === 'student' && (
-                                <form onSubmit={handleStudentLogin} className="space-y-6 animate-fade-in">
-                                    <div className="text-center mb-8">
-                                        <h2 className="text-2xl font-bold text-gray-900">Bienvenue à toi !</h2>
-                                        <p className="text-gray-500 text-sm mt-1">Consulte tes notes CCF et dépose tes documents</p>
+                                <form onSubmit={handleStudentLogin} className="space-y-4 animate-fade-in">
+                                    <div className="pb-2">
+                                        <h3 className="text-base font-semibold text-zinc-950">Portail Élève</h3>
+                                        <p className="text-xs text-zinc-500 mt-0.5">
+                                            Consultez vos échéances, déposez vos fiches et suivez vos évaluations.
+                                        </p>
                                     </div>
 
-                                    <div className="space-y-5">
+                                    <div className="space-y-3.5">
                                         <div>
-                                            <label className="block text-sm font-semibold text-gray-700 mb-2 ml-1">Identifiant</label>
+                                            <label htmlFor="student-username" className="block text-xs font-medium text-zinc-700 mb-1.5">
+                                                Identifiant
+                                            </label>
                                             <div className="relative">
-                                                <User className="absolute left-4 top-3.5 text-gray-400" size={18} />
+                                                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" size={15} strokeWidth={1.75} />
                                                 <input
+                                                    id="student-username"
                                                     type="text"
+                                                    required
                                                     value={sUsername}
                                                     onChange={e => setSUsername(e.target.value)}
-                                                    className="w-full pl-11 pr-4 py-3.5 bg-gray-50/50 border border-gray-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all placeholder-gray-400 font-medium text-gray-800"
+                                                    className={`${inputClass} font-mono`}
                                                     placeholder="prenom-nom"
                                                 />
                                             </div>
-                                            <p className="text-[11px] text-gray-400 mt-2 ml-1 flex items-center gap-1">
-                                                <span>*</span> Identifiant communiqué par ton formateur
+                                            <p className="text-[11px] text-zinc-400 mt-1">
+                                                Identifiant communiqué par votre formateur.
                                             </p>
                                         </div>
 
                                         <div>
-                                            <label className="block text-sm font-semibold text-gray-700 mb-2 ml-1">Code secret</label>
+                                            <label htmlFor="student-password" className="block text-xs font-medium text-zinc-700 mb-1.5">
+                                                Code d&apos;accès
+                                            </label>
                                             <div className="relative">
-                                                <Lock className="absolute left-4 top-3.5 text-gray-400" size={18} />
+                                                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" size={15} strokeWidth={1.75} />
                                                 <input
+                                                    id="student-password"
                                                     type="password"
+                                                    required
                                                     value={sPassword}
                                                     onChange={e => setSPassword(e.target.value)}
-                                                    className="w-full pl-11 pr-4 py-3.5 bg-gray-50/50 border border-gray-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all placeholder-gray-400 font-medium text-gray-800"
+                                                    className={inputClass}
                                                     placeholder="••••••••"
                                                 />
                                             </div>
                                         </div>
                                     </div>
 
-                                    <label className="flex items-start gap-3 mt-4 cursor-pointer">
+                                    <label className="flex items-start gap-2.5 pt-1 cursor-pointer">
                                         <input
                                             type="checkbox"
                                             checked={sConsent}
                                             onChange={e => setSConsent(e.target.checked)}
-                                            className="mt-1 w-4 h-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                                            className="mt-0.5 w-4 h-4 rounded border-zinc-300"
                                         />
-                                        <span className="text-xs text-gray-500 leading-relaxed">
-                                            J&apos;ai lu et j&apos;accepte la{" "}
-                                            <Link href="/privacy" className="text-indigo-600 hover:underline font-medium">
+                                        <span className="text-xs text-zinc-500 leading-relaxed">
+                                            J&apos;accepte la{" "}
+                                            <Link href="/privacy" className="text-blue-700 hover:underline font-medium">
                                                 politique de confidentialité
                                             </Link>{" "}
-                                            et le traitement de mes données personnelles.
+                                            et le traitement pédagogique de mes données.
                                         </span>
                                     </label>
 
                                     <button
                                         type="submit"
                                         disabled={!sConsent}
-                                        className={`w-full font-bold py-4 rounded-2xl transition-all mt-4 ${sConsent ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-200 hover:shadow-xl shadow-indigo-200/50 hover:-translate-y-0.5' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
+                                        className={`w-full mt-2 text-sm font-medium py-2.5 px-4 rounded-lg transition-colors flex items-center justify-center gap-2 ${
+                                            sConsent
+                                                ? 'bg-blue-700 hover:bg-blue-800 text-white'
+                                                : 'bg-zinc-100 text-zinc-400 border border-zinc-200 cursor-not-allowed'
+                                        }`}
                                     >
-                                        Me connecter
+                                        <span>Accéder au portail</span>
+                                        <ArrowRight size={15} strokeWidth={1.75} />
                                     </button>
                                 </form>
                             )}
                         </div>
                     </div>
 
-                    <div className="text-center mt-8 text-xs sm:text-sm text-gray-400 font-medium">
-                        © {new Date().getFullYear()} CCF BTS NDRC •{" "}
-                        <Link href="/privacy" className="hover:text-indigo-600 hover:underline transition-colors">
-                            Confidentialité
-                        </Link>{" "}
-                        •{" "}
-                        <Link href="/legal" className="hover:text-indigo-600 hover:underline transition-colors">
-                            Mentions Légales
-                        </Link>
+                    <div className="mt-6 flex items-center justify-between text-xs text-zinc-500 px-1">
+                        <span className="font-mono text-[11px]">© {new Date().getFullYear()} CCF.NDRC</span>
+                        <div className="flex items-center gap-4">
+                            <Link href="/privacy" className="hover:text-zinc-900 transition-colors">
+                                Confidentialité
+                            </Link>
+                            <Link href="/legal" className="hover:text-zinc-900 transition-colors">
+                                Mentions légales
+                            </Link>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </main>
         </div>
     );
 }

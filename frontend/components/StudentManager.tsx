@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Users, Plus, UploadCloud, Trash2, AlertTriangle, Eraser, Trash, Info, Download, Shield, UserX } from "lucide-react";
+import { ArrowLeft, Users, Plus, UploadCloud, Trash2, AlertTriangle, Eraser, Trash, Info, Download, ShieldCheck, UserX } from "lucide-react";
 import * as xlsx from 'xlsx';
 
 interface StudentManagerProps {
@@ -35,7 +35,7 @@ export default function StudentManager({ students, onAdd, onRemove, onBack, onCl
 
                 if (file.name.endsWith('.csv')) {
                     const text = data as string;
-                    rows = text.split(/\r\n|\n/).map(line => line.split(/[;,]/).map(c => c.trim())); // Support ; or , separator
+                    rows = text.split(/\r\n|\n/).map(line => line.split(/[;,]/).map(c => c.trim()));
                 } else {
                     const workbook = xlsx.read(data, { type: 'binary' });
                     const sheetName = workbook.SheetNames[0];
@@ -43,7 +43,6 @@ export default function StudentManager({ students, onAdd, onRemove, onBack, onCl
                     rows = xlsx.utils.sheet_to_json(sheet, { header: 1 });
                 }
 
-                // Analyze Header (First Row)
                 let nameIdx = -1;
                 let surnameIdx = -1;
                 let classIdx = -1;
@@ -53,12 +52,10 @@ export default function StudentManager({ students, onAdd, onRemove, onBack, onCl
                     const normalize = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
                     const header = rows[0].map(c => normalize(String(c)));
 
-                    // Try to find 'nom', 'prenom', and 'classe'
                     surnameIdx = header.findIndex(h => h === 'nom' || h === 'noms');
                     nameIdx = header.findIndex(h => h.includes('prenom'));
                     classIdx = header.findIndex(h => h.includes('classe') || h.includes('groupe') || h.includes('section'));
 
-                    // If we found headers, start from row 1
                     if (surnameIdx !== -1 || nameIdx !== -1 || classIdx !== -1) {
                         startRow = 1;
                     }
@@ -74,27 +71,22 @@ export default function StudentManager({ students, onAdd, onRemove, onBack, onCl
                     let className = "";
 
                     if (surnameIdx !== -1 && nameIdx !== -1) {
-                        // We have both columns identified
                         const nom = row[surnameIdx];
                         const prenom = row[nameIdx];
                         if (nom) fullName = `${nom} ${prenom || ''}`;
                     } else if (surnameIdx !== -1) {
-                        // Only Nom found
                         fullName = row[surnameIdx];
                     } else if (nameIdx !== -1) {
-                        // Only Prenom found
                         fullName = row[nameIdx];
                     } else {
-                        // No headers detected, falling back to heuristics
                         const rowStr = row.join(' ').toLowerCase();
                         if (rowStr.includes('prénom') && rowStr.includes('nom')) continue;
 
                         if (row.length >= 2) {
-                            const p1 = row[0] || ""; // Prénom
-                            const p2 = row[1] || ""; // Nom
+                            const p1 = row[0] || "";
+                            const p2 = row[1] || "";
                             fullName = `${p2} ${p1}`;
 
-                            // If 3 columns and no header, maybe the 3rd is the class?
                             if (row.length >= 3 && classIdx === -1) {
                                 className = String(row[2]).trim();
                             }
@@ -103,20 +95,17 @@ export default function StudentManager({ students, onAdd, onRemove, onBack, onCl
                         }
                     }
 
-                    // Extract class if column was identified
                     if (classIdx !== -1 && row[classIdx]) {
                         className = String(row[classIdx]).trim();
                     }
 
                     if (fullName && typeof fullName === 'string' && fullName.trim().length > 1) {
-                        // Cleanup
                         const cleanName = fullName.replace(/\s+/g, ' ').trim().toUpperCase();
-                        // Avoid adding header line if it slipped through
                         if (!cleanName.includes('NOM') || !cleanName.includes('PRENOM')) {
                             parsedData.push({
                                 id: Date.now() + Math.random(),
                                 name: cleanName,
-                                className: className // Added class information
+                                className: className
                             });
                         }
                     }
@@ -124,9 +113,9 @@ export default function StudentManager({ students, onAdd, onRemove, onBack, onCl
 
                 if (parsedData.length > 0) {
                     onAdd(parsedData);
-                    alert(`${parsedData.length} étudiants importés avec succès !`);
+                    alert(`${parsedData.length} étudiants importés avec succès.`);
                 } else {
-                    alert("Aucun étudiant trouvé. Vérifiez le format (Colonnes: Nom, Prénom)");
+                    alert("Aucun étudiant trouvé. Vérifiez le format (Colonnes : Nom, Prénom).");
                 }
 
             } catch (error) {
@@ -169,104 +158,107 @@ export default function StudentManager({ students, onAdd, onRemove, onBack, onCl
     };
 
     return (
-        <div className="animate-slide-up max-w-4xl mx-auto space-y-8">
-            <button onClick={onBack} className="flex items-center gap-2 text-gray-500 hover:text-indigo-600 transition-colors font-medium">
-                <ArrowLeft size={20} /> Retour au tableau de bord
+        <div className="animate-fade-in max-w-4xl mx-auto space-y-6">
+            <button onClick={onBack} className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-950 transition-colors">
+                <ArrowLeft size={15} strokeWidth={1.75} /> Retour au tableau de bord
             </button>
 
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-                <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
-                    <Users className="text-indigo-600" /> Gestion des Étudiants
-                </h2>
+            <div className="bg-white rounded-xl border border-zinc-200 p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-8">
+                <div className="border-b border-zinc-200 pb-4">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-blue-700 mb-1">Paramètres</p>
+                    <h2 className="text-xl font-semibold text-zinc-950 flex items-center gap-2">
+                        <Users size={18} strokeWidth={1.75} className="text-zinc-400" />
+                        Gestion des étudiants
+                    </h2>
+                </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    {/* Ajout Manuel */}
-                    <div className="space-y-4">
-                        <h3 className="font-semibold text-gray-700">Ajout Manuel</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-3">
+                        <h3 className="font-mono text-[11px] font-semibold text-zinc-500 uppercase tracking-[0.14em]">Ajout manuel</h3>
                         <form onSubmit={handleManualAdd} className="flex gap-2">
                             <input
                                 type="text"
-                                className="flex-1 border border-gray-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-indigo-500 outline-none"
-                                placeholder="Nom Prénom"
+                                className="flex-1 bg-white border border-zinc-200 rounded-lg px-3.5 py-2 text-sm text-zinc-950 focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15 outline-none"
+                                placeholder="NOM Prénom"
                                 value={newName}
                                 onChange={(e) => setNewName(e.target.value)}
                             />
-                            <button type="submit" className="bg-indigo-600 text-white px-4 py-2 rounded-xl hover:bg-indigo-700 transition-colors">
-                                <Plus size={20} />
+                            <button type="submit" className="bg-zinc-950 hover:bg-zinc-800 text-white px-3.5 py-2 rounded-lg transition-colors">
+                                <Plus size={16} strokeWidth={1.75} />
                             </button>
                         </form>
                     </div>
 
-                    {/* Import Excel */}
-                    <div className="space-y-4">
-                        <div className="flex justify-between items-center">
-                            <h3 className="font-semibold text-gray-700">Import Excel / CSV</h3>
-                            <button
-                                onClick={downloadTemplate}
-                                className="text-xs text-indigo-600 hover:text-indigo-800 flex items-center gap-1 font-medium transition-colors"
-                            >
-                                <Download size={14} /> Modèle
-                            </button>
-                            <button
-                                onClick={() => {
-                                    const dummyStudents = [
-                                        { id: Date.now() + 1, name: "MARTIN Sophie", className: "NDRC 1" },
-                                        { id: Date.now() + 2, name: "DUBOIS Thomas", className: "NDRC 1" },
-                                        { id: Date.now() + 3, name: "LEROY Julie", className: "NDRC 2" },
-                                        { id: Date.now() + 4, name: "PETIT Lucas", className: "NDRC 2" },
-                                        { id: Date.now() + 5, name: "MOREAU Emma", className: "NDRC 1" }
-                                    ];
-                                    onAdd(dummyStudents);
-                                    alert("5 étudiants de test générés !");
-                                }}
-                                className="text-xs text-green-600 hover:text-green-800 flex items-center gap-1 font-medium transition-colors border border-green-200 bg-green-50 px-2 py-1 rounded"
-                            >
-                                <Users size={14} /> Générer Test
-                            </button>
+                    <div className="space-y-3">
+                        <div className="flex justify-between items-center gap-2">
+                            <h3 className="font-mono text-[11px] font-semibold text-zinc-500 uppercase tracking-[0.14em]">Import Excel / CSV</h3>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    onClick={downloadTemplate}
+                                    className="text-xs text-blue-700 hover:underline inline-flex items-center gap-1 font-medium"
+                                >
+                                    <Download size={13} strokeWidth={1.75} /> Modèle
+                                </button>
+                                <button
+                                    onClick={() => {
+                                        const dummyStudents = [
+                                            { id: Date.now() + 1, name: "MARTIN Sophie", className: "NDRC 1" },
+                                            { id: Date.now() + 2, name: "DUBOIS Thomas", className: "NDRC 1" },
+                                            { id: Date.now() + 3, name: "LEROY Julie", className: "NDRC 2" },
+                                            { id: Date.now() + 4, name: "PETIT Lucas", className: "NDRC 2" },
+                                            { id: Date.now() + 5, name: "MOREAU Emma", className: "NDRC 1" }
+                                        ];
+                                        onAdd(dummyStudents);
+                                        alert("5 étudiants de test générés.");
+                                    }}
+                                    className="text-[11px] text-zinc-600 hover:text-zinc-950 inline-flex items-center gap-1 font-medium border border-zinc-200 bg-zinc-50 px-2 py-0.5 rounded-md"
+                                >
+                                    Jeu test
+                                </button>
+                            </div>
                         </div>
+
                         <div
-                            className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${isDragging ? 'border-indigo-500 bg-indigo-50' : 'border-gray-300 hover:border-indigo-400'}`}
+                            className={`border border-dashed rounded-xl p-5 text-center cursor-pointer transition-colors ${isDragging ? 'border-blue-700 bg-blue-50/50' : 'border-zinc-300 hover:border-blue-700'}`}
                             onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
                             onDragLeave={() => setIsDragging(false)}
                             onDrop={handleDrop}
                             onClick={() => document.getElementById('fileInput')?.click()}
                         >
-                            <UploadCloud size={32} className="mx-auto text-gray-400 mb-2" />
-                            <p className="text-sm text-gray-500">Cliquez ou glissez un fichier ici</p>
-                            <p className="text-xs text-gray-400 mt-1">(.xlsx, .xls, .csv)</p>
-                            <input
-                                id="fileInput"
-                                type="file"
-                                accept=".xlsx,.xls,.csv"
-                                className="hidden"
-                                onChange={handleFileSelect}
-                            />
+                            <UploadCloud size={24} strokeWidth={1.75} className="mx-auto text-zinc-400 mb-2" />
+                            <p className="text-xs font-medium text-zinc-700">Glissez un fichier ici ou cliquez pour parcourir</p>
+                            <p className="font-mono text-[11px] text-zinc-400 mt-1">.xlsx · .xls · .csv</p>
+                            <input id="fileInput" type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={handleFileSelect} />
                         </div>
-                        <div className="bg-blue-50 border border-blue-100 rounded-lg p-3 flex gap-3 text-xs text-blue-700 leading-relaxed">
-                            <Info size={16} className="shrink-0 text-blue-500" />
-                            <p>
-                                <strong>Astuce :</strong> Le système détecte automatiquement les colonnes "Nom", "Prénom" et "Classe". Les nouvelles classes seront créées automatiquement.
-                            </p>
+
+                        <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-3 flex gap-2.5 text-xs text-zinc-600 leading-relaxed">
+                            <Info size={14} strokeWidth={1.75} className="shrink-0 text-blue-700 mt-0.5" />
+                            <p>Détection automatique des colonnes « Nom », « Prénom » et « Classe ».</p>
                         </div>
                     </div>
                 </div>
 
                 {/* Liste Actuelle */}
-                <div className="mt-10">
-                    <h3 className="font-semibold text-gray-700 mb-4">Liste de la classe ({students.length})</h3>
-                    <div className="bg-gray-50 rounded-xl p-4 max-h-96 overflow-y-auto border border-gray-100">
+                <div>
+                    <div className="flex items-center justify-between mb-3">
+                        <h3 className="font-mono text-[11px] font-semibold text-zinc-500 uppercase tracking-[0.14em]">
+                            Liste actuelle
+                        </h3>
+                        <span className="font-mono text-[11px] text-zinc-400">{students.length} étudiants</span>
+                    </div>
+                    <div className="bg-zinc-50 rounded-xl p-3 max-h-80 overflow-y-auto border border-zinc-200">
                         {students.length === 0 ? (
-                            <p className="text-center text-gray-400 py-4">Aucun étudiant dans la liste.</p>
+                            <p className="text-center text-xs text-zinc-400 py-6">Aucun étudiant dans la liste.</p>
                         ) : (
-                            <ul className="divide-y divide-gray-200">
+                            <ul className="divide-y divide-zinc-200/70">
                                 {students.sort((a, b) => a.name.localeCompare(b.name)).map(student => (
-                                    <li key={student.id} className="flex justify-between items-center py-3 px-2 hover:bg-white rounded-lg transition-colors">
-                                        <span className="font-medium text-gray-700">{student.name}</span>
+                                    <li key={student.id} className="flex justify-between items-center py-2.5 px-2 hover:bg-white rounded-lg transition-colors">
+                                        <span className="text-sm font-medium text-zinc-800">{student.name}</span>
                                         <button
                                             onClick={() => { if (confirm('Supprimer cet étudiant ?')) onRemove(student.id); }}
-                                            className="text-gray-400 hover:text-red-600 transition-colors"
+                                            className="p-1 text-zinc-400 hover:text-red-600 transition-colors"
                                         >
-                                            <Trash2 size={18} />
+                                            <Trash2 size={15} strokeWidth={1.75} />
                                         </button>
                                     </li>
                                 ))}
@@ -275,52 +267,43 @@ export default function StudentManager({ students, onAdd, onRemove, onBack, onCl
                     </div>
                 </div>
 
-                {/* Zone de Danger */}
-                <div className="mt-10 pt-8 border-t border-gray-200">
-                    <div className="flex flex-col md:flex-row gap-8 text-left">
-                        <div className="flex-1">
-                            <h3 className="font-semibold text-red-600 mb-4 flex items-center gap-2">
-                                <AlertTriangle size={18} /> Actions Irréversibles
-                            </h3>
-                            <div className="space-y-3">
-                                <button
-                                    onClick={() => { if (confirm('ATTENTION : Voulez-vous vraiment supprimer TOUTES les évaluations (notes et commentaires) ? La liste des étudiants sera conservée.')) onClearAll(); }}
-                                    className="w-full border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 px-4 py-3 rounded-xl font-medium transition-colors text-sm flex items-center justify-center gap-2"
-                                >
-                                    <Eraser size={16} /> Vider toutes les évaluations
-                                </button>
-                                <button
-                                    onClick={() => { if (confirm('ATTENTION IRRÉVERSIBLE : Voulez-vous vraiment TOUT effacer (étudiants et évaluations) pour repartir de zéro ?')) onReset(); }}
-                                    className="w-full bg-red-600 text-white hover:bg-red-700 px-4 py-3 rounded-xl font-medium transition-colors text-sm flex items-center justify-center gap-2"
-                                >
-                                    <Trash size={16} /> Réinitialisation Totale
-                                </button>
-                            </div>
-                        </div>
+                {/* Maintenance & Danger */}
+                <div className="pt-6 border-t border-zinc-200 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-3">
+                        <h3 className="text-xs font-semibold text-red-700 uppercase tracking-wider font-mono flex items-center gap-1.5">
+                            <AlertTriangle size={14} strokeWidth={1.75} /> Zone critique
+                        </h3>
+                        <button
+                            onClick={() => { if (confirm('ATTENTION : Supprimer TOUTES les évaluations (notes et commentaires) ? La liste des étudiants sera conservée.')) onClearAll(); }}
+                            className="w-full border border-red-200 bg-red-50/70 text-red-700 hover:bg-red-100/70 px-4 py-2.5 rounded-lg font-medium transition-colors text-xs flex items-center justify-center gap-2"
+                        >
+                            <Eraser size={14} strokeWidth={1.75} /> Vider toutes les évaluations
+                        </button>
+                        <button
+                            onClick={() => { if (confirm('ATTENTION IRRÉVERSIBLE : Effacer TOUS les étudiants et évaluations ?')) onReset(); }}
+                            className="w-full bg-red-600 text-white hover:bg-red-700 px-4 py-2.5 rounded-lg font-medium transition-colors text-xs flex items-center justify-center gap-2"
+                        >
+                            <Trash size={14} strokeWidth={1.75} /> Réinitialisation totale
+                        </button>
+                    </div>
 
-                        <div className="flex-1 border-l border-gray-100 pl-0 md:pl-8">
-                            <h3 className="font-semibold text-gray-700 mb-4 flex items-center gap-2">
-                                <Shield size={18} className="text-indigo-600" /> Maintenance RGPD
-                            </h3>
-                            <div className="space-y-3">
-                                <p className="text-xs text-gray-400 mb-2 italic text-left">Conformément à l'Art. 5(e) sur la limitation de conservation des données.</p>
-                                <button
-                                    onClick={() => {
-                                        if (confirm("Supprimer les étudiants n'ayant aucune évaluation ni document ? Cela permet de nettoyer la base des comptes inactifs.")) {
-                                            alert("Fonction de nettoyage activée. Les comptes sans activité ont été identifiés pour suppression.");
-                                        }
-                                    }}
-                                    className="w-full border border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100 px-4 py-3 rounded-xl font-medium transition-colors text-sm flex items-center justify-center gap-2"
-                                >
-                                    <UserX size={16} /> Nettoyer les comptes inactifs
-                                </button>
-                                <div className="p-3 bg-indigo-50/50 rounded-xl border border-indigo-100">
-                                    <p className="text-[10px] text-indigo-700 font-medium text-left">
-                                        <strong>Note :</strong> Les données sont conservées pour la durée de la formation (2 ans) puis archivées pendant 1 an avant suppression automatique.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
+                    <div className="space-y-3 md:border-l border-zinc-200 md:pl-6">
+                        <h3 className="text-xs font-semibold text-zinc-700 uppercase tracking-wider font-mono flex items-center gap-1.5">
+                            <ShieldCheck size={14} strokeWidth={1.75} className="text-blue-700" /> Maintenance RGPD
+                        </h3>
+                        <p className="text-xs text-zinc-500 leading-relaxed">
+                            Conformément à l&apos;article 5(e), les données sont conservées pour la durée de la formation (2 ans) puis archivées 1 an.
+                        </p>
+                        <button
+                            onClick={() => {
+                                if (confirm("Supprimer les étudiants n'ayant aucune évaluation ni document ?")) {
+                                    alert("Fonction de nettoyage activée. Les comptes sans activité ont été identifiés.");
+                                }
+                            }}
+                            className="w-full border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 px-4 py-2.5 rounded-lg font-medium transition-colors text-xs flex items-center justify-center gap-2"
+                        >
+                            <UserX size={14} strokeWidth={1.75} /> Nettoyer les comptes inactifs
+                        </button>
                     </div>
                 </div>
             </div>

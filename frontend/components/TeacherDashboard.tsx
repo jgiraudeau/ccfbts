@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Users, FileText, CheckCircle, Clock, AlertTriangle, Star, Eye, Filter, Download } from 'lucide-react';
+import {
+    Users, FileText, CheckCircle2, Clock, AlertCircle,
+    TrendingUp, Eye, Filter, Download, User, Calendar, X
+} from 'lucide-react';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -22,11 +25,9 @@ interface Submission {
     feedback: string | null;
     student_name: string | null;
     deadline_title: string | null;
-    submission_type?: string; // Add this
+    submission_type?: string;
 }
 
-// Assuming the component function starts here, let's call it Dashboard for now
-// The user's provided content seems to be the body of this function.
 export default function TeacherDashboard() {
     const [students, setStudents] = useState<Student[]>([]);
     const [submissions, setSubmissions] = useState<Submission[]>([]);
@@ -114,8 +115,7 @@ export default function TeacherDashboard() {
             if (response.ok) {
                 setShowReviewModal(false);
                 setSelectedSubmission(null);
-                fetchSubmissions(); // Refresh submissions
-                // alert('Évaluation enregistrée ! ✅');
+                fetchSubmissions();
             }
         } catch (error) {
             console.error('Error submitting review:', error);
@@ -151,17 +151,17 @@ export default function TeacherDashboard() {
 
     const getStatusBadge = (status: string) => {
         const badges = {
-            'pending': { bg: 'bg-yellow-100', text: 'text-yellow-700', label: '⏳ En attente', icon: Clock },
-            'reviewed': { bg: 'bg-blue-100', text: 'text-blue-700', label: '👁️ Relu', icon: Eye },
-            'approved': { bg: 'bg-green-100', text: 'text-green-700', label: '✅ Approuvé', icon: CheckCircle },
-            'rejected': { bg: 'bg-red-100', text: 'text-red-700', label: '❌ À refaire', icon: AlertTriangle }
+            'pending': { style: 'bg-amber-50 text-amber-700 border-amber-200', label: 'En attente', icon: Clock },
+            'reviewed': { style: 'bg-blue-50 text-blue-700 border-blue-200', label: 'Relu', icon: Eye },
+            'approved': { style: 'bg-emerald-50 text-emerald-700 border-emerald-200', label: 'Approuvé', icon: CheckCircle2 },
+            'rejected': { style: 'bg-red-50 text-red-700 border-red-200', label: 'À reprendre', icon: AlertCircle }
         };
         const badge = badges[status as keyof typeof badges] || badges.pending;
         const Icon = badge.icon;
 
         return (
-            <span className={`inline-flex items-center gap-1 px-3 py-1 ${badge.bg} ${badge.text} text-sm rounded-full font-medium`}>
-                <Icon size={14} />
+            <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 border text-xs rounded-md font-medium ${badge.style}`}>
+                <Icon size={12} strokeWidth={1.75} />
                 {badge.label}
             </span>
         );
@@ -177,271 +177,308 @@ export default function TeacherDashboard() {
         ? submissions.filter(s => s.grade !== null).reduce((sum, s) => sum + (s.grade || 0), 0) / submissions.filter(s => s.grade !== null).length
         : null;
 
+    const displayedSubmissions = selectedStudent
+        ? filteredSubmissions.filter(s => s.student_id === selectedStudent.id)
+        : filteredSubmissions;
+
     return (
-        <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50 p-6">
-            <div className="max-w-7xl mx-auto">
-                <div className="mb-8">
-                    <h1 className="text-3xl font-bold text-gray-900">Tableau de Bord</h1>
-                    <p className="text-gray-600 mt-2">Vue d'ensemble de tous vos élèves et leurs soumissions</p>
+        <div className="p-6 lg:p-8 max-w-6xl mx-auto space-y-6 animate-fade-in">
+            {/* Header */}
+            <div className="border-b border-zinc-200 pb-5">
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-blue-700 mb-1">
+                    Supervision
+                </p>
+                <h1 className="text-2xl font-semibold tracking-[-0.025em] text-zinc-950">
+                    Tableau de bord
+                </h1>
+                <p className="text-sm text-zinc-500 mt-1">
+                    Suivi centralisé des étudiants et des documents déposés.
+                </p>
+            </div>
+
+            {/* KPIs */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="bg-white rounded-xl border border-zinc-200 p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                    <div className="flex items-center justify-between mb-2">
+                        <span className="text-xs font-medium text-zinc-500">Élèves</span>
+                        <Users size={15} strokeWidth={1.75} className="text-zinc-400" />
+                    </div>
+                    <p className="text-2xl font-mono font-semibold text-zinc-950 tabular-nums">{students.length}</p>
                 </div>
 
-                {/* Stats globales */}
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-                    <div className="bg-white rounded-lg shadow-md p-6">
-                        <div className="flex items-center gap-3 mb-2">
-                            <Users className="text-blue-600" size={24} />
-                            <h3 className="text-gray-600 font-medium">Élèves</h3>
-                        </div>
-                        <p className="text-3xl font-bold text-gray-900">{students.length}</p>
+                <div className="bg-white rounded-xl border border-zinc-200 p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                    <div className="flex items-center justify-between mb-2">
+                        <span className="text-xs font-medium text-zinc-500">Dépôts</span>
+                        <FileText size={15} strokeWidth={1.75} className="text-zinc-400" />
                     </div>
-
-                    <div className="bg-white rounded-lg shadow-md p-6">
-                        <div className="flex items-center gap-3 mb-2">
-                            <FileText className="text-green-600" size={24} />
-                            <h3 className="text-gray-600 font-medium">Soumissions</h3>
-                        </div>
-                        <p className="text-3xl font-bold text-gray-900">{totalSubmissions}</p>
-                    </div>
-
-                    <div className="bg-white rounded-lg shadow-md p-6">
-                        <div className="flex items-center gap-3 mb-2">
-                            <Clock className="text-orange-600" size={24} />
-                            <h3 className="text-gray-600 font-medium">À corriger</h3>
-                        </div>
-                        <p className="text-3xl font-bold text-orange-600">{pendingCount}</p>
-                    </div>
-
-                    <div className="bg-white rounded-lg shadow-md p-6">
-                        <div className="flex items-center gap-3 mb-2">
-                            <Star className="text-yellow-600" size={24} />
-                            <h3 className="text-gray-600 font-medium">Moyenne</h3>
-                        </div>
-                        <p className="text-3xl font-bold text-gray-900">
-                            {avgGrade !== null ? `${avgGrade.toFixed(1)}/20` : '-'}
-                        </p>
-                    </div>
+                    <p className="text-2xl font-mono font-semibold text-zinc-950 tabular-nums">{totalSubmissions}</p>
                 </div>
 
-                {/* Filtres */}
-                <div className="bg-white rounded-lg shadow-md p-4 mb-6">
-                    <div className="flex items-center gap-4">
-                        <Filter size={18} className="text-gray-500" />
-                        <span className="text-sm font-medium text-gray-700">Filtrer par statut:</span>
-                        <div className="flex gap-2">
-                            {[
-                                { value: 'all', label: 'Tous' },
-                                { value: 'pending', label: 'En attente' },
-                                { value: 'reviewed', label: 'Relus' },
-                                { value: 'approved', label: 'Approuvés' }
-                            ].map(filter => (
-                                <button
-                                    key={filter.value}
-                                    onClick={() => setFilterStatus(filter.value)}
-                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${filterStatus === filter.value
-                                        ? 'bg-emerald-600 text-white'
-                                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                                        }`}
-                                >
-                                    {filter.label}
-                                </button>
-                            ))}
-                        </div>
+                <div className="bg-white rounded-xl border border-zinc-200 p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                    <div className="flex items-center justify-between mb-2">
+                        <span className="text-xs font-medium text-zinc-500">À corriger</span>
+                        <Clock size={15} strokeWidth={1.75} className={pendingCount > 0 ? 'text-amber-600' : 'text-zinc-400'} />
                     </div>
+                    <p className={`text-2xl font-mono font-semibold tabular-nums ${pendingCount > 0 ? 'text-amber-700' : 'text-zinc-950'}`}>
+                        {pendingCount}
+                    </p>
                 </div>
 
-                {/* Vue par élève */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    {/* Liste des élèves groupés par classe */}
-                    <div className="lg:col-span-1">
-                        <div className="flex justify-between items-center mb-4">
-                            <h2 className="text-xl font-semibold text-gray-800">Mes Élèves</h2>
-                            <span className="bg-gray-200 text-gray-700 text-xs px-2 py-1 rounded-full">{students.length}</span>
-                        </div>
-
-                        <div className="space-y-6 overflow-y-auto max-h-[calc(100vh-300px)] pr-2 custom-scrollbar">
-                            {Object.entries(
-                                students.reduce((acc, student) => {
-                                    const cName = student.class_name || "Sans classe";
-                                    if (!acc[cName]) acc[cName] = [];
-                                    acc[cName].push(student);
-                                    return acc;
-                                }, {} as Record<string, Student[]>)
-                            )
-                                .sort(([a], [b]) => a.localeCompare(b))
-                                .map(([className, classStudents]) => (
-                                    <div key={className} className="space-y-3 mb-6">
-                                        <div className="flex items-center gap-3 py-2 px-3 bg-indigo-50 rounded-lg border border-indigo-100">
-                                            <div className="w-2 h-6 bg-indigo-500 rounded-full"></div>
-                                            <span className="text-sm font-bold text-indigo-700 uppercase tracking-widest">{className}</span>
-                                            <span className="text-xs text-indigo-400 font-medium ml-auto">{classStudents.length} élèves</span>
-                                        </div>
-                                        {classStudents.map((student) => {
-                                            const stats = getStudentStats(student.id);
-                                            return (
-                                                <div
-                                                    key={student.id}
-                                                    onClick={() => setSelectedStudent(student)}
-                                                    className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${selectedStudent?.id === student.id
-                                                        ? 'border-emerald-500 bg-emerald-50 shadow-md transform scale-[1.02]'
-                                                        : 'border-gray-200 bg-white hover:border-emerald-300 hover:shadow'
-                                                        }`}
-                                                >
-                                                    <div className="flex justify-between items-start">
-                                                        <div>
-                                                            <h3 className="font-semibold text-gray-900 mb-1">{student.name}</h3>
-                                                            <p className="text-xs text-gray-500 mb-2 truncate max-w-[150px]">{student.email}</p>
-                                                        </div>
-                                                        {stats.pending > 0 && (
-                                                            <span className="bg-orange-100 text-orange-600 p-1 rounded-full">
-                                                                <Clock size={12} />
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                    <div className="flex flex-wrap gap-2 text-xs mt-2">
-                                                        {stats.countE4 > 0 && (
-                                                            <span className="inline-flex items-center gap-1 text-purple-700 bg-purple-50 px-2 py-0.5 rounded font-medium">
-                                                                📄 {stats.countE4} E4
-                                                            </span>
-                                                        )}
-                                                        {stats.countE6 > 0 && (
-                                                            <span className="inline-flex items-center gap-1 text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded font-medium">
-                                                                📄 {stats.countE6} E6
-                                                            </span>
-                                                        )}
-                                                        {stats.countE4 === 0 && stats.countE6 === 0 && (
-                                                            <span className="inline-flex items-center gap-1 text-gray-500 bg-gray-100 px-2 py-0.5 rounded">
-                                                                0 fiche
-                                                            </span>
-                                                        )}
-                                                        {stats.avgGrade !== null && (
-                                                            <span className="inline-flex items-center gap-1 text-yellow-700 bg-yellow-50 px-2 py-0.5 rounded font-medium">
-                                                                ⭐ {stats.avgGrade.toFixed(1)}
-                                                            </span>
-                                                        )}
-                                                        {student.class_name && (
-                                                            <span className="inline-flex items-center text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100 font-bold">
-                                                                🏷️ {student.class_name}
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
-                                ))}
-                        </div>
+                <div className="bg-white rounded-xl border border-zinc-200 p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                    <div className="flex items-center justify-between mb-2">
+                        <span className="text-xs font-medium text-zinc-500">Moyenne</span>
+                        <TrendingUp size={15} strokeWidth={1.75} className="text-zinc-400" />
                     </div>
+                    <p className="text-2xl font-mono font-semibold text-zinc-950 tabular-nums">
+                        {avgGrade !== null ? avgGrade.toFixed(1) : '—'}
+                        {avgGrade !== null && <span className="text-xs font-normal text-zinc-400"> /20</span>}
+                    </p>
+                </div>
+            </div>
 
-                    {/* Soumissions de l'élève sélectionné OU toutes les soumissions */}
-                    <div className="lg:col-span-2">
-                        <h2 className="text-xl font-semibold text-gray-800 mb-4">
-                            {selectedStudent ? `Soumissions de ${selectedStudent.name}` : 'Toutes les soumissions'}
+            {/* Filtres */}
+            <div className="bg-white rounded-xl border border-zinc-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3 flex-wrap">
+                    <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-500">
+                        <Filter size={14} strokeWidth={1.75} />
+                        <span>Statut</span>
+                    </div>
+                    <div className="flex gap-1 bg-zinc-100 p-1 rounded-lg">
+                        {[
+                            { value: 'all', label: 'Tous' },
+                            { value: 'pending', label: 'En attente' },
+                            { value: 'reviewed', label: 'Relus' },
+                            { value: 'approved', label: 'Approuvés' }
+                        ].map(filter => (
+                            <button
+                                key={filter.value}
+                                onClick={() => setFilterStatus(filter.value)}
+                                className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${
+                                    filterStatus === filter.value
+                                        ? 'bg-white text-zinc-950 shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
+                                        : 'text-zinc-500 hover:text-zinc-900'
+                                }`}
+                            >
+                                {filter.label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+                {selectedStudent && (
+                    <button
+                        onClick={() => setSelectedStudent(null)}
+                        className="text-xs font-medium text-blue-700 hover:underline flex items-center gap-1"
+                    >
+                        <X size={13} strokeWidth={1.75} />
+                        Afficher tous les élèves
+                    </button>
+                )}
+            </div>
+
+            {/* Master / Detail */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                {/* Colonne élèves */}
+                <div className="lg:col-span-1 space-y-4">
+                    <div className="flex justify-between items-center">
+                        <h2 className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-zinc-500">
+                            Étudiants
                         </h2>
-                        <div className="space-y-4">
-                            {(selectedStudent
-                                ? filteredSubmissions.filter(s => s.student_id === selectedStudent.id)
-                                : filteredSubmissions
-                            ).map((submission) => (
-                                <div
-                                    key={submission.id}
-                                    className="bg-white rounded-lg shadow-md p-6 border-l-4 border-emerald-500"
-                                >
-                                    <div className="flex justify-between items-start mb-4">
-                                        <div className="flex-1">
-                                            <h3 className="text-lg font-semibold text-gray-900 mb-1">
-                                                {submission.deadline_title || 'Document'}
-                                            </h3>
-                                            {!selectedStudent && (
-                                                <p className="text-sm text-gray-600 mb-2">
-                                                    👤 {submission.student_name}
-                                                </p>
-                                            )}
-                                            <div className="flex flex-wrap gap-2 mb-3">
-                                                <span className="text-sm text-gray-500">
-                                                    📅 {formatDate(submission.submitted_at)}
-                                                </span>
-                                                {getStatusBadge(submission.status)}
-                                            </div>
+                        <span className="font-mono text-[11px] bg-zinc-100 border border-zinc-200 text-zinc-600 px-2 py-0.5 rounded">
+                            {students.length}
+                        </span>
+                    </div>
 
-                                            {submission.grade !== null && (
-                                                <div className="flex items-center gap-2 mb-2">
-                                                    <Star size={18} className="text-yellow-500" />
-                                                    <span className="text-xl font-bold text-gray-900">
-                                                        {submission.grade}/20
-                                                    </span>
-                                                </div>
-                                            )}
-
-                                            {submission.feedback && (
-                                                <div className="bg-blue-50 border-l-4 border-blue-500 p-3 rounded mt-2">
-                                                    <p className="text-sm text-blue-800">{submission.feedback}</p>
-                                                </div>
-                                            )}
-                                        </div>
+                    <div className="space-y-5 overflow-y-auto max-h-[calc(100vh-320px)] pr-1">
+                        {Object.entries(
+                            students.reduce((acc, student) => {
+                                const cName = student.class_name || "Sans classe";
+                                if (!acc[cName]) acc[cName] = [];
+                                acc[cName].push(student);
+                                return acc;
+                            }, {} as Record<string, Student[]>)
+                        )
+                            .sort(([a], [b]) => a.localeCompare(b))
+                            .map(([className, classStudents]) => (
+                                <div key={className} className="space-y-2">
+                                    <div className="flex items-center justify-between px-2.5 py-1.5 bg-zinc-100 border border-zinc-200/80 rounded-lg">
+                                        <span className="font-mono text-[11px] font-semibold text-zinc-700 uppercase tracking-wider">{className}</span>
+                                        <span className="font-mono text-[10px] text-zinc-500">{classStudents.length}</span>
                                     </div>
-
-                                    <div className="flex gap-3">
-                                        {submission.file_url && (
-                                            <a
-                                                href={`${API_URL}${submission.file_url}`}
-                                                target="_blank"
-                                                rel="noreferrer"
-                                                className="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+                                    {classStudents.map((student) => {
+                                        const stats = getStudentStats(student.id);
+                                        const isSelected = selectedStudent?.id === student.id;
+                                        return (
+                                            <button
+                                                key={student.id}
+                                                type="button"
+                                                onClick={() => setSelectedStudent(isSelected ? null : student)}
+                                                className={`w-full text-left p-3.5 rounded-xl border transition-all ${
+                                                    isSelected
+                                                        ? 'border-blue-700 bg-blue-50/40 ring-1 ring-blue-700/20'
+                                                        : 'border-zinc-200 bg-white hover:border-zinc-300'
+                                                }`}
                                             >
-                                                <Download size={18} />
-                                                Télécharger
-                                            </a>
-                                        )}
-                                        <button
-                                            onClick={() => openReviewModal(submission)}
-                                            className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors"
-                                        >
-                                            <Eye size={18} />
-                                            {submission.grade !== null ? 'Modifier la note' : 'Noter'}
-                                        </button>
-                                    </div>
+                                                <div className="flex justify-between items-start gap-2">
+                                                    <div className="min-w-0">
+                                                        <h3 className="text-sm font-semibold text-zinc-950 truncate">{student.name}</h3>
+                                                        <p className="text-[11px] font-mono text-zinc-400 truncate mt-0.5">{student.email}</p>
+                                                    </div>
+                                                    {stats.pending > 0 && (
+                                                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-amber-50 border border-amber-200 text-amber-700 rounded font-mono text-[10px] shrink-0">
+                                                            {stats.pending}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <div className="flex flex-wrap gap-1.5 text-[11px] font-mono mt-2.5">
+                                                    {stats.countE4 > 0 && (
+                                                        <span className="text-blue-700 bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded">
+                                                            {stats.countE4} E4
+                                                        </span>
+                                                    )}
+                                                    {stats.countE6 > 0 && (
+                                                        <span className="text-zinc-700 bg-zinc-100 border border-zinc-200 px-1.5 py-0.5 rounded">
+                                                            {stats.countE6} E6
+                                                        </span>
+                                                    )}
+                                                    {stats.countE4 === 0 && stats.countE6 === 0 && (
+                                                        <span className="text-zinc-400 bg-zinc-50 border border-zinc-200/70 px-1.5 py-0.5 rounded">
+                                                            0 dépôt
+                                                        </span>
+                                                    )}
+                                                    {stats.avgGrade !== null && (
+                                                        <span className="text-zinc-900 bg-zinc-100 border border-zinc-200 px-1.5 py-0.5 rounded font-semibold tabular-nums">
+                                                            {stats.avgGrade.toFixed(1)}/20
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </button>
+                                        );
+                                    })}
                                 </div>
                             ))}
+                    </div>
+                </div>
 
-                            {(selectedStudent
-                                ? filteredSubmissions.filter(s => s.student_id === selectedStudent.id)
-                                : filteredSubmissions
-                            ).length === 0 && (
-                                    <div className="text-center py-12 bg-white rounded-lg shadow-md">
-                                        <FileText size={48} className="mx-auto text-gray-300 mb-4" />
-                                        <p className="text-gray-600">Aucune soumission trouvée</p>
+                {/* Colonne soumissions */}
+                <div className="lg:col-span-2 space-y-4">
+                    <div className="flex items-center justify-between">
+                        <h2 className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-zinc-500">
+                            {selectedStudent ? `Soumissions · ${selectedStudent.name}` : 'Toutes les soumissions'}
+                        </h2>
+                        <span className="font-mono text-[11px] text-zinc-400">
+                            {displayedSubmissions.length} élément{displayedSubmissions.length > 1 ? 's' : ''}
+                        </span>
+                    </div>
+
+                    <div className="space-y-3">
+                        {displayedSubmissions.map((submission) => (
+                            <div
+                                key={submission.id}
+                                className="bg-white rounded-xl border border-zinc-200 p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-zinc-300 transition-colors"
+                            >
+                                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4">
+                                    <div className="space-y-1.5">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <h3 className="text-sm font-semibold text-zinc-950">
+                                                {submission.deadline_title || 'Document déposé'}
+                                            </h3>
+                                            {getStatusBadge(submission.status)}
+                                        </div>
+                                        <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-500">
+                                            {!selectedStudent && submission.student_name && (
+                                                <span className="inline-flex items-center gap-1.5 font-medium text-zinc-700">
+                                                    <User size={13} strokeWidth={1.75} className="text-zinc-400" />
+                                                    {submission.student_name}
+                                                </span>
+                                            )}
+                                            <span className="inline-flex items-center gap-1.5 font-mono text-[11px]">
+                                                <Calendar size={12} strokeWidth={1.75} className="text-zinc-400" />
+                                                {formatDate(submission.submitted_at)}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    {submission.grade !== null && (
+                                        <div className="font-mono text-sm font-semibold text-zinc-950 bg-zinc-100 border border-zinc-200 px-3 py-1 rounded-lg tabular-nums shrink-0 self-start">
+                                            {submission.grade}<span className="text-zinc-400 font-normal">/20</span>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {submission.feedback && (
+                                    <div className="bg-zinc-50 border border-zinc-200/80 px-3.5 py-2.5 rounded-lg mb-4">
+                                        <p className="text-xs text-zinc-700 leading-relaxed">{submission.feedback}</p>
                                     </div>
                                 )}
-                        </div>
+
+                                <div className="flex flex-wrap gap-2 pt-2 border-t border-zinc-100">
+                                    {submission.file_url && (
+                                        <a
+                                            href={`${API_URL}${submission.file_url}`}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-zinc-200 text-zinc-700 text-xs font-medium rounded-lg hover:bg-zinc-50 transition-colors"
+                                        >
+                                            <Download size={14} strokeWidth={1.75} />
+                                            Télécharger
+                                        </a>
+                                    )}
+                                    <button
+                                        onClick={() => openReviewModal(submission)}
+                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-700 text-white text-xs font-medium rounded-lg hover:bg-blue-800 transition-colors"
+                                    >
+                                        <Eye size={14} strokeWidth={1.75} />
+                                        {submission.grade !== null ? 'Modifier la note' : 'Évaluer'}
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
+
+                        {displayedSubmissions.length === 0 && (
+                            <div className="text-center py-12 bg-white rounded-xl border border-zinc-200">
+                                <FileText size={32} strokeWidth={1.5} className="mx-auto text-zinc-300 mb-3" />
+                                <p className="text-sm text-zinc-500">Aucune soumission pour ce filtre.</p>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
 
             {/* Modal de notation */}
             {showReviewModal && selectedSubmission && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white rounded-lg shadow-xl max-w-lg w-full p-6">
-                        <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                            Évaluer la soumission
-                        </h2>
-                        <div className="space-y-4">
+                <div className="fixed inset-0 bg-zinc-950/50 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+                    <div className="bg-white rounded-xl border border-zinc-200 shadow-xl max-w-md w-full overflow-hidden">
+                        <div className="px-6 py-4 border-b border-zinc-200 flex items-center justify-between">
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <h2 className="text-base font-semibold text-zinc-950">Évaluer la soumission</h2>
+                                <p className="text-xs text-zinc-500 mt-0.5">{selectedSubmission.student_name}</p>
+                            </div>
+                            <button
+                                onClick={() => setShowReviewModal(false)}
+                                className="p-1.5 text-zinc-400 hover:text-zinc-700 rounded-lg hover:bg-zinc-100"
+                            >
+                                <X size={16} strokeWidth={1.75} />
+                            </button>
+                        </div>
+
+                        <div className="p-6 space-y-4">
+                            <div>
+                                <label className="block text-xs font-medium text-zinc-700 mb-1.5">
                                     Statut
                                 </label>
                                 <select
                                     value={reviewData.status}
                                     onChange={(e) => setReviewData({ ...reviewData, status: e.target.value })}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 text-sm bg-white border border-zinc-200 rounded-lg focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15 outline-none"
                                 >
                                     <option value="reviewed">Relu</option>
                                     <option value="approved">Approuvé</option>
-                                    <option value="rejected">À refaire</option>
+                                    <option value="rejected">À reprendre</option>
                                 </select>
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-xs font-medium text-zinc-700 mb-1.5">
                                     Note sur 20
                                 </label>
                                 <input
@@ -451,35 +488,35 @@ export default function TeacherDashboard() {
                                     step="0.5"
                                     value={reviewData.grade}
                                     onChange={(e) => setReviewData({ ...reviewData, grade: e.target.value })}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
-                                    placeholder="Ex: 15.5"
+                                    className="w-full px-3 py-2 text-sm font-mono bg-white border border-zinc-200 rounded-lg focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15 outline-none"
+                                    placeholder="15.5"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-xs font-medium text-zinc-700 mb-1.5">
                                     Commentaire
                                 </label>
                                 <textarea
                                     value={reviewData.feedback}
                                     onChange={(e) => setReviewData({ ...reviewData, feedback: e.target.value })}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 text-sm bg-white border border-zinc-200 rounded-lg focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15 outline-none"
                                     rows={4}
-                                    placeholder="Votre feedback pour l'élève..."
+                                    placeholder="Observations et axes d'amélioration..."
                                 />
                             </div>
                         </div>
 
-                        <div className="flex gap-3 mt-6">
+                        <div className="px-6 py-4 bg-zinc-50 border-t border-zinc-200 flex justify-end gap-2">
                             <button
                                 onClick={() => setShowReviewModal(false)}
-                                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                                className="px-4 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-200 rounded-lg hover:bg-zinc-50 transition-colors"
                             >
                                 Annuler
                             </button>
                             <button
                                 onClick={submitReview}
-                                className="flex-1 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors"
+                                className="px-4 py-2 text-xs font-medium bg-blue-700 text-white rounded-lg hover:bg-blue-800 transition-colors"
                             >
                                 Enregistrer
                             </button>

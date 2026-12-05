@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar, Plus, Trash2, FileText, Clock, Filter, GraduationCap } from 'lucide-react';
+import {
+    CalendarRange, Plus, Trash2, FileText, Clock, Filter,
+    Presentation, ClipboardList, FileCheck, Paperclip, Folder, X
+} from 'lucide-react';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -16,12 +19,12 @@ interface Deadline {
 }
 
 const DOCUMENT_TYPES = [
-    { value: 'diaporama', label: '📊 Diaporama' },
-    { value: 'compte_rendu_hebdo', label: '📄 Compte Rendu Hebdo' },
-    { value: 'fiche_activite', label: '📋 Fiche d\'Activité' },
-    { value: 'attestation_stage', label: '✅ Attestation de Stage' },
-    { value: 'annexes', label: '📎 Annexes' },
-    { value: 'autre', label: '📁 Autre' }
+    { value: 'diaporama', label: 'Diaporama', icon: Presentation },
+    { value: 'compte_rendu_hebdo', label: 'Compte rendu hebdomadaire', icon: FileText },
+    { value: 'fiche_activite', label: 'Fiche d\'activité', icon: ClipboardList },
+    { value: 'attestation_stage', label: 'Attestation de stage', icon: FileCheck },
+    { value: 'annexes', label: 'Annexes', icon: Paperclip },
+    { value: 'autre', label: 'Autre document', icon: Folder }
 ];
 
 const EXAM_TYPES = [
@@ -74,20 +77,16 @@ export default function PlanningManager() {
     const filterDeadlines = () => {
         let filtered = [...deadlines];
 
-        // Filtre par type d'examen
         if (filterExam !== 'ALL') {
             filtered = filtered.filter(d => d.exam_type === filterExam || d.exam_type === 'ALL');
         }
 
-        // Filtre échéances à venir
         if (showUpcomingOnly) {
             const today = new Date().toISOString().split('T')[0];
             filtered = filtered.filter(d => d.due_date >= today);
         }
 
-        // Tri par date
         filtered.sort((a, b) => new Date(a.due_date).getTime() - new Date(b.due_date).getTime());
-
         setFilteredDeadlines(filtered);
     };
 
@@ -150,7 +149,7 @@ export default function PlanningManager() {
         const date = new Date(dateString);
         return date.toLocaleDateString('fr-FR', {
             day: '2-digit',
-            month: 'long',
+            month: 'short',
             year: 'numeric'
         });
     };
@@ -163,216 +162,201 @@ export default function PlanningManager() {
         const today = new Date();
         const due = new Date(dueDate);
         const diffTime = due.getTime() - today.getTime();
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-        return diffDays;
+        return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     };
 
-    const getDocumentTypeLabel = (type: string) => {
-        return DOCUMENT_TYPES.find(dt => dt.value === type)?.label || type;
+    const getDocumentMeta = (type: string) => {
+        return DOCUMENT_TYPES.find(dt => dt.value === type) || DOCUMENT_TYPES[5];
     };
 
     return (
-        <div className="min-h-screen bg-slate-50 p-8">
-            <div className="max-w-7xl mx-auto">
-                <div className="flex justify-between items-center mb-10">
-                    <div>
-                        <h1 className="text-4xl font-black text-gray-900 tracking-tight">Planning Annuel</h1>
-                        <p className="text-gray-500 mt-2 text-lg">Gérez les échéances de remise de documents</p>
-                    </div>
-                    <button
-                        onClick={() => setShowCreateModal(true)}
-                        className="px-6 py-3 rounded-2xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 shadow-xl shadow-indigo-100 transition-all flex items-center gap-2"
-                    >
-                        <Plus size={20} />
-                        Nouvelle Échéance
-                    </button>
+        <div className="p-6 lg:p-8 max-w-6xl mx-auto space-y-6 animate-fade-in">
+            {/* Header */}
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-zinc-200 pb-5">
+                <div>
+                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-blue-700 mb-1">
+                        Calendrier pédagogique
+                    </p>
+                    <h1 className="text-2xl font-semibold tracking-[-0.025em] text-zinc-950">
+                        Planning annuel
+                    </h1>
+                    <p className="text-sm text-zinc-500 mt-1">
+                        Programmez les dates limites de dépôt E4 et E6 pour vos étudiants.
+                    </p>
+                </div>
+                <button
+                    onClick={() => setShowCreateModal(true)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-blue-700 text-white text-xs font-medium hover:bg-blue-800 transition-colors self-start sm:self-auto"
+                >
+                    <Plus size={15} strokeWidth={1.75} />
+                    Nouvelle échéance
+                </button>
+            </div>
+
+            {/* Filtres */}
+            <div className="bg-white rounded-xl border border-zinc-200 px-4 py-3 flex flex-wrap gap-4 items-center">
+                <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-500">
+                    <Filter size={14} strokeWidth={1.75} />
+                    <span>Filtres</span>
                 </div>
 
-                {/* Filtres */}
-                <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 mb-8">
-                    <div className="flex flex-wrap gap-6 items-center">
-                        <div className="flex items-center gap-2">
-                            <Filter size={18} className="text-gray-400" />
-                            <span className="text-sm font-bold text-gray-400 uppercase tracking-wider">Filtres</span>
-                        </div>
+                <select
+                    value={filterExam}
+                    onChange={(e) => setFilterExam(e.target.value)}
+                    className="bg-zinc-50 border border-zinc-200 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-700 focus:border-blue-700 outline-none"
+                >
+                    {EXAM_TYPES.map(type => (
+                        <option key={type.value} value={type.value}>{type.label}</option>
+                    ))}
+                </select>
 
-                        <select
-                            value={filterExam}
-                            onChange={(e) => setFilterExam(e.target.value)}
-                            className="bg-gray-50 px-4 py-2 rounded-xl border-none font-semibold text-gray-600 focus:ring-2 focus:ring-indigo-500"
-                        >
-                            {EXAM_TYPES.map(type => (
-                                <option key={type.value} value={type.value}>{type.label}</option>
-                            ))}
-                        </select>
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-zinc-700">
+                    <input
+                        type="checkbox"
+                        checked={showUpcomingOnly}
+                        onChange={(e) => setShowUpcomingOnly(e.target.checked)}
+                        className="w-4 h-4 rounded border-zinc-300"
+                    />
+                    <span>À venir uniquement</span>
+                </label>
 
-                        <label className="flex items-center gap-3 cursor-pointer group">
-                            <div className={`w-6 h-6 rounded-lg border-2 transition-all flex items-center justify-center ${showUpcomingOnly ? 'bg-indigo-600 border-indigo-600' : 'border-gray-200 bg-white'}`}>
-                                {showUpcomingOnly && <Plus size={14} className="text-white rotate-45" style={{ transform: 'rotate(0deg)' }} />}
-                            </div>
-                            <input
-                                type="checkbox"
-                                className="hidden"
-                                checked={showUpcomingOnly}
-                                onChange={(e) => setShowUpcomingOnly(e.target.checked)}
-                            />
-                            <span className="text-sm font-bold text-gray-600">Échéances à venir</span>
-                        </label>
-
-                        <div className="ml-auto flex items-center gap-2 bg-indigo-50 px-4 py-2 rounded-xl">
-                            <span className="text-indigo-600 font-bold">{filteredDeadlines.length}</span>
-                            <span className="text-indigo-400 text-sm font-bold uppercase tracking-wider text-xs">Échéances</span>
-                        </div>
-                    </div>
+                <div className="ml-auto font-mono text-[11px] text-zinc-500 bg-zinc-100 border border-zinc-200 px-2.5 py-1 rounded-md">
+                    {filteredDeadlines.length} échéance{filteredDeadlines.length > 1 ? 's' : ''}
                 </div>
+            </div>
 
-                {/* Liste des échéances */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {filteredDeadlines.map((deadline) => {
-                        const daysUntil = getDaysUntil(deadline.due_date);
-                        const overdue = isOverdue(deadline.due_date);
+            {/* Grille des échéances */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredDeadlines.map((deadline) => {
+                    const daysUntil = getDaysUntil(deadline.due_date);
+                    const overdue = isOverdue(deadline.due_date);
+                    const docMeta = getDocumentMeta(deadline.document_type);
+                    const DocIcon = docMeta.icon;
 
-                        return (
-                            <div
-                                key={deadline.id}
-                                className={`bg-white rounded-[2rem] p-8 border-2 transition-all hover:shadow-2xl hover:scale-[1.02] relative group ${overdue
-                                    ? 'border-red-100 bg-red-50/10'
+                    return (
+                        <div
+                            key={deadline.id}
+                            className={`bg-white rounded-xl p-5 border transition-colors relative group flex flex-col justify-between shadow-[0_1px_2px_rgba(0,0,0,0.03)] ${
+                                overdue
+                                    ? 'border-red-200'
                                     : daysUntil <= 7
-                                        ? 'border-amber-100 bg-amber-50/10'
-                                        : 'border-transparent shadow-xl shadow-gray-100'
-                                    }`}
-                            >
-                                <div className="flex justify-between items-start mb-6">
-                                    <div className="p-3 bg-gray-50 rounded-2xl text-2xl">
-                                        {deadline.document_type === 'diaporama' ? '📊' :
-                                            deadline.document_type === 'compte_rendu_hebdo' ? '📄' :
-                                                deadline.document_type === 'fiche_activite' ? '📋' :
-                                                    deadline.document_type === 'attestation_stage' ? '✅' : '📁'}
+                                        ? 'border-amber-200'
+                                        : 'border-zinc-200 hover:border-zinc-300'
+                            }`}
+                        >
+                            <div>
+                                <div className="flex justify-between items-start mb-4">
+                                    <div className="flex items-center gap-2">
+                                        <div className="w-8 h-8 rounded-lg bg-zinc-100 border border-zinc-200 flex items-center justify-center text-zinc-700">
+                                            <DocIcon size={15} strokeWidth={1.75} />
+                                        </div>
+                                        <span className="text-[11px] font-medium text-zinc-500">{docMeta.label}</span>
                                     </div>
                                     <button
                                         onClick={() => deleteDeadline(deadline.id)}
-                                        className="opacity-0 group-hover:opacity-100 p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all"
+                                        className="opacity-0 group-hover:opacity-100 p-1.5 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"
+                                        title="Supprimer"
                                     >
-                                        <Trash2 size={20} />
+                                        <Trash2 size={14} strokeWidth={1.75} />
                                     </button>
                                 </div>
 
-                                <h3 className="text-xl font-black text-gray-900 mb-2 leading-tight">{deadline.title}</h3>
+                                <h3 className="text-sm font-semibold text-zinc-950 mb-1.5 leading-snug">{deadline.title}</h3>
                                 {deadline.description && (
-                                    <p className="text-gray-500 text-sm mb-6 line-clamp-2">{deadline.description}</p>
+                                    <p className="text-xs text-zinc-500 mb-4 line-clamp-2 leading-relaxed">{deadline.description}</p>
                                 )}
 
-                                <div className="space-y-4 mb-8">
-                                    <div className="flex items-center gap-3">
-                                        <div className={`p-2 rounded-lg ${overdue ? 'bg-red-100 text-red-600' : 'bg-indigo-50 text-indigo-600'}`}>
-                                            <Calendar size={18} />
-                                        </div>
-                                        <div>
-                                            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Date Limite</p>
-                                            <p className={`font-bold ${overdue ? 'text-red-600' : 'text-gray-700'}`}>
-                                                {formatDate(deadline.due_date)}
-                                            </p>
-                                        </div>
+                                <div className="space-y-2 py-3 border-y border-zinc-100 text-xs">
+                                    <div className="flex items-center justify-between">
+                                        <span className="inline-flex items-center gap-1.5 text-zinc-500">
+                                            <CalendarRange size={13} strokeWidth={1.75} />
+                                            Date limite
+                                        </span>
+                                        <span className={`font-mono font-medium ${overdue ? 'text-red-700' : 'text-zinc-900'}`}>
+                                            {formatDate(deadline.due_date)}
+                                        </span>
                                     </div>
-
-                                    {!overdue && (
-                                        <div className="flex items-center gap-3">
-                                            <div className={`p-2 rounded-lg ${daysUntil <= 7 ? 'bg-amber-100 text-amber-600' : 'bg-emerald-50 text-emerald-600'}`}>
-                                                <Clock size={18} />
-                                            </div>
-                                            <div>
-                                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Temps restant</p>
-                                                <p className={`font-bold ${daysUntil <= 7 ? 'text-amber-600' : 'text-emerald-600'}`}>
-                                                    {daysUntil === 0 ? "Aujourd'hui" : `${daysUntil} jour${daysUntil > 1 ? 's' : ''}`}
-                                                </p>
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {overdue && (
-                                        <div className="flex items-center gap-3">
-                                            <div className="p-2 rounded-lg bg-red-600 text-white">
-                                                <Clock size={18} />
-                                            </div>
-                                            <div>
-                                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Statut</p>
-                                                <p className="font-bold text-red-600">En retard</p>
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-
-                                <div className="pt-6 border-t border-gray-50 flex items-center justify-between">
-                                    <div className="flex -space-x-2">
-                                        <div className="w-8 h-8 rounded-full bg-indigo-100 border-2 border-white flex items-center justify-center text-[10px] font-black text-indigo-600">
-                                            {deadline.submissions_count}
-                                        </div>
-                                        <span className="ml-10 text-[10px] font-black text-gray-400 uppercase tracking-widest self-center">Soumissions</span>
-                                    </div>
-                                    <div className="flex gap-2">
-                                        {deadline.exam_type !== 'ALL' && (
-                                            <span className="px-3 py-1 bg-gray-900 text-white text-[10px] font-black rounded-full uppercase tracking-tighter">
-                                                {deadline.exam_type}
-                                            </span>
-                                        )}
-                                        {deadline.is_mandatory && (
-                                            <span className="px-3 py-1 bg-red-600 text-white text-[10px] font-black rounded-full uppercase tracking-tighter">
-                                                Obligatoire
+                                    <div className="flex items-center justify-between">
+                                        <span className="inline-flex items-center gap-1.5 text-zinc-500">
+                                            <Clock size={13} strokeWidth={1.75} />
+                                            Délai
+                                        </span>
+                                        {overdue ? (
+                                            <span className="font-mono font-medium text-red-700">Échue</span>
+                                        ) : (
+                                            <span className={`font-mono font-medium ${daysUntil <= 7 ? 'text-amber-700' : 'text-emerald-700'}`}>
+                                                {daysUntil === 0 ? "Aujourd'hui" : `J-${daysUntil}`}
                                             </span>
                                         )}
                                     </div>
                                 </div>
                             </div>
-                        );
-                    })}
-                </div>
 
-                {filteredDeadlines.length === 0 && (
-                    <div className="text-center py-24 bg-white rounded-[3rem] shadow-xl shadow-gray-100 border-2 border-dashed border-gray-100">
-                        <div className="w-24 h-24 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6">
-                            <Calendar size={48} className="text-gray-200" />
+                            <div className="pt-3.5 flex items-center justify-between">
+                                <span className="font-mono text-[11px] text-zinc-500">
+                                    <strong className="text-zinc-900">{deadline.submissions_count}</strong> dépôt{deadline.submissions_count > 1 ? 's' : ''}
+                                </span>
+                                <div className="flex gap-1.5">
+                                    {deadline.exam_type && deadline.exam_type !== 'ALL' && (
+                                        <span className="px-2 py-0.5 bg-zinc-900 text-white font-mono text-[10px] font-medium rounded">
+                                            {deadline.exam_type}
+                                        </span>
+                                    )}
+                                    {deadline.is_mandatory && (
+                                        <span className="px-2 py-0.5 bg-red-50 border border-red-200 text-red-700 font-mono text-[10px] font-medium rounded">
+                                            Obligatoire
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
                         </div>
-                        <h2 className="text-2xl font-black text-gray-900 mb-2">Aucune échéance</h2>
-                        <p className="text-gray-400 max-w-sm mx-auto font-medium">
-                            {showUpcomingOnly ? 'Toutes les tâches sont à jour ou archivées.' : 'Commencez par planifier votre première échéance pédagogique.'}
-                        </p>
-                    </div>
-                )}
+                    );
+                })}
             </div>
+
+            {filteredDeadlines.length === 0 && (
+                <div className="text-center py-14 bg-white rounded-xl border border-dashed border-zinc-300">
+                    <CalendarRange size={30} strokeWidth={1.5} className="mx-auto text-zinc-300 mb-3" />
+                    <h2 className="text-sm font-semibold text-zinc-900 mb-1">Aucune échéance</h2>
+                    <p className="text-xs text-zinc-500 max-w-sm mx-auto">
+                        {showUpcomingOnly ? 'Toutes les échéances à venir sont à jour.' : 'Planifiez votre première échéance pédagogique.'}
+                    </p>
+                </div>
+            )}
 
             {/* Modal Créer une échéance */}
             {showCreateModal && (
-                <div className="fixed inset-0 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4">
-                    <div className="bg-white rounded-[2.5rem] shadow-2xl max-w-lg w-full p-10 animate-in zoom-in duration-300">
-                        <div className="flex items-center gap-4 mb-8">
-                            <div className="p-3 bg-indigo-600 rounded-2xl text-white">
-                                <Plus size={24} />
-                            </div>
+                <div className="fixed inset-0 bg-zinc-950/50 backdrop-blur-[2px] flex items-center justify-center z-[100] p-4">
+                    <div className="bg-white rounded-xl border border-zinc-200 shadow-xl max-w-lg w-full overflow-hidden">
+                        <div className="px-6 py-4 border-b border-zinc-200 flex items-center justify-between">
                             <div>
-                                <h2 className="text-2xl font-black text-gray-900 leading-tight">Nouvelle Échéance</h2>
-                                <p className="text-gray-400 text-sm font-bold uppercase tracking-widest mt-1">BTS NDRC Planning</p>
+                                <h2 className="text-base font-semibold text-zinc-950">Nouvelle échéance</h2>
+                                <p className="text-xs text-zinc-500 mt-0.5">Planning BTS NDRC</p>
                             </div>
+                            <button onClick={() => setShowCreateModal(false)} className="p-1.5 text-zinc-400 hover:text-zinc-700 rounded-lg hover:bg-zinc-100">
+                                <X size={16} strokeWidth={1.75} />
+                            </button>
                         </div>
 
-                        <div className="space-y-6">
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] pl-1">Titre de l'échéance *</label>
+                        <div className="p-6 space-y-4">
+                            <div>
+                                <label className="block text-xs font-medium text-zinc-700 mb-1.5">Titre de l&apos;échéance *</label>
                                 <input
                                     type="text"
                                     value={newDeadline.title}
                                     onChange={(e) => setNewDeadline({ ...newDeadline, title: e.target.value })}
-                                    className="w-full px-5 py-4 bg-gray-50 rounded-2xl border-2 border-transparent focus:border-indigo-600 focus:bg-white transition-all font-bold text-gray-700 outline-none"
-                                    placeholder="Ex: Dossier Professionnel"
+                                    className="w-full px-3 py-2 text-sm bg-white border border-zinc-200 rounded-lg focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15 outline-none"
+                                    placeholder="Ex: Dossier professionnel E6"
                                 />
                             </div>
 
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] pl-1">Document *</label>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-xs font-medium text-zinc-700 mb-1.5">Type de document *</label>
                                     <select
                                         value={newDeadline.document_type}
                                         onChange={(e) => setNewDeadline({ ...newDeadline, document_type: e.target.value })}
-                                        className="w-full px-5 py-4 bg-gray-50 rounded-2xl border-2 border-transparent focus:border-indigo-600 focus:bg-white transition-all font-bold text-gray-700 outline-none appearance-none"
+                                        className="w-full px-3 py-2 text-sm bg-white border border-zinc-200 rounded-lg focus:border-blue-700 outline-none"
                                     >
                                         {DOCUMENT_TYPES.map(type => (
                                             <option key={type.value} value={type.value}>{type.label}</option>
@@ -380,23 +364,23 @@ export default function PlanningManager() {
                                     </select>
                                 </div>
 
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] pl-1">Date Limite *</label>
+                                <div>
+                                    <label className="block text-xs font-medium text-zinc-700 mb-1.5">Date limite *</label>
                                     <input
                                         type="date"
                                         value={newDeadline.due_date}
                                         onChange={(e) => setNewDeadline({ ...newDeadline, due_date: e.target.value })}
-                                        className="w-full px-5 py-4 bg-gray-50 rounded-2xl border-2 border-transparent focus:border-indigo-600 focus:bg-white transition-all font-bold text-gray-700 outline-none"
+                                        className="w-full px-3 py-2 text-sm font-mono bg-white border border-zinc-200 rounded-lg focus:border-blue-700 outline-none"
                                     />
                                 </div>
                             </div>
 
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] pl-1">Examen</label>
+                            <div>
+                                <label className="block text-xs font-medium text-zinc-700 mb-1.5">Épreuve concernée</label>
                                 <select
                                     value={newDeadline.exam_type}
                                     onChange={(e) => setNewDeadline({ ...newDeadline, exam_type: e.target.value })}
-                                    className="w-full px-5 py-4 bg-gray-50 rounded-2xl border-2 border-transparent focus:border-indigo-600 focus:bg-white transition-all font-bold text-gray-700 outline-none appearance-none"
+                                    className="w-full px-3 py-2 text-sm bg-white border border-zinc-200 rounded-lg focus:border-blue-700 outline-none"
                                 >
                                     {EXAM_TYPES.map(type => (
                                         <option key={type.value} value={type.value}>{type.label}</option>
@@ -404,43 +388,40 @@ export default function PlanningManager() {
                                 </select>
                             </div>
 
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] pl-1">Description</label>
+                            <div>
+                                <label className="block text-xs font-medium text-zinc-700 mb-1.5">Consignes</label>
                                 <textarea
                                     value={newDeadline.description}
                                     onChange={(e) => setNewDeadline({ ...newDeadline, description: e.target.value })}
-                                    className="w-full px-5 py-4 bg-gray-50 rounded-2xl border-2 border-transparent focus:border-indigo-600 focus:bg-white transition-all font-bold text-gray-700 outline-none min-h-[100px] resize-none"
-                                    placeholder="Ajoutez des détails ou consignes..."
+                                    className="w-full px-3 py-2 text-sm bg-white border border-zinc-200 rounded-lg focus:border-blue-700 outline-none min-h-[88px] resize-none"
+                                    placeholder="Précisez les attendus ou le format du livrable..."
                                 />
                             </div>
 
-                            <label className="flex items-center gap-4 cursor-pointer group p-2">
-                                <div className={`w-8 h-8 rounded-xl border-2 transition-all flex items-center justify-center ${newDeadline.is_mandatory ? 'bg-red-600 border-red-600 shadow-lg shadow-red-100' : 'border-gray-200 bg-white'}`}>
-                                    {newDeadline.is_mandatory && <Plus size={18} className="text-white" />}
-                                </div>
+                            <label className="flex items-center gap-2.5 cursor-pointer pt-1">
                                 <input
                                     type="checkbox"
-                                    className="hidden"
                                     checked={newDeadline.is_mandatory}
                                     onChange={(e) => setNewDeadline({ ...newDeadline, is_mandatory: e.target.checked })}
+                                    className="w-4 h-4 rounded border-zinc-300"
                                 />
-                                <span className="text-sm font-black text-gray-900 uppercase tracking-widest underline decoration-red-100 underline-offset-4">Échéance Obligatoire</span>
+                                <span className="text-xs font-medium text-zinc-700">Rendu obligatoire</span>
                             </label>
                         </div>
 
-                        <div className="flex gap-4 mt-10">
+                        <div className="px-6 py-4 bg-zinc-50 border-t border-zinc-200 flex justify-end gap-2">
                             <button
                                 onClick={() => setShowCreateModal(false)}
-                                className="flex-1 px-8 py-4 bg-gray-50 text-gray-400 font-black rounded-2xl hover:bg-gray-100 transition-all uppercase tracking-widest text-xs"
+                                className="px-4 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-200 rounded-lg hover:bg-zinc-50"
                             >
                                 Annuler
                             </button>
                             <button
                                 onClick={createDeadline}
                                 disabled={!newDeadline.title || !newDeadline.due_date || loading}
-                                className="flex-[1.5] px-8 py-4 bg-indigo-600 text-white font-black rounded-2xl hover:bg-indigo-700 shadow-xl shadow-indigo-100 transition-all uppercase tracking-widest text-xs disabled:opacity-50 disabled:grayscale"
+                                className="px-4 py-2 text-xs font-medium bg-blue-700 text-white rounded-lg hover:bg-blue-800 disabled:opacity-50"
                             >
-                                {loading ? 'Transmission...' : 'Créer l\'Échéance'}
+                                {loading ? 'Création...' : 'Créer l\'échéance'}
                             </button>
                         </div>
                     </div>

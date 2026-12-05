@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { ArrowLeft, Printer } from "lucide-react";
+import { ArrowLeft, Printer, Save } from "lucide-react";
 import { calculateGrade, RATINGS, Domain, ExamType, Skill } from '../app/types';
 import { DOMAINS } from '../app/constants';
 
@@ -11,10 +11,8 @@ interface ContinuousEvaluationFormProps {
 }
 
 export default function ContinuousEvaluationForm({ students, onSave, onCancel, initialData }: ContinuousEvaluationFormProps) {
-    // État pour savoir si on évalue E4 ou E6. Par défaut E6.
     const [selectedExam, setSelectedExam] = useState<ExamType>('E6');
 
-    // On récupère le premier domaine compatible comme valeur par défaut
     const getDefaultDomain = (exam: ExamType) => {
         return Object.keys(DOMAINS).find(key => DOMAINS[key].exam === exam) || '';
     };
@@ -24,11 +22,10 @@ export default function ContinuousEvaluationForm({ students, onSave, onCancel, i
     const [ratings, setRatings] = useState<Record<string, string>>({});
     const [comment, setComment] = useState('');
 
-    // Si on change d'examen, on reset le domaine
     useEffect(() => {
         if (!initialData) {
             setSelectedDomain(getDefaultDomain(selectedExam));
-            setRatings({}); // Reset notes
+            setRatings({});
         }
     }, [selectedExam, initialData]);
 
@@ -36,11 +33,9 @@ export default function ContinuousEvaluationForm({ students, onSave, onCancel, i
     const currentGrade = useMemo(() => calculateGrade(ratings), [ratings]);
     const selectedStudentData = useMemo(() => students.find(s => s.id.toString() === selectedStudent), [students, selectedStudent]);
 
-    // Initialisation data (Edit Mode)
     useEffect(() => {
         if (initialData) {
-            setSelectedStudent(initialData.studentId.toString());
-            // Trouver l'examType en fonction du domainId
+            if (initialData.studentId) setSelectedStudent(initialData.studentId.toString());
             const domain = DOMAINS[initialData.domainId];
             if (domain) {
                 setSelectedExam(domain.exam || 'E6');
@@ -51,21 +46,20 @@ export default function ContinuousEvaluationForm({ students, onSave, onCancel, i
         }
     }, [initialData]);
 
-    // Filtrer les domaines selon l'examen choisi
-    const filteredDomains = Object.entries(DOMAINS).filter(([key, val]) => val.exam === selectedExam);
+    const filteredDomains = Object.entries(DOMAINS).filter(([, val]) => val.exam === selectedExam);
 
     return (
-        <div className="max-w-4xl mx-auto animate-slide-up print:max-w-none print:w-full print:bg-white print:text-black">
-            <div className="flex justify-between items-center mb-6 print:hidden">
-                <button onClick={onCancel} className="flex items-center gap-2 text-gray-500 hover:text-indigo-600 transition-colors font-medium">
-                    <ArrowLeft size={20} /> Retour
+        <div className="max-w-4xl mx-auto animate-fade-in print:max-w-none print:w-full print:bg-white print:text-black space-y-5">
+            <div className="flex justify-between items-center print:hidden">
+                <button onClick={onCancel} className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-950 transition-colors">
+                    <ArrowLeft size={15} strokeWidth={1.75} /> Retour
                 </button>
                 <button
                     onClick={() => window.print()}
-                    className="px-4 py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-xl font-bold flex items-center gap-2 transition-colors"
+                    className="px-3.5 py-2 bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors disabled:opacity-50"
                     disabled={!selectedStudent || !selectedDomain}
                 >
-                    <Printer size={18} /> Imprimer la grille (A4)
+                    <Printer size={14} strokeWidth={1.75} /> Imprimer (A4)
                 </button>
             </div>
 
@@ -97,48 +91,52 @@ export default function ContinuousEvaluationForm({ students, onSave, onCancel, i
                 </div>
             </div>
 
-            <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden print:shadow-none print:border-none print:rounded-none">
-                <div className={`bg-gradient-to-r ${currentDomainData?.gradient || 'from-gray-500 to-gray-400'} p-8 text-white relative transition-colors duration-500 print:hidden`}>
-                    <h2 className="text-2xl font-bold flex items-center gap-3">
-                        {initialData?.id ? "Modifier l'évaluation formative" : "Nouvelle Évaluation Formative"}
-                        <span className="bg-white/20 px-2 py-1 rounded text-sm font-black tracking-wide">{selectedExam}</span>
-                    </h2>
-                    <p className="opacity-90">{currentDomainData?.title || 'Sélectionnez un domaine...'}</p>
-                    <div className="absolute top-8 right-8 bg-white/20 backdrop-blur rounded-lg p-3 text-center">
-                        <div className="text-3xl font-bold">{currentGrade || '--'}</div>
-                        <div className="text-xs opacity-75">/ 20</div>
+            <div className="bg-white rounded-xl border border-zinc-200 shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden print:shadow-none print:border-none print:rounded-none">
+                <div className="bg-tech-grid-dark px-6 py-5 text-white flex items-center justify-between gap-4 border-b border-zinc-800 print:hidden">
+                    <div>
+                        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-blue-400 mb-1">
+                            Évaluation formative · {selectedExam}
+                        </p>
+                        <h2 className="text-lg font-semibold tracking-[-0.02em]">
+                            {initialData?.id ? "Modifier l'évaluation formative" : "Nouvelle évaluation formative"}
+                        </h2>
+                        <p className="text-xs text-zinc-400 mt-0.5">{currentDomainData?.title || 'Sélectionnez un domaine'}</p>
+                    </div>
+                    <div className="bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2.5 text-center shrink-0">
+                        <div className="font-mono text-2xl font-semibold text-white tabular-nums">{currentGrade || '—'}</div>
+                        <div className="font-mono text-[10px] text-zinc-400 uppercase tracking-wider">/ 20</div>
                     </div>
                 </div>
 
-                <div className="p-8 print:p-0">
-                    {/* Selecteurs Principaux */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 print:hidden">
-                        {/* 1. Choix Exam (si pas en modification) */}
-                        <div className="space-y-2">
-                            <label className="text-xs font-bold text-gray-500 uppercase">Épreuve</label>
-                            <div className="flex bg-gray-100 p-1 rounded-xl">
+                <div className="p-6 print:p-0 space-y-6">
+                    {/* Sélecteurs */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 print:hidden">
+                        <div>
+                            <label className="block font-mono text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Épreuve</label>
+                            <div className="flex bg-zinc-100 p-1 rounded-lg border border-zinc-200/80">
                                 <button
+                                    type="button"
                                     onClick={() => setSelectedExam('E6')}
                                     disabled={!!initialData?.id}
-                                    className={`flex-1 py-2 rounded-lg text-sm font-bold transition-all ${selectedExam === 'E6' ? 'bg-white shadow text-indigo-600' : 'text-gray-500 hover:text-gray-700'}`}
+                                    className={`flex-1 py-1.5 rounded-md text-xs font-mono font-medium transition-all ${selectedExam === 'E6' ? 'bg-white shadow-sm text-zinc-950 font-semibold' : 'text-zinc-500 hover:text-zinc-800'}`}
                                 >
                                     E6 (Bloc 3)
                                 </button>
                                 <button
+                                    type="button"
                                     onClick={() => setSelectedExam('E4')}
                                     disabled={!!initialData?.id}
-                                    className={`flex-1 py-2 rounded-lg text-sm font-bold transition-all ${selectedExam === 'E4' ? 'bg-white shadow text-orange-600' : 'text-gray-500 hover:text-gray-700'}`}
+                                    className={`flex-1 py-1.5 rounded-md text-xs font-mono font-medium transition-all ${selectedExam === 'E4' ? 'bg-white shadow-sm text-zinc-950 font-semibold' : 'text-zinc-500 hover:text-zinc-800'}`}
                                 >
                                     E4 (Bloc 2)
                                 </button>
                             </div>
                         </div>
 
-                        {/* 2. Choix Étudiant */}
-                        <div className="space-y-2">
-                            <label className="text-xs font-bold text-gray-500 uppercase">Étudiant</label>
+                        <div>
+                            <label className="block font-mono text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Étudiant</label>
                             <select
-                                className="w-full p-3 border rounded-xl bg-gray-50 disabled:bg-gray-100 disabled:text-gray-500 font-medium"
+                                className="w-full px-3 py-2 border border-zinc-200 rounded-lg bg-white disabled:bg-zinc-100 disabled:text-zinc-500 text-sm text-zinc-900 focus:border-blue-700 outline-none"
                                 value={selectedStudent}
                                 onChange={e => setSelectedStudent(e.target.value)}
                                 disabled={!!initialData?.id}
@@ -148,11 +146,10 @@ export default function ContinuousEvaluationForm({ students, onSave, onCancel, i
                             </select>
                         </div>
 
-                        {/* 3. Choix Domaine */}
-                        <div className="space-y-2">
-                            <label className="text-xs font-bold text-gray-500 uppercase">Domaine / Compétence</label>
+                        <div>
+                            <label className="block font-mono text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Domaine</label>
                             <select
-                                className="w-full p-3 border rounded-xl bg-gray-50 font-medium"
+                                className="w-full px-3 py-2 border border-zinc-200 rounded-lg bg-white text-sm text-zinc-900 focus:border-blue-700 outline-none"
                                 value={selectedDomain}
                                 onChange={e => { setSelectedDomain(e.target.value); setRatings({}); }}
                             >
@@ -162,8 +159,7 @@ export default function ContinuousEvaluationForm({ students, onSave, onCancel, i
                     </div>
 
                     {/* Grille d'évaluation */}
-                    <div className="space-y-6 animate-fade-in print:space-y-0">
-                        {/* EN-TÊTE DU TABLEAU A L'IMPRESSION */}
+                    <div className="space-y-3 print:space-y-0">
                         {currentDomainData?.skills && currentDomainData.skills.length > 0 && (
                             <div className="hidden print:grid grid-cols-12 gap-2 border-b-2 border-black pb-2 font-bold text-center text-xs mt-4 mb-2">
                                 <div className="col-span-8 text-left uppercase">CRITÈRES D&apos;ÉVALUATION et COMPÉTENCES</div>
@@ -175,24 +171,28 @@ export default function ContinuousEvaluationForm({ students, onSave, onCancel, i
                         )}
 
                         {currentDomainData?.skills.map((skill: Skill) => (
-                            <div key={skill.id} className="p-4 bg-gray-50 rounded-xl border border-gray-100 hover:border-gray-200 transition-colors print:bg-white print:p-0 print:border-none print:border-b print:border-gray-400 print:rounded-none break-inside-avoid">
-
-                                {/* AFFICHAGE ECRAN */}
-                                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-2 print:hidden">
+                            <div key={skill.id} className="p-4 bg-zinc-50/70 rounded-xl border border-zinc-200 hover:border-zinc-300 transition-colors print:bg-white print:p-0 print:border-none print:border-b print:border-gray-400 print:rounded-none break-inside-avoid">
+                                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 print:hidden">
                                     <div className="flex-1">
-                                        <span className="font-bold text-gray-800 block text-md">{skill.name}</span>
-                                        <div className="mt-1 flex flex-wrap gap-2">
+                                        <span className="font-semibold text-zinc-950 block text-sm">{skill.name}</span>
+                                        <div className="mt-2 flex flex-wrap gap-1.5">
                                             {skill.criteria.map((crt, idx) => (
-                                                <span key={idx} className="bg-white border border-gray-200 text-xs px-2 py-1 rounded text-gray-500">{crt}</span>
+                                                <span key={idx} className="bg-white border border-zinc-200 text-[11px] px-2 py-0.5 rounded-md text-zinc-500">{crt}</span>
                                             ))}
                                         </div>
                                     </div>
-                                    <div className="flex gap-1 shrink-0">
+                                    <div className="flex gap-1.5 shrink-0">
                                         {RATINGS.map(r => (
                                             <button
                                                 key={r.id}
+                                                type="button"
                                                 onClick={() => setRatings(prev => ({ ...prev, [skill.id.toString()]: r.id }))}
-                                                className={`w-10 h-10 rounded-lg flex items-center justify-center text-xs font-bold transition-all border ${ratings[skill.id.toString()] === r.id ? r.activeColor + ' scale-110 shadow-md ring-2 ring-offset-1 ring-gray-200' : 'bg-white border-gray-200 text-gray-400 hover:bg-gray-50 hover:text-gray-600'}`}
+                                                className={`w-10 h-9 rounded-lg flex items-center justify-center font-mono text-xs font-semibold transition-colors border ${
+                                                    ratings[skill.id.toString()] === r.id
+                                                        ? r.activeColor
+                                                        : 'bg-white border-zinc-200 text-zinc-500 hover:border-zinc-300 hover:text-zinc-900'
+                                                }`}
+                                                title={r.full}
                                             >
                                                 {r.label}
                                             </button>
@@ -200,13 +200,12 @@ export default function ContinuousEvaluationForm({ students, onSave, onCancel, i
                                     </div>
                                 </div>
 
-                                {/* AFFICHAGE IMPRESSION */}
                                 <div className="hidden print:grid grid-cols-12 gap-0 border-x border-b border-black text-xs items-stretch h-full">
                                     <div className="col-span-8 p-2">
                                         <div className="font-bold">{skill.name}</div>
                                         <div className="italic text-[10px] text-gray-700">({skill.criteria.join(', ')})</div>
                                     </div>
-                                    {RATINGS.map((r, idx) => (
+                                    {RATINGS.map((r) => (
                                         <div key={`printc-${skill.id}-${r.id}`} className="col-span-1 border-l border-black flex items-center justify-center align-middle font-bold text-lg">
                                             {ratings[skill.id.toString()] === r.id ? 'X' : ''}
                                         </div>
@@ -216,31 +215,39 @@ export default function ContinuousEvaluationForm({ students, onSave, onCancel, i
                         ))}
                     </div>
 
-                    <div className="mt-6 print:hidden">
-                        <label className="text-xs font-bold text-gray-500 uppercase mb-2 block">Commentaire / Feedback</label>
+                    <div className="print:hidden">
+                        <label className="font-mono text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5 block">
+                            Commentaire / Feedback
+                        </label>
                         <textarea
-                            className="w-full p-4 border rounded-xl bg-gray-50 text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition-shadow"
+                            className="w-full p-3.5 border border-zinc-200 rounded-lg bg-white text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15 outline-none"
                             rows={3}
                             placeholder="Observations, points forts, axes d'amélioration..."
                             value={comment}
                             onChange={e => setComment(e.target.value)}
-                        ></textarea>
+                        />
                     </div>
 
-                    <div className="mt-8 flex justify-end gap-3 pt-6 border-t border-gray-100 print:hidden">
-                        <button onClick={onCancel} className="px-5 py-2 text-gray-600 hover:bg-gray-50 rounded-lg transition-colors font-medium">Annuler</button>
-                        <button onClick={() => {
-                            if (!selectedStudent) return alert('Sélectionnez un étudiant');
-                            if (!selectedDomain) return alert('Sélectionnez un domaine');
-                            onSave({
-                                id: initialData ? initialData.id : Date.now(),
-                                studentId: parseInt(selectedStudent),
-                                domainId: selectedDomain,
-                                date: initialData ? initialData.date : new Date().toISOString(),
-                                ratings,
-                                comment
-                            });
-                        }} className={`px-6 py-2 text-white rounded-xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all font-bold ${selectedExam === 'E6' ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-orange-600 hover:bg-orange-700'}`}>
+                    <div className="flex justify-end gap-2 pt-4 border-t border-zinc-200 print:hidden">
+                        <button onClick={onCancel} className="px-4 py-2 text-xs font-medium text-zinc-600 bg-white border border-zinc-200 hover:bg-zinc-50 rounded-lg transition-colors">
+                            Annuler
+                        </button>
+                        <button
+                            onClick={() => {
+                                if (!selectedStudent) return alert('Sélectionnez un étudiant');
+                                if (!selectedDomain) return alert('Sélectionnez un domaine');
+                                onSave({
+                                    id: initialData?.id ? initialData.id : Date.now(),
+                                    studentId: parseInt(selectedStudent),
+                                    domainId: selectedDomain,
+                                    date: initialData?.date ? initialData.date : new Date().toISOString(),
+                                    ratings,
+                                    comment
+                                });
+                            }}
+                            className="px-5 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+                        >
+                            <Save size={14} strokeWidth={1.75} />
                             {initialData?.id ? "Mettre à jour" : "Enregistrer"}
                         </button>
                     </div>
@@ -276,6 +283,6 @@ export default function ContinuousEvaluationForm({ students, onSave, onCancel, i
                     </div>
                 </div>
             </div>
-        </div >
+        </div>
     );
 }

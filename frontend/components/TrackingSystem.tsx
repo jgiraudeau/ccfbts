@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import {
-    LayoutDashboard, Users, Calendar, FileText, Settings,
-    Shield, LogOut, BookOpen, GraduationCap, ClipboardCheck, Sparkles
+    LayoutGrid, Users, CalendarRange, FileText, FolderOpen,
+    ShieldCheck, LogOut, Home, ClipboardCheck, Terminal
 } from 'lucide-react';
 import Link from 'next/link';
+import BrandLogo from './BrandLogo';
 
 // Import tracking system components
 import ClassManager from './ClassManager';
@@ -24,9 +25,19 @@ interface TrackingSystemProps {
     setAppMode?: (mode: 'evaluation' | 'tracking') => void;
 }
 
-export default function TrackingSystem({ user, onLogout, onSwitchMode, appMode = 'tracking', setAppMode }: TrackingSystemProps) {
-    const [activeView, setActiveView] = useState('dashboard');
+export default function TrackingSystem({ user, onLogout, onSwitchMode, appMode = 'tracking' }: TrackingSystemProps) {
+    const getDefaultView = (role: string) => {
+        if (role === 'admin') return 'admin';
+        if (role === 'student') return 'deadlines';
+        return 'welcome';
+    };
+
+    const [activeView, setActiveView] = useState(() => getDefaultView(user?.role));
     const [students, setStudents] = useState<any[]>([]);
+
+    useEffect(() => {
+        setActiveView(getDefaultView(user?.role));
+    }, [user?.role]);
 
     useEffect(() => {
         const fetchStudents = async () => {
@@ -55,28 +66,27 @@ export default function TrackingSystem({ user, onLogout, onSwitchMode, appMode =
         return null;
     }
 
-    // Déterminer les vues disponibles selon le rôle
     const getAvailableViews = () => {
         if (user.role === 'admin') {
             return [
-                { id: 'admin', label: 'Administration', icon: Shield },
-                { id: 'dashboard', label: 'Tableau de Bord', icon: LayoutDashboard },
+                { id: 'admin', label: 'Administration', icon: ShieldCheck, section: 'Système' },
+                { id: 'dashboard', label: 'Tableau de bord', icon: LayoutGrid, section: 'Système' },
             ];
         } else if (user.role === 'teacher') {
             return [
-                { id: 'welcome', label: 'Accueil', icon: BookOpen },
-                { id: 'dashboard', label: 'Tableau de Bord', icon: LayoutDashboard },
-                { id: 'classes', label: 'Mes Classes', icon: Users },
-                { id: 'planning', label: 'Planning Annuel', icon: Calendar },
-                { id: 'documents', label: 'Documents Déposés', icon: FileText },
-                { id: 'scenario', label: 'Scénarios E4', icon: Sparkles },
-                { id: 'evaluation', label: 'CCF & Évaluations', icon: ClipboardCheck, action: 'switchMode' },
+                { id: 'welcome', label: 'Vue d\'ensemble', icon: Home, section: 'Suivi' },
+                { id: 'dashboard', label: 'Tableau de bord', icon: LayoutGrid, section: 'Suivi' },
+                { id: 'classes', label: 'Classes & élèves', icon: Users, section: 'Suivi' },
+                { id: 'planning', label: 'Planning annuel', icon: CalendarRange, section: 'Suivi' },
+                { id: 'documents', label: 'Documents déposés', icon: FolderOpen, section: 'Suivi' },
+                { id: 'scenario', label: 'Scénarios IA (E4)', icon: Terminal, section: 'Évaluation' },
+                { id: 'evaluation', label: 'Grilles CCF E4/E6', icon: ClipboardCheck, action: 'switchMode', section: 'Évaluation' },
             ];
         } else if (user.role === 'student') {
             return [
-                { id: 'deadlines', label: 'Mes Échéances', icon: Calendar },
-                { id: 'remise_e4', label: 'Remise Fiche E4', icon: FileText },
-                { id: 'remise_e6', label: 'Remise Fiche E6', icon: FileText },
+                { id: 'deadlines', label: 'Mes échéances', icon: CalendarRange, section: 'Portail' },
+                { id: 'remise_e4', label: 'Dépôt fiche E4', icon: FileText, section: 'Portail' },
+                { id: 'remise_e6', label: 'Dépôt dossier E6', icon: FolderOpen, section: 'Portail' },
             ];
         }
         return [];
@@ -84,27 +94,12 @@ export default function TrackingSystem({ user, onLogout, onSwitchMode, appMode =
 
     const views = getAvailableViews();
 
-    // Set default view based on role
-    useEffect(() => {
-        if (!activeView) { // Only set if not already set, or on role change
-            if (user.role === 'admin') {
-                setActiveView('admin');
-            } else if (user.role === 'teacher') {
-                setActiveView('welcome');
-            } else if (user.role === 'student') {
-                setActiveView('deadlines');
-            }
-        }
-    }, [user.role, activeView]); // Added activeView to dependency array to prevent re-setting if already set
-
     const renderContent = () => {
-        // Admin views
         if (user.role === 'admin') {
             if (activeView === 'admin') return <AdminPanel />;
             if (activeView === 'dashboard') return <TeacherDashboard />;
         }
 
-        // Teacher views
         if (user.role === 'teacher') {
             if (activeView === 'welcome') return <WelcomeDashboard onNavigate={(id) => {
                 if (id === 'evaluation') {
@@ -120,120 +115,116 @@ export default function TrackingSystem({ user, onLogout, onSwitchMode, appMode =
             if (activeView === 'scenario') return <ScenarioGenerator onBack={() => setActiveView('welcome')} blockType="E4" students={students} />;
         }
 
-        // Student views
         if (user.role === 'student') {
             if (activeView === 'deadlines') return <StudentDeadlines />;
             if (activeView === 'remise_e4') return <StudentPortal students={[user]} currentUser={user} onBack={() => { }} defaultType="E4_SITUATION" />;
             if (activeView === 'remise_e6') return <StudentPortal students={[user]} currentUser={user} onBack={() => { }} defaultType="E6_CR" />;
         }
 
-        return <div className="text-center py-12">Vue non disponible</div>;
+        return <div className="text-center py-12 text-sm text-zinc-500">Vue non disponible</div>;
     };
 
     const getRoleBadge = () => {
         const badges = {
-            admin: { bg: 'bg-red-100', text: 'text-red-700', label: '🛡️ Administrateur' },
-            teacher: { bg: 'bg-blue-100', text: 'text-blue-700', label: '👨‍🏫 Professeur' },
-            student: { bg: 'bg-green-100', text: 'text-green-700', label: '👨‍🎓 Élève' }
+            admin: { dot: 'bg-zinc-900', text: 'text-zinc-700', label: 'Admin' },
+            teacher: { dot: 'bg-blue-700', text: 'text-zinc-700', label: 'Formateur' },
+            student: { dot: 'bg-emerald-600', text: 'text-zinc-700', label: 'Élève' }
         };
         const badge = badges[user.role as keyof typeof badges] || badges.student;
         return (
-            <span className={`px-3 py-1 ${badge.bg} ${badge.text} text-sm rounded-full font-medium`}>
+            <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 bg-zinc-100 border border-zinc-200 ${badge.text} text-[11px] font-mono uppercase tracking-wider rounded-md`}>
+                <span className={`w-1.5 h-1.5 rounded-full ${badge.dot}`} />
                 {badge.label}
             </span>
         );
     };
 
-    return (
-        <div className="min-h-screen bg-gray-50">
-            {/* Top Navigation Bar */}
-            <nav className="bg-white/80 backdrop-blur-md border-b border-gray-200 sticky top-0 z-50 shadow-sm">
-                <div className="max-w-7xl mx-auto px-6 py-3">
-                    <div className="flex justify-between items-center">
-                        {/* Logo & titre */}
-                        <div className="flex items-center gap-3">
-                            <div className="p-2.5 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-xl shadow-lg">
-                                <BookOpen size={22} className="text-white" />
-                            </div>
-                            <div>
-                                <h1 className="text-lg font-bold text-gray-900 leading-none">Assistant CCF</h1>
-                                <p className="text-[11px] font-semibold uppercase tracking-widest text-indigo-600">Suivi BTS NDRC</p>
-                            </div>
-                        </div>
+    const sections = Array.from(new Set(views.map(v => v.section)));
 
-                        {/* Utilisateur & déconnexion */}
-                        <div className="flex items-center gap-3">
-                            <div className="hidden md:flex items-center gap-3">
-                                <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-xs shadow-md">
-                                    {user.name?.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase() || 'U'}
-                                </div>
-                                <div className="text-right">
-                                    <p className="text-sm font-semibold text-gray-900 leading-tight">{user.name}</p>
-                                    <div className="flex items-center gap-2 justify-end mt-0.5">
-                                        {getRoleBadge()}
-                                    </div>
-                                </div>
+    return (
+        <div className="min-h-screen bg-zinc-50 text-zinc-950">
+            {/* Top Navigation Bar */}
+            <header className="h-14 bg-white/95 backdrop-blur-sm border-b border-zinc-200 sticky top-0 z-50">
+                <div className="h-full px-5 flex justify-between items-center">
+                    <BrandLogo size="sm" variant="dark" subtitle="BTS NDRC" />
+
+                    <div className="flex items-center gap-3">
+                        <div className="hidden md:flex items-center gap-2.5">
+                            <div className="w-7 h-7 rounded-md bg-zinc-100 border border-zinc-200 flex items-center justify-center text-zinc-700 font-mono font-semibold text-[11px]">
+                                {user.name?.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase() || 'U'}
                             </div>
-                            <div className="hidden md:block w-px h-8 bg-gray-200"></div>
-                            <button
-                                onClick={onLogout}
-                                className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all border border-gray-200 hover:border-red-200"
-                            >
-                                <LogOut size={16} />
-                                <span className="hidden md:inline">Déconnexion</span>
-                            </button>
+                            <span className="text-sm font-medium text-zinc-900">{user.name}</span>
+                            {getRoleBadge()}
                         </div>
+                        <div className="hidden md:block w-px h-5 bg-zinc-200" />
+                        <button
+                            onClick={onLogout}
+                            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100 rounded-lg transition-colors border border-zinc-200"
+                        >
+                            <LogOut size={14} strokeWidth={1.75} />
+                            <span className="hidden sm:inline">Déconnexion</span>
+                        </button>
                     </div>
                 </div>
-            </nav>
+            </header>
 
             {/* Side Navigation + Content */}
             <div className="flex">
-                {/* Sidebar - Fixed position, always visible */}
-                <aside className="w-64 bg-white border-r border-gray-200 fixed left-0 top-[73px] bottom-0 overflow-y-auto z-40">
-                    <div className="p-4">
-                        <nav className="space-y-2">
-                            {views.map((view) => {
-                                const Icon = view.icon;
-                                const isActive = activeView === view.id;
-                                return (
-                                    <button
-                                        key={view.id}
-                                        onClick={() => {
-                                            if (view.action === 'switchMode') {
-                                                onSwitchMode();
-                                            } else {
-                                                setActiveView(view.id);
-                                            }
-                                        }}
-                                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${isActive
-                                            ? 'bg-indigo-50 text-indigo-700 font-semibold shadow-sm'
-                                            : 'text-gray-600 hover:bg-gray-50'
-                                            }`}
-                                    >
-                                        <Icon size={20} />
-                                        <span>{view.label}</span>
-                                    </button>
-                                );
-                            })}
-                        </nav>
+                <aside className="w-60 bg-white border-r border-zinc-200 fixed left-0 top-14 bottom-0 overflow-y-auto z-40 print:hidden">
+                    <div className="p-3 space-y-5">
+                        {sections.map((section) => (
+                            <div key={section}>
+                                <p className="px-3 mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
+                                    {section}
+                                </p>
+                                <nav className="space-y-0.5">
+                                    {views.filter(v => v.section === section).map((view) => {
+                                        const Icon = view.icon;
+                                        const isActive = activeView === view.id;
+                                        return (
+                                            <button
+                                                key={view.id}
+                                                onClick={() => {
+                                                    if (view.action === 'switchMode') {
+                                                        onSwitchMode();
+                                                    } else {
+                                                        setActiveView(view.id);
+                                                    }
+                                                }}
+                                                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition-colors relative ${
+                                                    isActive
+                                                        ? 'bg-blue-50/80 text-blue-700 font-semibold'
+                                                        : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 font-medium'
+                                                }`}
+                                            >
+                                                {isActive && (
+                                                    <span className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] bg-blue-700 rounded-r" />
+                                                )}
+                                                <Icon size={16} strokeWidth={1.75} className={isActive ? 'text-blue-700' : 'text-zinc-400'} />
+                                                <span>{view.label}</span>
+                                            </button>
+                                        );
+                                    })}
+                                </nav>
+                            </div>
+                        ))}
                     </div>
                 </aside>
 
-                {/* Main Content - Add margin to account for fixed sidebar */}
-                <main className="flex-1 ml-64 min-h-screen flex flex-col">
+                {/* Main Content */}
+                <main className="flex-1 ml-60 min-h-[calc(100vh-3.5rem)] flex flex-col print:ml-0">
                     <div className="flex-1">
                         {renderContent()}
                     </div>
-                    <footer className="py-8 border-t border-gray-200 text-center text-sm text-gray-400 font-medium print:hidden bg-white/50 backdrop-blur-sm">
-                        <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row justify-center items-center gap-6">
-                            <span className="opacity-70">© {new Date().getFullYear()} Assistant CCF BTS NDRC</span>
-                            <div className="flex items-center gap-6">
-                                <Link href="/privacy" className="hover:text-indigo-600 hover:underline transition-colors uppercase tracking-widest text-[10px] font-bold">
-                                    Politique de Confidentialité
+                    <footer className="py-5 border-t border-zinc-200 text-xs text-zinc-500 print:hidden bg-white">
+                        <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-3">
+                            <span className="font-mono text-[11px] text-zinc-400">© {new Date().getFullYear()} CCF.NDRC — BTS NDRC</span>
+                            <div className="flex items-center gap-5">
+                                <Link href="/privacy" className="hover:text-zinc-900 transition-colors">
+                                    Politique de confidentialité
                                 </Link>
-                                <Link href="/legal" className="hover:text-indigo-600 hover:underline transition-colors uppercase tracking-widest text-[10px] font-bold">
-                                    Mentions Légales
+                                <Link href="/legal" className="hover:text-zinc-900 transition-colors">
+                                    Mentions légales
                                 </Link>
                             </div>
                         </div>

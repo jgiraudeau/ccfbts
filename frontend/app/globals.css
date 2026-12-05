@@ -1,24 +1,72 @@
 @import "tailwindcss";
 
+@theme inline {
+    --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
 :root {
-    --foreground-rgb: 0, 0, 0;
-    --background-start-rgb: 214, 219, 220;
-    --background-end-rgb: 255, 255, 255;
+    color-scheme: light;
+    --canvas: #fafafa;
+    --surface: #ffffff;
+    --surface-subtle: #f4f4f5;
+    --border-subtle: #e4e4e7;
+    --ink: #09090b;
+    --ink-muted: #52525b;
+    --accent: #1d4ed8;
+    --accent-hover: #1e40af;
 }
 
+html,
 body {
-    color: rgb(var(--foreground-rgb));
-    background: linear-gradient(to bottom,
-            transparent,
-            rgb(var(--background-end-rgb))) rgb(var(--background-start-rgb));
+    color: var(--ink);
+    background-color: var(--canvas);
+    accent-color: var(--accent);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
+/* Subtle architectural grid texture for technical dark hero & headers */
+.bg-tech-grid-dark {
+    background-color: #09090b;
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    background-size: 32px 32px;
+}
+
+.bg-tech-grid-light {
+    background-color: #fafafa;
+    background-image:
+        radial-gradient(rgba(9, 9, 11, 0.06) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+/* Tabular figures for metrics, notes, dates and codes */
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Accessible focus ring */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Fallback for browsers without native accent-color support */
+@supports not (accent-color: #1d4ed8) {
+    input[type="checkbox"]:checked,
+    input[type="radio"]:checked {
+        background-color: var(--accent);
+        border-color: var(--accent);
+    }
+}
+
+/* Crisp subtle motion */
 @keyframes fadeIn {
     from {
         opacity: 0;
-        transform: translateY(10px);
+        transform: translateY(6px);
     }
-
     to {
         opacity: 1;
         transform: translateY(0);
@@ -26,17 +74,36 @@ body {
 }
 
 .animate-fade-in {
-    animation: fadeIn 0.4s ease-out forwards;
+    animation: fadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-slide-up {
-    animation: fadeIn 0.5s ease-out forwards;
+    animation: fadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Subtle scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #d4d4d8;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #a1a1aa;
 }
 
 @media print {
     body {
-        background: white;
-        color: black;
+        background: white !important;
+        color: black !important;
     }
 
     .no-print {

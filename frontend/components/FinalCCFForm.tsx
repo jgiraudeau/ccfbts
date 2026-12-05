@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { ArrowLeft, Award, Save, Printer } from "lucide-react";
+import { ArrowLeft, ClipboardCheck, Save, Printer, Download } from "lucide-react";
 import { calculateGrade, RATINGS } from '../app/types';
 import { exportHTMLToWord } from '../app/lib/exportUtils';
 
@@ -47,54 +47,58 @@ export default function FinalCCFForm({ students, onSave, onCancel, initialData }
     const [ratings, setRatings] = useState<Record<string, string>>({});
     const [globalComment, setGlobalComment] = useState('');
 
-    // Memo
     const currentGrade = useMemo(() => calculateGrade(ratings), [ratings]);
     const selectedStudentData = useMemo(() => students.find(s => s.id.toString() === selectedStudent), [students, selectedStudent]);
 
     useEffect(() => {
         if (initialData) {
-            setSelectedStudent(initialData.studentId.toString());
+            if (initialData.studentId) setSelectedStudent(initialData.studentId.toString());
             setRatings(initialData.ratings || {});
             setGlobalComment(initialData.globalComment || '');
         }
     }, [initialData]);
 
+    const handleSave = () => {
+        if (!selectedStudent) return alert('Sélectionnez un candidat');
+        onSave({
+            id: initialData?.id ? initialData.id : Date.now(),
+            studentId: parseInt(selectedStudent),
+            date: initialData?.date ? initialData.date : new Date().toISOString(),
+            ratings,
+            globalComment
+        });
+    };
+
     return (
-        <div id="ccf-grid-print" className="max-w-4xl mx-auto animate-slide-up print:max-w-none print:w-full print:bg-white print:text-black">
-            <div className="flex justify-between items-center mb-6 print:hidden">
-                <button onClick={onCancel} className="flex items-center gap-2 text-gray-500 hover:text-black transition-colors font-medium">
-                    <ArrowLeft size={20} /> Retour
+        <div id="ccf-grid-print" className="max-w-4xl mx-auto animate-fade-in print:max-w-none print:w-full print:bg-white print:text-black space-y-5">
+            <div className="flex flex-wrap justify-between items-center gap-3 print:hidden">
+                <button onClick={onCancel} className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-950 transition-colors">
+                    <ArrowLeft size={15} strokeWidth={1.75} /> Retour
                 </button>
-                <div className="flex gap-3">
+                <div className="flex flex-wrap gap-2">
                     <button
                         onClick={() => window.print()}
-                        className="px-4 py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-xl font-bold flex items-center gap-2 transition-colors print:hidden"
+                        className="px-3.5 py-2 bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors disabled:opacity-50"
                         disabled={!selectedStudent}
                         title="Imprimer ou enregistrer en PDF via le navigateur"
                     >
-                        <Printer size={18} /> Imprimer / PDF
+                        <Printer size={14} strokeWidth={1.75} /> Imprimer / PDF
                     </button>
                     <button
                         onClick={() => {
                             const name = selectedStudentData?.name?.replace(/ /g, '_') || 'etudiant';
                             exportHTMLToWord('ccf-grid-print', `CCF_E6_${name}`);
                         }}
-                        className="px-4 py-2 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-xl font-bold flex items-center gap-2 transition-colors print:hidden"
+                        className="px-3.5 py-2 bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors disabled:opacity-50"
                         disabled={!selectedStudent}
                     >
-                        Word (.doc)
+                        <Download size={14} strokeWidth={1.75} /> Word (.doc)
                     </button>
-                    <button onClick={() => {
-                        if (!selectedStudent) return alert('Sélectionnez un candidat');
-                        onSave({
-                            id: initialData ? initialData.id : Date.now(),
-                            studentId: parseInt(selectedStudent),
-                            date: initialData ? initialData.date : new Date().toISOString(),
-                            ratings,
-                            globalComment
-                        });
-                    }} className="px-6 py-2 bg-gray-900 text-white rounded-xl shadow-lg hover:bg-black font-bold flex items-center gap-2">
-                        <Save size={18} /> {initialData?.id ? "Mettre à jour" : "Valider"}
+                    <button
+                        onClick={handleSave}
+                        className="px-4 py-2 bg-zinc-950 text-white rounded-lg hover:bg-zinc-800 text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+                    >
+                        <Save size={14} strokeWidth={1.75} /> {initialData?.id ? "Mettre à jour" : "Valider"}
                     </button>
                 </div>
             </div>
@@ -125,21 +129,29 @@ export default function FinalCCFForm({ students, onSave, onCancel, initialData }
                 </div>
             </div>
 
-            <div className="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden print:shadow-none print:border-none print:rounded-none">
-                <div className="bg-gray-900 text-white p-8 relative print:hidden">
-                    <h2 className="text-2xl font-bold flex items-center gap-3"><Award /> {initialData?.id ? "Modifier l'Évaluation de CCF" : "Évaluation de CCF - Session 2026"}</h2>
-                    <p className="text-gray-400 mt-1">Grille officielle consolidée (Distribution, Partenariat, VD)</p>
-                    <div className="absolute top-8 right-8 bg-white/10 backdrop-blur rounded-lg p-3 text-center border border-white/20">
-                        <div className="text-4xl font-bold text-yellow-400">{currentGrade || '--'}</div>
-                        <div className="text-xs text-gray-300">NOTE FINALE / 20</div>
+            <div className="bg-white rounded-xl border border-zinc-200 shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden print:shadow-none print:border-none print:rounded-none">
+                <div className="bg-tech-grid-dark text-white px-6 py-5 flex items-center justify-between gap-4 border-b border-zinc-800 print:hidden">
+                    <div>
+                        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-blue-400 mb-1">
+                            Annexe VII-2 · Coefficient 3
+                        </p>
+                        <h2 className="text-lg font-semibold flex items-center gap-2 tracking-[-0.02em]">
+                            <ClipboardCheck size={17} strokeWidth={1.75} className="text-blue-400" />
+                            {initialData?.id ? "Modifier l'évaluation CCF E6" : "Évaluation CCF E6 — Session 2026"}
+                        </h2>
+                        <p className="text-xs text-zinc-400 mt-0.5">Grille officielle consolidée (Distribution, Partenariat, Vente Directe)</p>
+                    </div>
+                    <div className="bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2.5 text-center shrink-0">
+                        <div className="font-mono text-2xl font-semibold text-white tabular-nums">{currentGrade || '—'}</div>
+                        <div className="font-mono text-[10px] text-zinc-400 uppercase tracking-wider">Note / 20</div>
                     </div>
                 </div>
 
-                <div className="p-8 print:p-0">
-                    <div className="mb-8 print:hidden">
-                        <label className="block text-sm font-bold text-gray-700 mb-2">Candidat</label>
+                <div className="p-6 print:p-0 space-y-6">
+                    <div className="print:hidden">
+                        <label className="block font-mono text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Candidat</label>
                         <select
-                            className="w-full p-4 border border-gray-300 rounded-xl bg-gray-50 font-medium text-lg focus:ring-2 focus:ring-gray-900 outline-none disabled:bg-gray-100 disabled:text-gray-500"
+                            className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-lg bg-white text-sm text-zinc-900 focus:border-blue-700 outline-none disabled:bg-zinc-100 disabled:text-zinc-500"
                             value={selectedStudent}
                             onChange={e => setSelectedStudent(e.target.value)}
                             disabled={!!initialData?.id}
@@ -149,37 +161,33 @@ export default function FinalCCFForm({ students, onSave, onCancel, initialData }
                         </select>
                     </div>
 
-                    <div className="space-y-10 print:hidden">
-                        {/* EN-TÊTE DU TABLEAU A L'IMPRESSION */}
-                        <div className="hidden print:grid grid-cols-12 gap-2 border-b-2 border-black pb-2 font-bold text-center text-xs">
-                            <div className="col-span-8 text-left">CRITÈRES D&apos;ÉVALUATION et COMPÉTENCES</div>
-                            <div className="col-span-1 border-l border-black overflow-hidden truncate">TI</div>
-                            <div className="col-span-1 border-l border-black overflow-hidden truncate">I</div>
-                            <div className="col-span-1 border-l border-black overflow-hidden truncate">S</div>
-                            <div className="col-span-1 border-l border-black overflow-hidden truncate">TS</div>
-                        </div>
-
+                    <div className="space-y-6 print:hidden">
                         {CCF_GRILLE.sections.map(section => (
-                            <div key={section.id} className="border-t border-gray-100 pt-6 print:pt-2 print:border-none print:break-inside-avoid">
-                                <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2 print:text-sm print:mb-2 print:uppercase print:bg-gray-200 print:px-2 print:py-1 print:border print:border-black">
-                                    <span className="w-1 h-6 bg-gray-900 rounded-full print:hidden"></span> {section.title}
+                            <div key={section.id} className="border-t border-zinc-200 pt-5">
+                                <h3 className="text-sm font-semibold text-zinc-950 mb-3 flex items-center gap-2">
+                                    <span className="w-1.5 h-4 bg-blue-700 rounded-sm" />
+                                    {section.title}
                                 </h3>
-                                <div className="grid gap-4 print:gap-0">
+                                <div className="grid gap-2.5">
                                     {section.skills.map(skill => (
-                                        <div key={skill.id} className="bg-gray-50 p-4 rounded-xl border border-gray-200 hover:border-gray-400 transition-colors print:bg-white print:p-0 print:border-none print:border-b print:border-gray-400 print:rounded-none">
-
-                                            {/* AFFICHAGE ECRAN */}
-                                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 print:hidden">
+                                        <div key={skill.id} className="bg-zinc-50/70 p-4 rounded-lg border border-zinc-200 hover:border-zinc-300 transition-colors">
+                                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                                                 <div className="flex-1">
-                                                    <div className="font-semibold text-gray-800">{skill.name}</div>
-                                                    <div className="text-xs text-gray-500 mt-1">{skill.desc}</div>
+                                                    <div className="text-sm font-semibold text-zinc-950">{skill.name}</div>
+                                                    <div className="text-xs text-zinc-500 mt-0.5 leading-relaxed">{skill.desc}</div>
                                                 </div>
-                                                <div className="flex gap-1 shrink-0">
+                                                <div className="flex gap-1.5 shrink-0">
                                                     {RATINGS.map(r => (
                                                         <button
                                                             key={r.id}
+                                                            type="button"
                                                             onClick={() => setRatings(prev => ({ ...prev, [skill.id]: r.id }))}
-                                                            className={`w-10 h-10 rounded-lg flex items-center justify-center text-sm font-bold transition-all ${ratings[skill.id] === r.id ? r.activeColor + ' ring-2 ring-offset-2 ring-gray-900' : 'bg-white border border-gray-300 text-gray-500 hover:bg-gray-100'}`}
+                                                            className={`w-10 h-9 rounded-lg flex items-center justify-center font-mono text-xs font-semibold transition-colors border ${
+                                                                ratings[skill.id] === r.id
+                                                                    ? r.activeColor
+                                                                    : 'bg-white border-zinc-200 text-zinc-500 hover:border-zinc-300 hover:text-zinc-900'
+                                                            }`}
+                                                            title={r.full}
                                                         >
                                                             {r.label}
                                                         </button>
@@ -197,7 +205,7 @@ export default function FinalCCFForm({ students, onSave, onCancel, initialData }
                     <table className="hidden print:table w-full border-collapse border border-black text-xs mb-6 break-inside-avoid">
                         <thead>
                             <tr className="border-b-2 border-black bg-gray-100">
-                                <th className="border-r border-black p-2 text-left">CRITÈRES D'ÉVALUATION et COMPÉTENCES</th>
+                                <th className="border-r border-black p-2 text-left">CRITÈRES D&apos;ÉVALUATION et COMPÉTENCES</th>
                                 <th className="border-r border-black p-2 w-[40px] text-center">TI</th>
                                 <th className="border-r border-black p-2 w-[40px] text-center">I</th>
                                 <th className="border-r border-black p-2 w-[40px] text-center">S</th>
@@ -230,24 +238,25 @@ export default function FinalCCFForm({ students, onSave, onCancel, initialData }
                         </tbody>
                     </table>
 
-                    <div className="mt-8 pt-6 border-t border-gray-200 print:hidden">
-                        <label className="block text-sm font-bold text-gray-700 mb-2">Appréciation Générale du Jury</label>
-                        <textarea className="w-full p-4 border border-gray-300 rounded-xl bg-gray-50 text-sm focus:ring-2 focus:ring-gray-900 outline-none" rows={4} placeholder="Synthèse des points forts et axes d'amélioration..." value={globalComment} onChange={e => setGlobalComment(e.target.value)}></textarea>
+                    <div className="pt-5 border-t border-zinc-200 print:hidden">
+                        <label className="block font-mono text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">
+                            Appréciation générale du jury
+                        </label>
+                        <textarea
+                            className="w-full p-3.5 border border-zinc-200 rounded-lg bg-white text-sm text-zinc-900 focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15 outline-none"
+                            rows={4}
+                            placeholder="Synthèse des points forts et axes d'amélioration..."
+                            value={globalComment}
+                            onChange={e => setGlobalComment(e.target.value)}
+                        />
                     </div>
 
-                    <div className="mt-8 flex justify-end gap-3 print:hidden">
-                        <button onClick={onCancel} className="px-6 py-3 rounded-xl text-gray-600 font-medium hover:bg-gray-100">Annuler</button>
-                        <button onClick={() => {
-                            if (!selectedStudent) return alert('Sélectionnez un candidat');
-                            onSave({
-                                id: initialData ? initialData.id : Date.now(),
-                                studentId: parseInt(selectedStudent),
-                                date: initialData ? initialData.date : new Date().toISOString(),
-                                ratings,
-                                globalComment
-                            });
-                        }} className="px-8 py-3 bg-gray-900 text-white rounded-xl shadow-lg hover:bg-black font-bold flex items-center gap-2">
-                            <Save size={18} /> {initialData?.id ? "Mettre à jour le CCF" : "Valider le CCF"}
+                    <div className="flex justify-end gap-2 pt-2 print:hidden">
+                        <button onClick={onCancel} className="px-4 py-2 rounded-lg text-xs font-medium text-zinc-700 bg-white border border-zinc-200 hover:bg-zinc-50">
+                            Annuler
+                        </button>
+                        <button onClick={handleSave} className="px-5 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-800 text-xs font-medium inline-flex items-center gap-1.5">
+                            <Save size={14} strokeWidth={1.75} /> {initialData?.id ? "Mettre à jour le CCF" : "Valider le CCF"}
                         </button>
                     </div>
 

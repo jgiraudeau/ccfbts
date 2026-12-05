@@ -1,15 +1,16 @@
-import { Handshake, Monitor, Users, Briefcase, FileCheck } from "lucide-react";
+import { Store, Network, Briefcase, Target, Handshake, CalendarRange, Database } from "lucide-react";
 
 export const DOMAINS: Record<string, any> = {
     // === E6 (BLOC 3) ===
     E6_DISTRIBUTION: {
         id: 'distrib',
         exam: 'E6',
-        title: "E6 - Implanter et promouvoir l'offre",
+        code: 'E6.1',
+        title: "E6 — Implanter et promouvoir l'offre",
         subtitle: "Distributeur",
         color: "blue",
-        gradient: "from-blue-500 to-cyan-400",
-        icon: Monitor,
+        gradient: "from-zinc-900 to-zinc-800",
+        icon: Store,
         skills: [
             { id: 1, name: "Valoriser l’offre sur le lieu de vente", criteria: ["Suivre l'application des accords", "Analyser la cohérence merchandising", "Argumenter des préconisations"] },
             { id: 2, name: "Développer la présence réseau", criteria: ["Diagnostiquer rayon/zone", "Identifier opportunités référencement", "Maîtriser techniques implantation"] },
@@ -20,10 +21,11 @@ export const DOMAINS: Record<string, any> = {
     E6_PARTENARIAT: {
         id: 'partenariat',
         exam: 'E6',
-        title: "E6 - Développer un réseau de partenaires",
+        code: 'E6.2',
+        title: "E6 — Développer un réseau de partenaires",
         subtitle: "Partenariat",
-        color: "emerald",
-        gradient: "from-emerald-500 to-teal-400",
+        color: "slate",
+        gradient: "from-zinc-900 to-zinc-800",
         icon: Handshake,
         skills: [
             { id: 1, name: "Participer au développement du réseau", criteria: ["Analyse macro/micro environnement", "Matrice SWOT", "Identifier besoins", "Dégager problématique"] },
@@ -33,11 +35,12 @@ export const DOMAINS: Record<string, any> = {
     E6_VD: {
         id: 'vd',
         exam: 'E6',
-        title: "E6 - Créer et animer un réseau",
+        code: 'E6.3',
+        title: "E6 — Créer et animer un réseau",
         subtitle: "Vente Directe",
-        color: "purple",
-        gradient: "from-purple-500 to-pink-400",
-        icon: Users,
+        color: "slate",
+        gradient: "from-zinc-900 to-zinc-800",
+        icon: Network,
         skills: [
             { id: 1, name: "Prospecter et vendre en réunion", criteria: ["Fichier prospects", "Com. digitale", "Méthodes vente réunion", "Utilisation OAV"] },
             { id: 2, name: "Recruter et former des vendeurs", criteria: ["Processus recrutement", "Statuts VDI", "Cadre légal et éthique"] },
@@ -49,11 +52,12 @@ export const DOMAINS: Record<string, any> = {
     E4_CIBLER_PROSPECTER: {
         id: 'e4_cibler',
         exam: 'E4',
-        title: "E4 - Cibler et Prospecter",
+        code: 'E4.1',
+        title: "E4 — Cibler et Prospecter",
         subtitle: "Cibler & Prospecter",
-        color: "orange",
-        gradient: "from-orange-500 to-red-400",
-        icon: FileCheck,
+        color: "blue",
+        gradient: "from-zinc-900 to-zinc-800",
+        icon: Target,
         skills: [
             { id: 101, name: "Collecter et analyser l'information", criteria: ["Veille informationnelle", "Qualification fichier", "Analyse sectorielle"] },
             { id: 102, name: "Organiser et conduire la prospection", criteria: ["Ciblage", "Choix méthode (physique/digital/phoning)", "Mise en œuvre", "Suivi (tableau de bord)"] }
@@ -62,10 +66,11 @@ export const DOMAINS: Record<string, any> = {
     E4_NEGOCIER: {
         id: 'e4_negocier',
         exam: 'E4',
-        title: "E4 - Négocier et Accompagner",
+        code: 'E4.2',
+        title: "E4 — Négocier et Accompagner",
         subtitle: "Négociation",
-        color: "amber",
-        gradient: "from-amber-500 to-yellow-400",
+        color: "slate",
+        gradient: "from-zinc-900 to-zinc-800",
         icon: Briefcase,
         skills: [
             { id: 201, name: "Négocier et vendre", criteria: ["Préparation entretien", "Découverte besoins (SONCAS)", "Argumentation/Traitement objections", "Conclusion"] },
@@ -75,11 +80,12 @@ export const DOMAINS: Record<string, any> = {
     E4_EVENEMENT: {
         id: 'e4_event',
         exam: 'E4',
-        title: "E4 - Organiser un Événement",
+        code: 'E4.3',
+        title: "E4 — Organiser un Événement",
         subtitle: "Événementiel",
-        color: "indigo",
-        gradient: "from-indigo-600 to-purple-500",
-        icon: Users,
+        color: "slate",
+        gradient: "from-zinc-900 to-zinc-800",
+        icon: CalendarRange,
         skills: [
             { id: 301, name: "Concevoir une opération événementielle", criteria: ["Définition objectifs/cibles", "Budget prévisionnel (Seuil renta)", "Planification (Rétroplanning)"] },
             { id: 302, name: "Mettre en œuvre et évaluer", criteria: ["Coordination jour J", "Bilan quantitatif/qualitatif", "Pistes d'amélioration"] }
@@ -88,11 +94,12 @@ export const DOMAINS: Record<string, any> = {
     E4_INFO: {
         id: 'e4_info',
         exam: 'E4',
-        title: "E4 - Exploiter et Mutualiser l'Information",
+        code: 'E4.4',
+        title: "E4 — Exploiter et Mutualiser l'Information",
         subtitle: "Information",
-        color: "teal",
-        gradient: "from-teal-500 to-cyan-400",
-        icon: FileCheck,
+        color: "slate",
+        gradient: "from-zinc-900 to-zinc-800",
+        icon: Database,
         skills: [
             { id: 401, name: "Remonter et valoriser l'information", criteria: ["Pertinence informations collectées", "Sélection et hiérarchisation", "Partage avec équipe"] },
             { id: 402, name: "Collaborer à l'interne", criteria: ["Qualité analyses commerciales", "Propositions d'amélioration", "Développement expertise"] }
@@ -109,7 +116,6 @@ export const CCF_GRILLE_E6 = {
     ]
 };
 
-// TODO: Ajouter CCF E4 qui est plus complexe (Sit A / Sit B)
 export const CCF_GRILLE_E4 = {
     title: "GRILLE CCF E4",
     sections: [

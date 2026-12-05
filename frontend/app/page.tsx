@@ -3,9 +3,10 @@
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import {
-    FileCheck, LayoutDashboard, Settings, Award, Plus, Sparkles,
-    TrendingUp, Users, UserX, BarChart2, FileText, GraduationCap, BookOpen, LogOut, Shield, Info, CheckCircle
+    FileCheck, LayoutGrid, SlidersHorizontal, ClipboardCheck, Plus, Terminal,
+    TrendingUp, Users, UserX, BarChart2, FolderOpen, CalendarRange, Home as HomeIcon, LogOut, ShieldCheck
 } from "lucide-react";
+import BrandLogo from '../components/BrandLogo';
 import {
     Chart as ChartJS,
     CategoryScale,
@@ -54,14 +55,13 @@ const getInitials = (name: string) => {
     return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
 };
 
-const getAvatarColor = (index: number) => {
-    const colors = ['bg-blue-500', 'bg-purple-500', 'bg-pink-500', 'bg-indigo-500', 'bg-teal-500', 'bg-orange-500'];
-    return colors[index % colors.length];
+const getAvatarColor = () => {
+    return 'bg-zinc-100 text-zinc-700 border border-zinc-200';
 };
 
 const CookieConsent = () => {
     const [isVisible, setIsVisible] = useState(false);
-    
+
     useEffect(() => {
         const consent = localStorage.getItem('cookie-consent');
         if (!consent) setIsVisible(true);
@@ -75,30 +75,30 @@ const CookieConsent = () => {
     if (!isVisible) return null;
 
     return (
-        <div className="fixed bottom-6 left-6 right-6 md:left-auto md:right-8 md:max-w-md z-[100] animate-slide-up">
-            <div className="bg-white/90 backdrop-blur-xl border border-gray-200 p-6 rounded-3xl shadow-2xl shadow-indigo-200/50">
-                <div className="flex gap-4">
-                    <div className="w-12 h-12 bg-indigo-100 rounded-2xl flex items-center justify-center shrink-0">
-                        <Shield className="text-indigo-600" size={24} />
+        <div className="fixed bottom-5 left-5 right-5 md:left-auto md:right-6 md:max-w-sm z-[100] animate-slide-up">
+            <div className="bg-white border border-zinc-200 p-4 rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
+                <div className="flex gap-3">
+                    <div className="w-8 h-8 bg-zinc-100 border border-zinc-200 rounded-lg flex items-center justify-center shrink-0">
+                        <ShieldCheck className="text-blue-700" size={16} strokeWidth={1.75} />
                     </div>
                     <div>
-                        <h4 className="font-bold text-gray-900 mb-1">Cookies & Confidentialité</h4>
-                        <p className="text-xs text-gray-500 leading-relaxed">
-                            Nous utilisons uniquement des cookies techniques nécessaires au bon fonctionnement et à la sécurité de l'application. 
-                            Consultez notre <Link href="/privacy" className="text-indigo-600 hover:underline font-bold">politique de confidentialité</Link>.
+                        <h4 className="text-xs font-semibold text-zinc-950 mb-1">Cookies techniques &amp; RGPD</h4>
+                        <p className="text-xs text-zinc-500 leading-relaxed">
+                            Seuls les cookies techniques nécessaires à la session sont utilisés. Consultez la{" "}
+                            <Link href="/privacy" className="text-blue-700 hover:underline font-medium">politique de confidentialité</Link>.
                         </p>
-                        <div className="flex gap-3 mt-4">
-                            <button 
+                        <div className="flex gap-2 mt-3">
+                            <button
                                 onClick={accept}
-                                className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition-all shadow-lg shadow-indigo-100"
+                                className="bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-medium px-3.5 py-1.5 rounded-lg transition-colors"
                             >
-                                Accepter
+                                Compris
                             </button>
-                            <Link 
+                            <Link
                                 href="/privacy"
-                                className="bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs font-bold px-5 py-2.5 rounded-xl transition-all"
+                                className="bg-white hover:bg-zinc-50 text-zinc-600 border border-zinc-200 text-xs font-medium px-3.5 py-1.5 rounded-lg transition-colors"
                             >
-                                En savoir plus
+                                Détails
                             </Link>
                         </div>
                     </div>
@@ -566,37 +566,30 @@ export default function Home() {
         );
     }
 
-    // --- Rendu Professeur ---
+    // --- Rendu Professeur (Mode Évaluation CCF) ---
     return (
-        <div className="min-h-screen bg-slate-50 pb-20 font-sans text-gray-800">
-            <nav className="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-gray-200 px-6 py-3 mb-8 print:hidden">
-                <div className="max-w-7xl mx-auto flex justify-between items-center">
-                    {/* Logo & titre */}
-                    <div className="flex items-center gap-3 cursor-pointer group" onClick={() => { setView('dashboard'); setEditingItem(null); }}>
-                        <div className={`p-2.5 rounded-xl shadow-lg transition-transform ${selectedBlock === 'E4' ? 'bg-gradient-to-br from-purple-600 to-purple-700 shadow-purple-200' : 'bg-gradient-to-br from-indigo-600 to-indigo-700 shadow-indigo-200'} group-hover:scale-105`}>
-                            <LayoutDashboard size={22} className="text-white" />
-                        </div>
-                        <div>
-                            <h1 className="text-lg font-bold tracking-tight text-gray-900 leading-none">
-                                Assistant CCF
-                            </h1>
-                            <span className={`text-[11px] font-semibold uppercase tracking-widest ${selectedBlock === 'E4' ? 'text-purple-600' : 'text-indigo-600'}`}>
-                                BTS NDRC
-                            </span>
-                        </div>
-                    </div>
+        <div className="min-h-screen bg-zinc-50 font-sans text-zinc-950 flex flex-col">
+            <header className="h-14 bg-white/95 backdrop-blur-sm sticky top-0 z-50 border-b border-zinc-200 px-5 print:hidden">
+                <div className="h-full flex justify-between items-center">
+                    <button
+                        type="button"
+                        onClick={() => { setView('dashboard'); setEditingItem(null); }}
+                        className="text-left focus:outline-none"
+                    >
+                        <BrandLogo size="sm" variant="dark" subtitle={`CCF · ${selectedBlock}`} />
+                    </button>
 
                     {/* Sélecteur épreuve (centre) */}
-                    <div className="hidden sm:flex bg-gray-100 p-1 rounded-xl font-medium text-sm">
+                    <div className="hidden sm:flex bg-zinc-100 p-1 rounded-lg border border-zinc-200/80 text-xs font-medium">
                         <button
                             onClick={() => setSelectedBlock('E4')}
-                            className={`px-5 py-2 rounded-lg transition-all ${selectedBlock === 'E4' ? 'bg-white text-purple-700 shadow-sm font-bold' : 'text-gray-500 hover:text-gray-900'}`}
+                            className={`px-4 py-1.5 rounded-md transition-all font-mono ${selectedBlock === 'E4' ? 'bg-white text-zinc-950 shadow-[0_1px_2px_rgba(0,0,0,0.06)] font-semibold' : 'text-zinc-500 hover:text-zinc-900'}`}
                         >
                             Épreuve E4
                         </button>
                         <button
                             onClick={() => setSelectedBlock('E6')}
-                            className={`px-5 py-2 rounded-lg transition-all ${selectedBlock === 'E6' ? 'bg-white text-indigo-700 shadow-sm font-bold' : 'text-gray-500 hover:text-gray-900'}`}
+                            className={`px-4 py-1.5 rounded-md transition-all font-mono ${selectedBlock === 'E6' ? 'bg-white text-zinc-950 shadow-[0_1px_2px_rgba(0,0,0,0.06)] font-semibold' : 'text-zinc-500 hover:text-zinc-900'}`}
                         >
                             Épreuve E6
                         </button>
@@ -604,88 +597,103 @@ export default function Home() {
 
                     {/* Utilisateur & déconnexion */}
                     <div className="flex items-center gap-3">
-                        <div className="hidden md:flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-xs shadow-md">
+                        <div className="hidden md:flex items-center gap-2.5">
+                            <div className="w-7 h-7 rounded-md bg-zinc-100 border border-zinc-200 flex items-center justify-center text-zinc-700 font-mono font-semibold text-[11px]">
                                 {user.name?.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase() || 'P'}
                             </div>
-                            <div className="text-right">
-                                <p className="text-sm font-semibold text-gray-900 leading-tight">{user.name}</p>
-                                <p className="text-[11px] text-gray-500">Professeur</p>
-                            </div>
+                            <span className="text-sm font-medium text-zinc-900">{user.name}</span>
+                            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-zinc-100 border border-zinc-200 text-zinc-700 text-[11px] font-mono uppercase tracking-wider rounded-md">
+                                <span className="w-1.5 h-1.5 rounded-full bg-blue-700" />
+                                Formateur
+                            </span>
                         </div>
-                        <div className="hidden md:block w-px h-8 bg-gray-200"></div>
+                        <div className="hidden md:block w-px h-5 bg-zinc-200" />
                         <button
                             onClick={() => setUser(null)}
-                            className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all border border-gray-200 hover:border-red-200"
+                            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100 rounded-lg transition-colors border border-zinc-200"
                         >
-                            <LogOut size={16} />
+                            <LogOut size={14} strokeWidth={1.75} />
                             <span className="hidden sm:inline">Déconnexion</span>
                         </button>
                     </div>
                 </div>
-            </nav>
+            </header>
 
-            {/* Add Sidebar for evaluation mode */}
             {appMode === 'evaluation' && (
-                <div className="flex print:block">
-                    {/* Sidebar - Same as in TrackingSystem */}
-                    <aside className="w-64 bg-white border-r border-gray-200 fixed left-0 top-[73px] bottom-0 overflow-y-auto z-40 print:hidden">
-                        <div className="p-4">
-                            <nav className="space-y-2">
-                                <button
-                                    onClick={() => setAppMode('tracking')}
-                                    className="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-gray-600 hover:bg-gray-50"
-                                >
-                                    <BookOpen size={20} />
-                                    <span>Accueil</span>
-                                </button>
-                                <button
-                                    onClick={() => setAppMode('tracking')}
-                                    className="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-gray-600 hover:bg-gray-50"
-                                >
-                                    <LayoutDashboard size={20} />
-                                    <span>Tableau de Bord</span>
-                                </button>
-                                <button
-                                    onClick={() => setAppMode('tracking')}
-                                    className="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-gray-600 hover:bg-gray-50"
-                                >
-                                    <Users size={20} />
-                                    <span>Mes Classes</span>
-                                </button>
-                                <button
-                                    onClick={() => setAppMode('tracking')}
-                                    className="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-gray-600 hover:bg-gray-50"
-                                >
-                                    <FileText size={20} />
-                                    <span>Planning Annuel</span>
-                                </button>
-                                <button
-                                    onClick={() => setAppMode('tracking')}
-                                    className="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-gray-600 hover:bg-gray-50"
-                                >
-                                    <FileText size={20} />
-                                    <span>Documents Déposés</span>
-                                </button>
-                                <button
-                                    onClick={() => setAppMode('tracking')}
-                                    className="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-gray-600 hover:bg-gray-50"
-                                >
-                                    <Sparkles size={20} />
-                                    <span>Scénarios E4</span>
-                                </button>
-                                <button
-                                    onClick={() => { setAppMode('evaluation'); console.log('Switching to evaluation mode'); }}
-                                    className="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all bg-indigo-50 text-indigo-700 font-semibold shadow-sm"
-                                >
-                                    <GraduationCap size={20} />
-                                    <span>CCF & Évaluations</span>
-                                </button>
-                            </nav>
+                <div className="flex flex-1 print:block">
+                    {/* Sidebar harmonisée avec TrackingSystem */}
+                    <aside className="w-60 bg-white border-r border-zinc-200 fixed left-0 top-14 bottom-0 overflow-y-auto z-40 print:hidden">
+                        <div className="p-3 space-y-5">
+                            <div>
+                                <p className="px-3 mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
+                                    Suivi
+                                </p>
+                                <nav className="space-y-0.5">
+                                    <button
+                                        onClick={() => setAppMode('tracking')}
+                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 transition-colors"
+                                    >
+                                        <HomeIcon size={16} strokeWidth={1.75} className="text-zinc-400" />
+                                        <span>Vue d&apos;ensemble</span>
+                                    </button>
+                                    <button
+                                        onClick={() => setAppMode('tracking')}
+                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 transition-colors"
+                                    >
+                                        <LayoutGrid size={16} strokeWidth={1.75} className="text-zinc-400" />
+                                        <span>Tableau de bord</span>
+                                    </button>
+                                    <button
+                                        onClick={() => setAppMode('tracking')}
+                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 transition-colors"
+                                    >
+                                        <Users size={16} strokeWidth={1.75} className="text-zinc-400" />
+                                        <span>Classes &amp; élèves</span>
+                                    </button>
+                                    <button
+                                        onClick={() => setAppMode('tracking')}
+                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 transition-colors"
+                                    >
+                                        <CalendarRange size={16} strokeWidth={1.75} className="text-zinc-400" />
+                                        <span>Planning annuel</span>
+                                    </button>
+                                    <button
+                                        onClick={() => setAppMode('tracking')}
+                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 transition-colors"
+                                    >
+                                        <FolderOpen size={16} strokeWidth={1.75} className="text-zinc-400" />
+                                        <span>Documents déposés</span>
+                                    </button>
+                                </nav>
+                            </div>
+
+                            <div>
+                                <p className="px-3 mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
+                                    Évaluation
+                                </p>
+                                <nav className="space-y-0.5">
+                                    <button
+                                        onClick={() => setView('scenario')}
+                                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition-colors relative ${view === 'scenario' ? 'bg-blue-50/80 text-blue-700 font-semibold' : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 font-medium'}`}
+                                    >
+                                        {view === 'scenario' && <span className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] bg-blue-700 rounded-r" />}
+                                        <Terminal size={16} strokeWidth={1.75} className={view === 'scenario' ? 'text-blue-700' : 'text-zinc-400'} />
+                                        <span>Scénarios IA (E4)</span>
+                                    </button>
+                                    <button
+                                        onClick={() => { setAppMode('evaluation'); setView('dashboard'); }}
+                                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition-colors relative ${view !== 'scenario' ? 'bg-blue-50/80 text-blue-700 font-semibold' : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 font-medium'}`}
+                                    >
+                                        {view !== 'scenario' && <span className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] bg-blue-700 rounded-r" />}
+                                        <ClipboardCheck size={16} strokeWidth={1.75} className={view !== 'scenario' ? 'text-blue-700' : 'text-zinc-400'} />
+                                        <span>Grilles CCF E4/E6</span>
+                                    </button>
+                                </nav>
+                            </div>
                         </div>
                     </aside>
 
-                    <main className="max-w-7xl mx-auto px-6 ml-64 print:ml-0 print:px-0 print:max-w-none">
+                    <main className="flex-1 max-w-6xl mx-auto px-6 py-7 ml-60 print:ml-0 print:px-0 print:max-w-none">
                         {view === 'student_portal' && (
                             <StudentPortal
                                 students={students}
@@ -695,89 +703,100 @@ export default function Home() {
                         )}
                         {/* VUE: DASHBOARD */}
                         {view === 'dashboard' && (
-                            <div className="space-y-8 animate-fade-in">
+                            <div className="space-y-6 animate-fade-in">
+                                {/* Header */}
+                                <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-zinc-200 pb-5">
+                                    <div>
+                                        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-blue-700 mb-1">
+                                            Évaluation · Bloc {selectedBlock}
+                                        </p>
+                                        <h1 className="text-2xl font-semibold tracking-[-0.025em] text-zinc-950">
+                                            Suivi &amp; Grilles CCF {selectedBlock}
+                                        </h1>
+                                    </div>
+                                    <div className="flex flex-wrap gap-2">
+                                        <button onClick={() => setView('settings')} className="bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 px-3 py-2 rounded-lg transition-colors flex items-center gap-1.5 font-medium text-xs">
+                                            <SlidersHorizontal size={14} strokeWidth={1.75} /> Gérer la liste
+                                        </button>
+                                        <button onClick={() => setView('submissions')} className="bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 px-3 py-2 rounded-lg transition-colors flex items-center gap-1.5 font-medium text-xs">
+                                            <FolderOpen size={14} strokeWidth={1.75} /> Documents
+                                        </button>
+                                        {selectedBlock === 'E4' && (
+                                            <button onClick={() => setView('scenario')} className="bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 px-3 py-2 rounded-lg transition-colors flex items-center gap-1.5 font-medium text-xs">
+                                                <Terminal size={14} strokeWidth={1.75} /> Scénario IA
+                                            </button>
+                                        )}
+                                        <button onClick={() => { setEditingItem(null); setView('final_evaluate'); }} className="bg-zinc-950 hover:bg-zinc-800 text-white px-3.5 py-2 rounded-lg transition-colors flex items-center gap-1.5 font-medium text-xs">
+                                            <ClipboardCheck size={14} strokeWidth={1.75} /> Évaluation CCF {selectedBlock}
+                                        </button>
+                                        <button onClick={() => setView('evaluate')} className="bg-blue-700 hover:bg-blue-800 text-white px-3.5 py-2 rounded-lg transition-colors flex items-center gap-1.5 font-medium text-xs">
+                                            <Plus size={14} strokeWidth={1.75} /> Formative
+                                        </button>
+                                    </div>
+                                </div>
+
                                 {/* Top Stats Cards */}
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg transition-shadow duration-300 group">
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div className="bg-white p-5 rounded-xl border border-zinc-200 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
                                         <div className="flex justify-between items-start">
                                             <div>
-                                                <p className="text-sm font-medium text-gray-500">Moyenne Formative</p>
-                                                <h3 className="text-3xl font-bold text-gray-800 mt-2">{classAverages.global || "--"}<span className="text-lg text-gray-400 font-normal">/20</span></h3>
+                                                <p className="text-xs font-medium text-zinc-500">Moyenne formative</p>
+                                                <h3 className="text-2xl font-mono font-semibold text-zinc-950 mt-2 tabular-nums">
+                                                    {classAverages.global || "—"}<span className="text-sm text-zinc-400 font-normal"> /20</span>
+                                                </h3>
                                             </div>
-                                            <div className="p-3 bg-indigo-50 rounded-xl text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
-                                                <TrendingUp />
+                                            <div className="p-2 bg-zinc-100 border border-zinc-200/80 rounded-lg text-zinc-600">
+                                                <TrendingUp size={16} strokeWidth={1.75} />
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg transition-shadow duration-300 group">
+                                    <div className="bg-white p-5 rounded-xl border border-zinc-200 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
                                         <div className="flex justify-between items-start">
                                             <div>
-                                                <p className="text-sm font-medium text-gray-500">Évaluations Formatives</p>
-                                                <h3 className="text-3xl font-bold text-gray-800 mt-2">{evaluations.length}</h3>
+                                                <p className="text-xs font-medium text-zinc-500">Évaluations formatives</p>
+                                                <h3 className="text-2xl font-mono font-semibold text-zinc-950 mt-2 tabular-nums">{evaluations.length}</h3>
                                             </div>
-                                            <div className="p-3 bg-blue-50 rounded-xl text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                                                <FileCheck />
+                                            <div className="p-2 bg-zinc-100 border border-zinc-200/80 rounded-lg text-zinc-600">
+                                                <FileCheck size={16} strokeWidth={1.75} />
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg transition-shadow duration-300 group">
+                                    <div className="bg-white p-5 rounded-xl border border-zinc-200 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
                                         <div className="flex justify-between items-start">
                                             <div>
-                                                <p className="text-sm font-medium text-gray-500">Étudiants Actifs</p>
-                                                <h3 className="text-3xl font-bold text-gray-800 mt-2">{students.length}</h3>
+                                                <p className="text-xs font-medium text-zinc-500">Étudiants actifs</p>
+                                                <h3 className="text-2xl font-mono font-semibold text-zinc-950 mt-2 tabular-nums">{students.length}</h3>
                                             </div>
-                                            <div className="p-3 bg-emerald-50 rounded-xl text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
-                                                <Users />
+                                            <div className="p-2 bg-zinc-100 border border-zinc-200/80 rounded-lg text-zinc-600">
+                                                <Users size={16} strokeWidth={1.75} />
                                             </div>
                                         </div>
                                     </div>
                                 </div>
 
                                 {/* Student List */}
-                                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                                    <div className="p-6 border-b border-gray-50 flex flex-col md:flex-row justify-between items-center gap-4">
-                                        <div className="flex items-center gap-3">
-                                            <h2 className="font-bold text-xl text-gray-800">Suivi & CCF {selectedBlock}</h2>
-                                        </div>
-                                        <div className="flex flex-wrap gap-2 justify-center">
-                                            <button onClick={() => setView('settings')} className="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 px-4 py-2 rounded-xl shadow-sm transition-all flex items-center gap-2 font-medium text-sm">
-                                                <Settings size={16} /> Gérer la liste
-                                            </button>
-                                            <button onClick={() => { setEditingItem(null); setView('final_evaluate'); }} className="bg-gray-800 hover:bg-black text-white px-4 py-2 rounded-xl shadow-md transition-all flex items-center gap-2 font-medium text-sm">
-                                                <Award size={16} /> Évaluation {selectedBlock}
-                                            </button>
-                                            <button onClick={() => setView('submissions')} className="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-xl shadow-md transition-all flex items-center gap-2 font-medium text-sm">
-                                                <FileText size={16} /> Documents Déposés
-                                            </button>
-                                            <button onClick={() => setView('evaluate')} className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl shadow-md transition-all flex items-center gap-2 font-medium text-sm">
-                                                <Plus size={16} /> Évaluation Formative
-                                            </button>
-                                            {selectedBlock === 'E4' && (
-                                                <button onClick={() => setView('scenario')} className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl shadow-md transition-all flex items-center gap-2 font-medium text-sm animate-fade-in">
-                                                    <Sparkles size={16} /> Générer Scénario
-                                                </button>
-                                            )}
-                                        </div>
-                                    </div>
+                                <div className="bg-white rounded-xl border border-zinc-200 shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
                                     <div className="overflow-x-auto">
                                         <table className="w-full text-left border-collapse">
-                                            <thead className="bg-gray-50/50 text-gray-500 uppercase text-xs tracking-wider">
+                                            <thead className="bg-zinc-50 border-b border-zinc-200 text-zinc-500 font-mono uppercase text-[11px] tracking-wider">
                                                 <tr>
-                                                    <th className="px-6 py-4 font-semibold">Étudiant</th>
-                                                    <th className="px-6 py-4 font-semibold text-center">Fiches remises</th>
-                                                    <th className="px-6 py-4 font-semibold text-center">Moy. Formative</th>
-                                                    <th className="px-6 py-4 font-semibold text-center">Note CCF {selectedBlock}</th>
-                                                    <th className="px-6 py-4 font-semibold text-right">Comparatif</th>
+                                                    <th className="px-5 py-3 font-medium">Étudiant</th>
+                                                    <th className="px-5 py-3 font-medium text-center">Fiches remises</th>
+                                                    <th className="px-5 py-3 font-medium text-center">Moy. formative</th>
+                                                    <th className="px-5 py-3 font-medium text-center">Note CCF {selectedBlock}</th>
+                                                    <th className="px-5 py-3 font-medium text-right">Analyse</th>
                                                 </tr>
                                             </thead>
-                                            <tbody className="divide-y divide-gray-50">
+                                            <tbody className="divide-y divide-zinc-100">
                                                 {students.length === 0 ? (
                                                     <tr>
-                                                        <td colSpan={5} className="px-6 py-12 text-center text-gray-500">
-                                                            <div className="flex flex-col items-center gap-3">
-                                                                <UserX size={40} className="text-gray-300" />
-                                                                <p>Aucun étudiant dans la liste.</p>
-                                                                <button onClick={() => setView('settings')} className="text-indigo-600 font-medium hover:underline">Ajouter des étudiants</button>
+                                                        <td colSpan={5} className="px-6 py-12 text-center text-zinc-500">
+                                                            <div className="flex flex-col items-center gap-2.5">
+                                                                <UserX size={32} strokeWidth={1.5} className="text-zinc-300" />
+                                                                <p className="text-sm">Aucun étudiant dans la liste.</p>
+                                                                <button onClick={() => setView('settings')} className="text-blue-700 text-xs font-medium hover:underline">
+                                                                    Ajouter des étudiants
+                                                                </button>
                                                             </div>
                                                         </td>
                                                     </tr>
@@ -794,66 +813,66 @@ export default function Home() {
                                                         .map(([className, classStudents]: [string, any]) => (
                                                             <React.Fragment key={className}>
                                                                 {/* Class Header Row */}
-                                                                <tr className="bg-indigo-50/50">
-                                                                    <td colSpan={5} className="px-6 py-2.5 border-y border-indigo-100">
-                                                                        <div className="flex items-center gap-3">
-                                                                            <div className="w-2 h-6 bg-indigo-500 rounded-full"></div>
-                                                                            <span className="text-xs font-black text-indigo-700 uppercase tracking-[0.2em]">{className}</span>
-                                                                            <div className="flex-1"></div>
-                                                                            <span className="text-[10px] bg-indigo-100 text-indigo-600 px-2 py-0.5 rounded-full font-bold">{classStudents.length} étudiant{classStudents.length > 1 ? 's' : ''}</span>
+                                                                <tr className="bg-zinc-50/90">
+                                                                    <td colSpan={5} className="px-5 py-2 border-y border-zinc-200">
+                                                                        <div className="flex items-center justify-between">
+                                                                            <span className="font-mono text-[11px] font-semibold text-zinc-700 uppercase tracking-[0.14em]">{className}</span>
+                                                                            <span className="font-mono text-[10px] bg-white border border-zinc-200 text-zinc-600 px-2 py-0.5 rounded">
+                                                                                {classStudents.length} étudiant{classStudents.length > 1 ? 's' : ''}
+                                                                            </span>
                                                                         </div>
                                                                     </td>
                                                                 </tr>
                                                                 {classStudents
                                                                     .sort((a: any, b: any) => a.name.localeCompare(b.name))
-                                                                    .map((student: any, idx: number) => {
+                                                                    .map((student: any) => {
                                                                         const stat = getStudentStats(student.id);
                                                                         return (
-                                                                            <tr key={student.id} className="hover:bg-gray-50/80 transition-colors group">
-                                                                                <td className="px-6 py-4 cursor-pointer" onClick={() => { setActiveStudentId(student.id); setView('student'); }}>
+                                                                            <tr key={student.id} className="hover:bg-zinc-50/80 transition-colors">
+                                                                                <td className="px-5 py-3.5 cursor-pointer" onClick={() => { setActiveStudentId(student.id); setView('student'); }}>
                                                                                     <div className="flex items-center gap-3">
-                                                                                        <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold shadow-sm ${getAvatarColor(idx)}`}>
+                                                                                        <div className={`w-8 h-8 rounded-md flex items-center justify-center font-mono text-xs font-semibold ${getAvatarColor()}`}>
                                                                                             {getInitials(student.name)}
                                                                                         </div>
                                                                                         <div>
-                                                                                            <div className="font-semibold text-gray-900">{student.name}</div>
-                                                                                            <div className="text-xs text-gray-400">{stat.last ? `Maj: ${stat.last.toLocaleDateString()}` : 'Non évalué'}</div>
+                                                                                            <div className="text-sm font-medium text-zinc-950 hover:text-blue-700 transition-colors">{student.name}</div>
+                                                                                            <div className="text-[11px] font-mono text-zinc-400">{stat.last ? `MAJ ${stat.last.toLocaleDateString()}` : 'Non évalué'}</div>
                                                                                         </div>
                                                                                     </div>
                                                                                 </td>
-                                                                                <td className="px-6 py-4 text-center">
-                                                                                    <div className="flex flex-col gap-1 items-center justify-center">
+                                                                                <td className="px-5 py-3.5 text-center">
+                                                                                    <div className="flex gap-1.5 items-center justify-center">
                                                                                         {stat.countE4 > 0 && (
-                                                                                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                                                                                            <span className="inline-flex items-center px-2 py-0.5 rounded font-mono text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200">
                                                                                                 {stat.countE4} E4
                                                                                             </span>
                                                                                         )}
                                                                                         {stat.countE6 > 0 && (
-                                                                                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
+                                                                                            <span className="inline-flex items-center px-2 py-0.5 rounded font-mono text-[11px] font-medium bg-zinc-100 text-zinc-700 border border-zinc-200">
                                                                                                 {stat.countE6} E6
                                                                                             </span>
                                                                                         )}
                                                                                         {stat.countE4 === 0 && stat.countE6 === 0 && (
-                                                                                            <span className="text-gray-300 text-xs italic">Aucune fiche</span>
+                                                                                            <span className="text-zinc-300 text-xs font-mono">—</span>
                                                                                         )}
                                                                                     </div>
                                                                                 </td>
-                                                                                <td className="px-6 py-4 text-center">
+                                                                                <td className="px-5 py-3.5 text-center font-mono tabular-nums">
                                                                                     {stat.average ? (
-                                                                                        <span className={`px-2 py-1 rounded font-bold text-sm ${parseFloat(stat.average) >= 10 ? 'text-green-600' : 'text-red-600'}`}>{stat.average}</span>
-                                                                                    ) : <span className="text-gray-300">-</span>}
+                                                                                        <span className={`text-sm font-semibold ${parseFloat(stat.average) >= 10 ? 'text-emerald-700' : 'text-red-700'}`}>{stat.average}</span>
+                                                                                    ) : <span className="text-zinc-300 text-xs">—</span>}
                                                                                 </td>
-                                                                                <td className="px-6 py-4 text-center">
+                                                                                <td className="px-5 py-3.5 text-center font-mono tabular-nums">
                                                                                     {stat.final ? (
-                                                                                        <span className="px-3 py-1 bg-gray-800 text-white rounded-lg font-bold text-sm">{stat.final}</span>
-                                                                                    ) : <span className="text-gray-300 italic text-xs">En attente</span>}
+                                                                                        <span className="px-2.5 py-1 bg-zinc-950 text-white rounded-md font-semibold text-xs">{stat.final}</span>
+                                                                                    ) : <span className="text-zinc-400 text-xs">En attente</span>}
                                                                                 </td>
-                                                                                <td className="px-6 py-4 text-right">
+                                                                                <td className="px-5 py-3.5 text-right">
                                                                                     <button
                                                                                         onClick={() => { setActiveStudentId(student.id); setView('compare'); }}
-                                                                                        className="text-indigo-600 hover:text-indigo-900 font-medium text-sm inline-flex items-center gap-1 hover:underline"
+                                                                                        className="text-blue-700 hover:text-blue-900 font-medium text-xs inline-flex items-center gap-1.5 hover:underline"
                                                                                     >
-                                                                                        <BarChart2 size={16} /> Analyse Écarts
+                                                                                        <BarChart2 size={14} strokeWidth={1.75} /> Écarts
                                                                                     </button>
                                                                                 </td>
                                                                             </tr>
@@ -961,15 +980,15 @@ export default function Home() {
                     {/* This main is used when sidebar is not showing */}
                 </main>
             )}
-            <footer className="mt-auto py-8 border-t border-gray-200 text-center text-sm text-gray-400 font-medium print:hidden bg-white/50 backdrop-blur-sm">
-                <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row justify-center items-center gap-6">
-                    <span className="opacity-70">© {new Date().getFullYear()} Assistant CCF BTS NDRC</span>
-                    <div className="flex items-center gap-6">
-                        <Link href="/privacy" className="hover:text-indigo-600 hover:underline transition-colors uppercase tracking-widest text-[10px] font-bold">
-                            Politique de Confidentialité
+            <footer className="mt-auto py-5 border-t border-zinc-200 text-xs text-zinc-500 print:hidden bg-white ml-60">
+                <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-3">
+                    <span className="font-mono text-[11px] text-zinc-400">© {new Date().getFullYear()} CCF.NDRC — BTS NDRC</span>
+                    <div className="flex items-center gap-5">
+                        <Link href="/privacy" className="hover:text-zinc-900 transition-colors">
+                            Politique de confidentialité
                         </Link>
-                        <Link href="/legal" className="hover:text-indigo-600 hover:underline transition-colors uppercase tracking-widest text-[10px] font-bold">
-                            Mentions Légales
+                        <Link href="/legal" className="hover:text-zinc-900 transition-colors">
+                            Mentions légales
                         </Link>
                     </div>
                 </div>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { ArrowLeft, Award, Save, FileText, Target, Users, Printer } from "lucide-react";
-import { calculateGrade } from '../app/types';
+import { ArrowLeft, ClipboardCheck, Save, FileText, Target, Users, Printer, Download } from "lucide-react";
+import { calculateGrade, RATINGS } from '../app/types';
 import { exportHTMLToWord } from '../app/lib/exportUtils';
 
 // Structure conforme à l'Annexe V-4 de la circulaire officielle
@@ -42,13 +42,6 @@ const E4_GRILLE = {
     }
 };
 
-const RATINGS = [
-    { id: 'TI', label: 'TI', value: 0, activeColor: 'bg-red-500 text-white' },
-    { id: 'I', label: 'I', value: 7, activeColor: 'bg-orange-500 text-white' },
-    { id: 'S', label: 'S', value: 14, activeColor: 'bg-blue-500 text-white' },
-    { id: 'TS', label: 'TS', value: 20, activeColor: 'bg-green-500 text-white' }
-];
-
 interface E4EvaluationFormProps {
     students: any[];
     onSave: (data: any) => void;
@@ -62,7 +55,6 @@ export default function E4EvaluationForm({ students, onSave, onCancel, initialDa
     const [globalComment, setGlobalComment] = useState('');
     const [situationBType, setSituationBType] = useState<'nego' | 'event'>('nego');
 
-    // Champs Fiche Descriptive
     const [context, setContext] = useState({
         orgName: '',
         typeStructure: '',
@@ -75,7 +67,7 @@ export default function E4EvaluationForm({ students, onSave, onCancel, initialDa
 
     useEffect(() => {
         if (initialData) {
-            setSelectedStudent(initialData.studentId.toString());
+            if (initialData.studentId) setSelectedStudent(initialData.studentId.toString());
             setRatings(initialData.ratings || {});
             setGlobalComment(initialData.globalComment || '');
             if (initialData.context) setContext(initialData.context);
@@ -83,21 +75,41 @@ export default function E4EvaluationForm({ students, onSave, onCancel, initialDa
         }
     }, [initialData]);
 
+    const handleSave = () => {
+        if (!selectedStudent) return alert('Veuillez sélectionner un candidat');
+        onSave({
+            id: initialData?.id ? initialData.id : Date.now(),
+            studentId: parseInt(selectedStudent),
+            date: initialData?.date ? initialData.date : new Date().toISOString(),
+            type: 'E4',
+            situationBType,
+            ratings,
+            context,
+            globalComment
+        });
+    };
+
     const renderSkillRow = (skill: any) => (
-        <div key={skill.id} className="bg-white p-4 print:p-2 rounded-xl border border-gray-100 hover:border-indigo-100 transition-all flex flex-col md:flex-row justify-between gap-4 items-center shadow-sm print:shadow-none print:border-b print:border-gray-300 print:rounded-none print:break-inside-avoid">
+        <div key={skill.id} className="bg-zinc-50/70 p-4 print:p-2 rounded-lg border border-zinc-200 hover:border-zinc-300 transition-colors flex flex-col md:flex-row justify-between gap-4 items-start md:items-center print:bg-white print:shadow-none print:border-b print:border-gray-300 print:rounded-none print:break-inside-avoid">
             <div className="flex-1 print:flex-1">
-                <div className="font-semibold text-gray-800 print:text-sm">{skill.name}</div>
-                <div className="text-xs text-gray-500 mt-1">{skill.desc}</div>
+                <div className="text-sm font-semibold text-zinc-950 print:text-sm">{skill.name}</div>
+                <div className="text-xs text-zinc-500 mt-0.5 leading-relaxed">{skill.desc}</div>
             </div>
-            <div className="flex gap-1 print:gap-4 print:items-center">
+            <div className="flex gap-1.5 print:gap-4 print:items-center shrink-0">
                 <div className="hidden print:flex text-xs font-bold text-gray-400 w-full justify-between px-2 mb-1">
                     <span>TI</span><span>I</span><span>S</span><span>TS</span>
                 </div>
                 {RATINGS.map(r => (
                     <button
                         key={r.id}
+                        type="button"
                         onClick={() => setRatings(prev => ({ ...prev, [skill.id]: r.id }))}
-                        className={`w-10 h-10 print:w-auto print:h-auto print:bg-transparent rounded-lg flex items-center justify-center text-sm font-bold transition-all ${ratings[skill.id] === r.id ? r.activeColor + ' ring-2 ring-offset-2 ring-indigo-500 print:text-black print:ring-0' : 'bg-gray-50 border border-gray-200 text-gray-500 hover:bg-gray-100 print:text-transparent print:border-none'}`}
+                        className={`w-10 h-9 print:w-auto print:h-auto print:bg-transparent rounded-lg flex items-center justify-center font-mono text-xs font-semibold transition-colors border ${
+                            ratings[skill.id] === r.id
+                                ? r.activeColor + ' print:text-black print:border-none'
+                                : 'bg-white border-zinc-200 text-zinc-500 hover:border-zinc-300 hover:text-zinc-900 print:text-transparent print:border-none'
+                        }`}
+                        title={r.full}
                     >
                         <span className="print:hidden">{r.label}</span>
                         <span className="hidden print:inline-block font-normal border border-black w-4 h-4 text-center leading-3">
@@ -110,45 +122,36 @@ export default function E4EvaluationForm({ students, onSave, onCancel, initialDa
     );
 
     return (
-        <div id="ccf-grid-e4-print" className="max-w-5xl mx-auto animate-fade-in pb-20 print:bg-white print:text-black print:pb-0">
-            {/* Header */}
-            <div className="flex items-center justify-between mb-6 print:hidden">
-                <button onClick={onCancel} className="flex items-center gap-2 text-gray-500 hover:text-indigo-600 transition-colors font-medium text-sm">
-                    <ArrowLeft size={18} /> Retour
+        <div id="ccf-grid-e4-print" className="max-w-5xl mx-auto animate-fade-in pb-16 print:bg-white print:text-black print:pb-0 space-y-5">
+            {/* Barre d'actions */}
+            <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
+                <button onClick={onCancel} className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-950 transition-colors">
+                    <ArrowLeft size={15} strokeWidth={1.75} /> Retour
                 </button>
-                <div className="flex gap-3">
+                <div className="flex flex-wrap gap-2">
                     <button
                         onClick={() => window.print()}
-                        className="px-4 py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-xl font-bold flex items-center gap-2 transition-colors print:hidden"
+                        className="px-3.5 py-2 bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors disabled:opacity-50"
                         disabled={!selectedStudent}
                         title="Imprimer ou enregistrer en PDF via le navigateur"
                     >
-                        <Printer size={18} /> Imprimer / PDF
+                        <Printer size={14} strokeWidth={1.75} /> Imprimer / PDF
                     </button>
                     <button
                         onClick={() => {
                             const name = selectedStudentData?.name?.replace(/ /g, '_') || 'etudiant';
                             exportHTMLToWord('ccf-grid-e4-print', `CCF_E4_${name}`);
                         }}
-                        className="px-4 py-2 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-xl font-bold flex items-center gap-2 transition-colors print:hidden"
+                        className="px-3.5 py-2 bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors disabled:opacity-50"
                         disabled={!selectedStudent}
                     >
-                        Word (.doc)
+                        <Download size={14} strokeWidth={1.75} /> Word (.doc)
                     </button>
-                    <button onClick={() => {
-                        if (!selectedStudent) return alert('Sélectionnez un candidat');
-                        onSave({
-                            id: initialData ? initialData.id : Date.now(),
-                            studentId: parseInt(selectedStudent),
-                            date: initialData ? initialData.date : new Date().toISOString(),
-                            type: 'E4',
-                            situationBType,
-                            ratings,
-                            context,
-                            globalComment
-                        });
-                    }} className="px-6 py-2 bg-gray-900 text-white rounded-xl shadow-lg hover:bg-black font-bold flex items-center gap-2">
-                        <Save size={18} /> {initialData?.id ? "Mettre à jour le CCF" : "Valider le CCF"}
+                    <button
+                        onClick={handleSave}
+                        className="px-4 py-2 bg-zinc-950 text-white rounded-lg hover:bg-zinc-800 text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+                    >
+                        <Save size={14} strokeWidth={1.75} /> {initialData?.id ? "Mettre à jour" : "Valider le CCF E4"}
                     </button>
                 </div>
             </div>
@@ -158,9 +161,7 @@ export default function E4EvaluationForm({ students, onSave, onCancel, initialDa
                 <div className="text-center font-bold mb-6">
                     <div className="text-xl uppercase">BTS NÉGOCIATION ET DIGITALISATION DE LA RELATION CLIENT</div>
                     <div className="text-lg uppercase mt-1">E4 – RELATION CLIENT ET NÉGOCIATION-VENTE</div>
-                    <div className="mt-4">
-                        Évaluation en CCF - Coefficient 5
-                    </div>
+                    <div className="mt-4">Évaluation en CCF - Coefficient 5</div>
                 </div>
 
                 <div className="border border-black p-4 mb-4 font-bold grid grid-cols-2 gap-4 text-sm">
@@ -171,24 +172,32 @@ export default function E4EvaluationForm({ students, onSave, onCancel, initialDa
                         Prénom du candidat : <span className="font-normal capitalize">{selectedStudentData?.name?.split(' ').slice(1).join(' ') || ''}</span>
                     </div>
                     <div className="col-span-2 mt-2 pt-2 border-t border-dashed border-gray-400 space-y-1 text-xs">
-                        <div>Structure de stage ou d'alternance : <span className="font-normal">{context.orgName || '..............................................'}</span></div>
+                        <div>Structure de stage ou d&apos;alternance : <span className="font-normal">{context.orgName || '..............................................'}</span></div>
                         <div>Offre Commerciale : <span className="font-normal">{context.offre || '..............................................'}</span></div>
                         <div>Type de Clientèle : <span className="font-normal">{context.clientele || '..............................................'}</span></div>
                     </div>
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 print:block">
-                {/* Colonne Gauche : Info Candidat & Contexte */}
-                <div className="lg:col-span-1 space-y-6 print:hidden">
-                    <div className="bg-white rounded-2xl shadow-sm border border-indigo-100 p-6">
-                        <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                            <Users className="text-indigo-600" size={20} /> Candidat
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 print:block">
+                {/* Colonne Gauche : Candidat & Contexte */}
+                <div className="lg:col-span-1 space-y-4 print:hidden">
+                    <div className="bg-zinc-950 text-white rounded-xl p-5 border border-zinc-800">
+                        <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400 mb-1">Note provisoire E4</div>
+                        <div className="font-mono text-4xl font-semibold tabular-nums text-white">
+                            {currentGrade || '—'}<span className="text-base text-zinc-400 font-normal"> /20</span>
+                        </div>
+                        <div className="font-mono text-[11px] text-blue-400 mt-2">COEFFICIENT 5 · ANNEXE V-4</div>
+                    </div>
+
+                    <div className="bg-white rounded-xl border border-zinc-200 p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-4">
+                        <h3 className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-zinc-500 flex items-center gap-1.5">
+                            <Users size={14} strokeWidth={1.75} className="text-blue-700" /> Candidat
                         </h3>
-                        <div className="mb-4">
-                            <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Étudiant</label>
+                        <div>
+                            <label className="block text-xs font-medium text-zinc-700 mb-1.5">Étudiant</label>
                             <select
-                                className="w-full p-3 border border-gray-200 rounded-lg bg-gray-50 font-medium text-gray-900 focus:ring-2 focus:ring-indigo-500 outline-none"
+                                className="w-full px-3 py-2 border border-zinc-200 rounded-lg bg-white text-sm text-zinc-900 focus:border-blue-700 outline-none disabled:bg-zinc-100"
                                 value={selectedStudent}
                                 onChange={e => setSelectedStudent(e.target.value)}
                                 disabled={!!initialData?.id}
@@ -198,90 +207,83 @@ export default function E4EvaluationForm({ students, onSave, onCancel, initialDa
                             </select>
                         </div>
 
-                        <div className="border-t border-gray-100 pt-4 mt-4">
-                            <h4 className="text-sm font-bold text-gray-800 mb-3 flex items-center gap-2">
-                                <FileText size={16} /> Contexte Fiche E4
+                        <div className="border-t border-zinc-200 pt-4 space-y-3">
+                            <h4 className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-zinc-500 flex items-center gap-1.5">
+                                <FileText size={13} strokeWidth={1.75} /> Contexte fiche E4
                             </h4>
-                            <div className="space-y-3">
-                                <div>
-                                    <label className="block text-xs text-gray-500 mb-1">Organisation</label>
-                                    <input
-                                        type="text"
-                                        className="w-full p-2 text-sm border border-gray-200 rounded bg-white"
-                                        placeholder="Ex: Agence Immo..."
-                                        value={context.orgName}
-                                        onChange={e => setContext({ ...context, orgName: e.target.value })}
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-xs text-gray-500 mb-1">Offre Commerciale</label>
-                                    <input
-                                        type="text"
-                                        className="w-full p-2 text-sm border border-gray-200 rounded bg-white"
-                                        placeholder="Ex: Mandat exclusif..."
-                                        value={context.offre}
-                                        onChange={e => setContext({ ...context, offre: e.target.value })}
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-xs text-gray-500 mb-1">Type de Clientèle</label>
-                                    <input
-                                        type="text"
-                                        className="w-full p-2 text-sm border border-gray-200 rounded bg-white"
-                                        placeholder="Ex: Propriétaires..."
-                                        value={context.clientele}
-                                        onChange={e => setContext({ ...context, clientele: e.target.value })}
-                                    />
-                                </div>
+                            <div>
+                                <label className="block text-xs text-zinc-600 mb-1">Organisation</label>
+                                <input
+                                    type="text"
+                                    className="w-full px-3 py-2 text-xs border border-zinc-200 rounded-lg bg-white focus:border-blue-700 outline-none"
+                                    placeholder="Ex: Agence immobilière..."
+                                    value={context.orgName}
+                                    onChange={e => setContext({ ...context, orgName: e.target.value })}
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-xs text-zinc-600 mb-1">Offre commerciale</label>
+                                <input
+                                    type="text"
+                                    className="w-full px-3 py-2 text-xs border border-zinc-200 rounded-lg bg-white focus:border-blue-700 outline-none"
+                                    placeholder="Ex: Mandat exclusif..."
+                                    value={context.offre}
+                                    onChange={e => setContext({ ...context, offre: e.target.value })}
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-xs text-zinc-600 mb-1">Type de clientèle</label>
+                                <input
+                                    type="text"
+                                    className="w-full px-3 py-2 text-xs border border-zinc-200 rounded-lg bg-white focus:border-blue-700 outline-none"
+                                    placeholder="Ex: Propriétaires..."
+                                    value={context.clientele}
+                                    onChange={e => setContext({ ...context, clientele: e.target.value })}
+                                />
                             </div>
                         </div>
-                    </div>
-
-                    <div className="bg-indigo-900 text-white rounded-2xl shadow-lg p-6 text-center">
-                        <div className="text-sm text-indigo-200 font-medium mb-1">NOTE PROVISOIRE</div>
-                        <div className="text-5xl font-bold mb-2">{currentGrade || '--'}</div>
-                        <div className="text-xs text-indigo-300">SUR 20 POINTS</div>
                     </div>
                 </div>
 
                 {/* Colonne Droite : Grille d'évaluation */}
-                <div className="lg:col-span-2 space-y-8 print:space-y-4">
-
+                <div className="lg:col-span-2 space-y-5 print:space-y-4">
                     {/* Situation A */}
-                    <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 relative overflow-hidden print:p-0 print:border-none print:shadow-none print:break-inside-avoid">
-                        <div className="absolute top-0 left-0 w-1 h-full bg-blue-500 print:hidden"></div>
-                        <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2 print:text-sm print:bg-gray-100 print:p-2 print:border print:border-black print:mb-2">
-                            <Target className="text-blue-500 print:hidden" /> {E4_GRILLE.situationA.title}
+                    <div className="bg-white rounded-xl border border-zinc-200 p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] print:p-0 print:border-none print:shadow-none print:break-inside-avoid">
+                        <h3 className="text-sm font-semibold text-zinc-950 mb-4 flex items-center gap-2 print:text-sm print:bg-gray-100 print:p-2 print:border print:border-black print:mb-2">
+                            <Target size={15} strokeWidth={1.75} className="text-blue-700 print:hidden" />
+                            <span>{E4_GRILLE.situationA.title}</span>
                         </h3>
-                        <div className="space-y-3 print:space-y-0 print:border print:border-black print:border-t-0 p-2 print:p-2">
+                        <div className="space-y-2.5 print:space-y-0 print:border print:border-black print:border-t-0 print:p-2">
                             {E4_GRILLE.situationA.skills.map(renderSkillRow)}
                         </div>
                     </div>
 
-                    {/* Situation B - Choix */}
-                    <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 relative overflow-hidden print:p-0 print:border-none print:shadow-none print:break-inside-avoid">
-                        <div className="absolute top-0 left-0 w-1 h-full bg-purple-500 print:hidden"></div>
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 print:mb-2 print:bg-gray-100 print:p-2 print:border print:border-black">
-                            <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2 print:text-sm">
-                                <Award className="text-purple-500 print:hidden" /> {situationBType === 'nego' ? E4_GRILLE.situationB_Nego.title : E4_GRILLE.situationB_Event.title}
+                    {/* Situation B */}
+                    <div className="bg-white rounded-xl border border-zinc-200 p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] print:p-0 print:border-none print:shadow-none print:break-inside-avoid">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 print:mb-2 print:bg-gray-100 print:p-2 print:border print:border-black">
+                            <h3 className="text-sm font-semibold text-zinc-950 flex items-center gap-2 print:text-sm">
+                                <ClipboardCheck size={15} strokeWidth={1.75} className="text-blue-700 print:hidden" />
+                                <span>{situationBType === 'nego' ? E4_GRILLE.situationB_Nego.title : E4_GRILLE.situationB_Event.title}</span>
                             </h3>
-                            <div className="bg-gray-100 p-1 rounded-lg flex text-sm font-medium print:hidden">
+                            <div className="bg-zinc-100 p-1 rounded-lg border border-zinc-200/80 flex text-xs font-medium print:hidden self-start sm:self-auto">
                                 <button
+                                    type="button"
                                     onClick={() => setSituationBType('nego')}
-                                    className={`px-4 py-1.5 rounded-md transition-all ${situationBType === 'nego' ? 'bg-white text-purple-700 shadow-sm' : 'text-gray-500 hover:text-gray-900'}`}
+                                    className={`px-3 py-1 rounded-md transition-all ${situationBType === 'nego' ? 'bg-white text-zinc-950 shadow-sm font-semibold' : 'text-zinc-500 hover:text-zinc-900'}`}
                                 >
                                     Négociation
                                 </button>
                                 <button
+                                    type="button"
                                     onClick={() => setSituationBType('event')}
-                                    className={`px-4 py-1.5 rounded-md transition-all ${situationBType === 'event' ? 'bg-white text-purple-700 shadow-sm' : 'text-gray-500 hover:text-gray-900'}`}
+                                    className={`px-3 py-1 rounded-md transition-all ${situationBType === 'event' ? 'bg-white text-zinc-950 shadow-sm font-semibold' : 'text-zinc-500 hover:text-zinc-900'}`}
                                 >
                                     Évènement
                                 </button>
                             </div>
                         </div>
 
-                        <div className="space-y-3 animate-fade-in print:space-y-0 print:border print:border-black print:border-t-0 print:p-2">
+                        <div className="space-y-2.5 print:space-y-0 print:border print:border-black print:border-t-0 print:p-2">
                             {situationBType === 'nego'
                                 ? E4_GRILLE.situationB_Nego.skills.map(renderSkillRow)
                                 : E4_GRILLE.situationB_Event.skills.map(renderSkillRow)
@@ -290,50 +292,42 @@ export default function E4EvaluationForm({ students, onSave, onCancel, initialDa
                     </div>
 
                     {/* Transversal */}
-                    <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 relative overflow-hidden print:p-0 print:border-none print:shadow-none print:break-inside-avoid">
-                        <div className="absolute top-0 left-0 w-1 h-full bg-orange-400 print:hidden"></div>
-                        <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2 print:text-sm print:bg-gray-100 print:p-2 print:border print:border-black print:mb-2 text-orange-600 print:text-black">
-                            <FileText className="print:hidden" /> {E4_GRILLE.transversal.title}
+                    <div className="bg-white rounded-xl border border-zinc-200 p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] print:p-0 print:border-none print:shadow-none print:break-inside-avoid">
+                        <h3 className="text-sm font-semibold text-zinc-950 mb-4 flex items-center gap-2 print:text-sm print:bg-gray-100 print:p-2 print:border print:border-black print:mb-2">
+                            <FileText size={15} strokeWidth={1.75} className="text-blue-700 print:hidden" />
+                            <span>{E4_GRILLE.transversal.title}</span>
                         </h3>
-                        <div className="space-y-3 print:space-y-0 print:border print:border-black print:border-t-0 print:p-2">
+                        <div className="space-y-2.5 print:space-y-0 print:border print:border-black print:border-t-0 print:p-2">
                             {E4_GRILLE.transversal.skills.map(renderSkillRow)}
                         </div>
                     </div>
 
-                    {/* Commentaire et Validation */}
-                    <div className="bg-gray-50 p-6 rounded-2xl border border-gray-200 print:mt-8 print:p-4 print:bg-white print:border-black">
-                        <label className="block text-sm font-bold text-gray-700 mb-2 print:text-black">Appréciation Globale de la commission d'évaluation</label>
+                    {/* Appréciation */}
+                    <div className="bg-white p-5 rounded-xl border border-zinc-200 shadow-[0_1px_2px_rgba(0,0,0,0.03)] print:mt-8 print:p-4 print:bg-white print:border-black">
+                        <label className="block text-xs font-semibold text-zinc-700 mb-2 print:text-black">
+                            Appréciation globale de la commission d&apos;évaluation
+                        </label>
                         <div className="hidden print:block text-sm italic min-h-[100px]">{globalComment}</div>
 
                         <textarea
-                            className="w-full p-4 border border-gray-300 rounded-xl bg-white focus:ring-2 focus:ring-gray-900 outline-none transition-shadow print:hidden"
+                            className="w-full p-3.5 border border-zinc-200 rounded-lg bg-white text-sm text-zinc-900 focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15 outline-none print:hidden"
                             rows={4}
                             placeholder="Points forts, axes de progrès..."
                             value={globalComment}
                             onChange={e => setGlobalComment(e.target.value)}
-                        ></textarea>
+                        />
 
                         <div className="hidden print:flex justify-between items-end mt-12 mb-4 px-8 text-sm font-bold">
                             <div className="text-center">NOTE SUR 20 : <span className="text-2xl border-b border-black inline-block min-w-[60px] ml-2">{currentGrade}</span></div>
                             <div>Signatures des membres :</div>
                         </div>
 
-                        <div className="mt-6 flex justify-end gap-3 print:hidden">
-                            <button onClick={onCancel} className="px-6 py-3 rounded-xl text-gray-600 font-medium hover:bg-gray-200 transition-colors">Annuler</button>
-                            <button onClick={() => {
-                                if (!selectedStudent) return alert('Veuillez sélectionner un candidat');
-                                onSave({
-                                    id: initialData ? initialData.id : Date.now(),
-                                    studentId: parseInt(selectedStudent),
-                                    date: initialData ? initialData.date : new Date().toISOString(),
-                                    type: 'E4',
-                                    situationBType,
-                                    ratings,
-                                    context,
-                                    globalComment
-                                });
-                            }} className="px-8 py-3 bg-indigo-600 text-white rounded-xl shadow-lg hover:bg-indigo-700 font-bold flex items-center gap-2 transform hover:translate-y-px transition-all">
-                                <Save size={18} /> Valider le CCF E4
+                        <div className="mt-5 flex justify-end gap-2 print:hidden">
+                            <button onClick={onCancel} className="px-4 py-2 rounded-lg text-xs font-medium text-zinc-700 bg-white border border-zinc-200 hover:bg-zinc-50 transition-colors">
+                                Annuler
+                            </button>
+                            <button onClick={handleSave} className="px-5 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-800 text-xs font-medium inline-flex items-center gap-1.5 transition-colors">
+                                <Save size={14} strokeWidth={1.75} /> Valider le CCF E4
                             </button>
                         </div>
                     </div>

@@ -1,14 +1,13 @@
 import React, { useState, useMemo } from 'react';
 import {
-    ArrowLeft, TrendingUp, TrendingDown, MessageCircle, Monitor, Users, Handshake, Save
+    ArrowLeft, TrendingUp, TrendingDown, MessageSquare, Store, Network, Handshake, Save
 } from "lucide-react";
 import { calculateGrade, RATINGS, Domain } from '../app/types';
 
-// TODO: Refactoriser ces DOMAINS pour éviter la duplication
 const DOMAINS: Record<string, Domain> = {
-    E6_DISTRIBUTION: { id: 'distrib', title: "", subtitle: "Distributeur", color: "", gradient: "from-blue-500 to-cyan-400", icon: Monitor, skills: [] },
-    E6_PARTENARIAT: { id: 'partenariat', title: "", subtitle: "Partenariat", color: "", gradient: "from-emerald-500 to-teal-400", icon: Handshake, skills: [] },
-    E6_VD: { id: 'vd', title: "", subtitle: "Vente Directe", color: "", gradient: "from-purple-500 to-pink-400", icon: Users, skills: [] }
+    E6_DISTRIBUTION: { id: 'distrib', title: "E6.1", subtitle: "Distributeur", color: "", gradient: "from-zinc-900 to-zinc-800", icon: Store, skills: [] },
+    E6_PARTENARIAT: { id: 'partenariat', title: "E6.2", subtitle: "Partenariat", color: "", gradient: "from-zinc-900 to-zinc-800", icon: Handshake, skills: [] },
+    E6_VD: { id: 'vd', title: "E6.3", subtitle: "Vente Directe", color: "", gradient: "from-zinc-900 to-zinc-800", icon: Network, skills: [] }
 };
 
 const CCF_GRILLE = {
@@ -33,17 +32,9 @@ const getInitials = (name: string) => {
     return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
 };
 
-const getAvatarColor = (id: number) => {
-    const colors = ['bg-blue-500', 'bg-purple-500', 'bg-pink-500', 'bg-indigo-500', 'bg-teal-500', 'bg-orange-500'];
-    return colors[id % colors.length];
-};
-
-
 export default function ComparisonView({ student, evaluations, finalEvaluation, reflexiveData, onSaveReflexive, onBack }: ComparisonViewProps) {
-    if (!student) return null;
-
-    // Calcul des moyennes continues par bloc
     const continuousAverages = useMemo(() => {
+        if (!student) return {};
         const avgs: Record<string, string | null> = {};
         Object.keys(DOMAINS).forEach(domainId => {
             const domainEvals = evaluations.filter(e => e.studentId === student.id && e.domainId === domainId);
@@ -57,7 +48,6 @@ export default function ComparisonView({ student, evaluations, finalEvaluation, 
         return avgs;
     }, [student, evaluations]);
 
-    // Calcul des notes finales par bloc (CCF)
     const finalScores = useMemo(() => {
         if (!finalEvaluation) return {};
         const scores: Record<string, string | null> = {};
@@ -78,6 +68,8 @@ export default function ComparisonView({ student, evaluations, finalEvaluation, 
 
     const [reflexiveInputs, setReflexiveInputs] = useState(reflexiveData || {});
 
+    if (!student) return null;
+
     const handleReflexiveChange = (domainId: string, text: string) => {
         setReflexiveInputs((prev: any) => ({ ...prev, [domainId]: text }));
     };
@@ -87,71 +79,70 @@ export default function ComparisonView({ student, evaluations, finalEvaluation, 
     };
 
     return (
-        <div className="animate-slide-up space-y-6">
-            <button onClick={onBack} className="flex items-center gap-2 text-gray-500 hover:text-indigo-600 transition-colors font-medium">
-                <ArrowLeft size={20} /> Retour
+        <div className="animate-fade-in space-y-6">
+            <button onClick={onBack} className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-950 transition-colors">
+                <ArrowLeft size={15} strokeWidth={1.75} /> Retour
             </button>
 
-            <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 flex justify-between items-center">
-                <div className="flex items-center gap-4">
-                    <div className={`w-16 h-16 rounded-2xl flex items-center justify-center text-white text-xl font-bold ${getAvatarColor(student.id)}`}>{getInitials(student.name)}</div>
-                    <div>
-                        <h1 className="text-2xl font-bold text-gray-900">{student.name}</h1>
-                        <p className="text-gray-500">Analyse des Écarts & Réflexivité</p>
-                    </div>
+            <div className="bg-white p-6 rounded-xl border border-zinc-200 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex items-center gap-4">
+                <div className="w-12 h-12 rounded-lg bg-zinc-950 text-white font-mono text-sm font-semibold flex items-center justify-center shrink-0">
+                    {getInitials(student.name)}
+                </div>
+                <div>
+                    <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-blue-700">Analyse comparative</p>
+                    <h1 className="text-xl font-semibold text-zinc-950">{student.name}</h1>
+                    <p className="text-xs text-zinc-500 mt-0.5">Écarts entre évaluations formatives et épreuve certificative CCF</p>
                 </div>
             </div>
 
-            <div className="grid gap-6">
+            <div className="grid gap-4">
                 {Object.entries(DOMAINS).map(([domainId, domainData]) => {
                     const contScore = continuousAverages[domainId];
                     const finScore = finalScores[domainId];
                     const gap = (contScore && finScore) ? (parseFloat(finScore) - parseFloat(contScore)).toFixed(1) : null;
-                    const gapColor = gap && parseFloat(gap) > 0 ? 'text-green-600' : (gap && parseFloat(gap) < 0 ? 'text-red-600' : 'text-gray-500');
+                    const gapColor = gap && parseFloat(gap) > 0 ? 'text-emerald-700' : (gap && parseFloat(gap) < 0 ? 'text-red-700' : 'text-zinc-500');
 
                     return (
-                        <div key={domainId} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                            <div className={`h-2 bg-gradient-to-r ${domainData.gradient}`}></div>
-                            <div className="p-6">
-                                <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
-                                    <domainData.icon className="text-gray-400" /> {domainData.title} {domainData.subtitle}
-                                </h3>
+                        <div key={domainId} className="bg-white rounded-xl border border-zinc-200 shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
+                            <div className="px-5 py-3.5 border-b border-zinc-200 bg-zinc-50/70 flex items-center gap-2.5">
+                                <domainData.icon size={15} strokeWidth={1.75} className="text-blue-700" />
+                                <span className="font-mono text-xs font-semibold text-zinc-500">{domainData.title}</span>
+                                <h3 className="text-sm font-semibold text-zinc-950">{domainData.subtitle}</h3>
+                            </div>
 
-                                <div className="flex flex-col md:flex-row gap-8 items-center justify-between mb-8">
-                                    {/* Comparateur Visuel */}
-                                    <div className="flex-1 w-full grid grid-cols-3 gap-4 text-center">
-                                        <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-                                            <div className="text-xs text-gray-500 uppercase font-bold tracking-wider mb-1">Moy. Prépa.</div>
-                                            <div className="text-2xl font-bold text-gray-700">{contScore || '--'}</div>
-                                        </div>
-                                        <div className="flex flex-col items-center justify-center">
-                                            <div className="text-xs text-gray-400 uppercase font-bold mb-1">Écart</div>
-                                            {gap !== null ? (
-                                                <div className={`text-3xl font-black ${gapColor}`}>
-                                                    {parseFloat(gap) > 0 ? '+' : ''}{gap}
-                                                </div>
-                                            ) : <div className="text-gray-300">--</div>}
-                                            {gap !== null && (parseFloat(gap) >= 0 ? <TrendingUp size={16} className={gapColor} /> : <TrendingDown size={16} className={gapColor} />)}
-                                        </div>
-                                        <div className="bg-gray-900 text-white rounded-xl p-4 shadow-lg shadow-gray-200">
-                                            <div className="text-xs text-gray-400 uppercase font-bold tracking-wider mb-1">Note CCF</div>
-                                            <div className="text-2xl font-bold text-yellow-400">{finScore || '--'}</div>
-                                        </div>
+                            <div className="p-5 space-y-5">
+                                <div className="grid grid-cols-3 gap-3 text-center">
+                                    <div className="bg-zinc-50 rounded-lg p-4 border border-zinc-200">
+                                        <div className="font-mono text-[10px] text-zinc-500 uppercase tracking-wider mb-1">Moy. formative</div>
+                                        <div className="font-mono text-xl font-semibold text-zinc-800 tabular-nums">{contScore || '—'}</div>
+                                    </div>
+                                    <div className="bg-white rounded-lg p-4 border border-zinc-200 flex flex-col items-center justify-center">
+                                        <div className="font-mono text-[10px] text-zinc-400 uppercase tracking-wider mb-1">Écart</div>
+                                        {gap !== null ? (
+                                            <div className={`font-mono text-xl font-semibold tabular-nums flex items-center gap-1 ${gapColor}`}>
+                                                {parseFloat(gap) > 0 ? '+' : ''}{gap}
+                                                {parseFloat(gap) >= 0 ? <TrendingUp size={15} strokeWidth={1.75} /> : <TrendingDown size={15} strokeWidth={1.75} />}
+                                            </div>
+                                        ) : <div className="font-mono text-zinc-300">—</div>}
+                                    </div>
+                                    <div className="bg-zinc-950 text-white rounded-lg p-4">
+                                        <div className="font-mono text-[10px] text-zinc-400 uppercase tracking-wider mb-1">Note CCF</div>
+                                        <div className="font-mono text-xl font-semibold text-white tabular-nums">{finScore || '—'}</div>
                                     </div>
                                 </div>
 
-                                {/* Zone Réflexive */}
-                                <div className="bg-indigo-50/50 rounded-xl p-5 border border-indigo-100">
-                                    <label className="block text-sm font-bold text-indigo-900 mb-2 flex items-center gap-2">
-                                        <MessageCircle size={16} /> Retour Réflexif : Analyse de l'écart
+                                <div className="bg-zinc-50 rounded-lg p-4 border border-zinc-200">
+                                    <label className="text-xs font-medium text-zinc-700 mb-2 flex items-center gap-1.5">
+                                        <MessageSquare size={14} strokeWidth={1.75} className="text-blue-700" />
+                                        Analyse réflexive de l&apos;écart
                                     </label>
                                     <textarea
-                                        className="w-full bg-white border border-indigo-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
+                                        className="w-full bg-white border border-zinc-200 rounded-lg p-3 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15 outline-none transition-all"
                                         rows={3}
-                                        placeholder="Pourquoi cet écart ? Quelles actions correctives ont été mises en place ou auraient dû l'être ?"
+                                        placeholder="Facteurs explicatifs de l'écart et actions correctives engagées..."
                                         value={reflexiveInputs[domainId] || ''}
                                         onChange={(e) => handleReflexiveChange(domainId, e.target.value)}
-                                    ></textarea>
+                                    />
                                 </div>
                             </div>
                         </div>
@@ -159,9 +150,12 @@ export default function ComparisonView({ student, evaluations, finalEvaluation, 
                 })}
             </div>
 
-            <div className="flex justify-end pt-4">
-                <button onClick={saveAnalysis} className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-xl shadow-lg font-bold flex items-center gap-2">
-                    <Save /> Enregistrer l'analyse
+            <div className="flex justify-end pt-2">
+                <button
+                    onClick={saveAnalysis}
+                    className="bg-blue-700 hover:bg-blue-800 text-white px-5 py-2.5 rounded-lg text-xs font-medium inline-flex items-center gap-2 transition-colors"
+                >
+                    <Save size={14} strokeWidth={1.75} /> Enregistrer l&apos;analyse
                 </button>
             </div>
         </div>

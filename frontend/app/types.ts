@@ -2,10 +2,10 @@ export type Rating = 'TI' | 'I' | 'S' | 'TS';
 export type ExamType = 'E6' | 'E4';
 
 export const RATINGS = [
-    { id: 'TI', value: 5, label: 'TI', full: 'Très Insuffisant', color: 'text-red-600 bg-red-50 border-red-200 hover:bg-red-100', activeColor: 'bg-red-500 text-white border-red-600 shadow-red-200' },
-    { id: 'I', value: 10, label: 'I', full: 'Insuffisant', color: 'text-orange-600 bg-orange-50 border-orange-200 hover:bg-orange-100', activeColor: 'bg-orange-500 text-white border-orange-600 shadow-orange-200' },
-    { id: 'S', value: 15, label: 'S', full: 'Satisfaisant', color: 'text-emerald-600 bg-emerald-50 border-emerald-200 hover:bg-emerald-100', activeColor: 'bg-emerald-500 text-white border-emerald-600 shadow-emerald-200' },
-    { id: 'TS', value: 20, label: 'TS', full: 'Très Satisfaisant', color: 'text-blue-600 bg-blue-50 border-blue-200 hover:bg-blue-100', activeColor: 'bg-blue-600 text-white border-blue-700 shadow-blue-200' }
+    { id: 'TI', value: 5, label: 'TI', full: 'Très Insuffisant', color: 'text-red-700 bg-red-50 border-red-200 hover:bg-red-100', activeColor: 'bg-red-600 text-white border-red-600' },
+    { id: 'I', value: 10, label: 'I', full: 'Insuffisant', color: 'text-amber-700 bg-amber-50 border-amber-200 hover:bg-amber-100', activeColor: 'bg-amber-600 text-white border-amber-600' },
+    { id: 'S', value: 15, label: 'S', full: 'Satisfaisant', color: 'text-emerald-700 bg-emerald-50 border-emerald-200 hover:bg-emerald-100', activeColor: 'bg-emerald-600 text-white border-emerald-600' },
+    { id: 'TS', value: 20, label: 'TS', full: 'Très Satisfaisant', color: 'text-blue-700 bg-blue-50 border-blue-200 hover:bg-blue-100', activeColor: 'bg-blue-700 text-white border-blue-700' }
 ];
 
 export const calculateGrade = (ratings: Record<string, string>) => {

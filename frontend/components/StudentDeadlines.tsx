@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar, Upload, FileText, CheckCircle, Clock, AlertCircle, Download, Star } from 'lucide-react';
+import {
+    CalendarRange, Upload, FileText, CheckCircle2, Clock,
+    AlertCircle, Download, Eye, MessageSquare
+} from 'lucide-react';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -83,7 +86,6 @@ export default function StudentDeadlines() {
 
         setLoading(true);
         try {
-            // 1. Upload le fichier
             const formData = new FormData();
             formData.append('file', selectedFile);
 
@@ -103,7 +105,6 @@ export default function StudentDeadlines() {
 
             const uploadData = await uploadResponse.json();
 
-            // 2. Créer la soumission
             const submitResponse = await fetch(`${API_URL}/api/tracking/submissions`, {
                 method: 'POST',
                 headers: {
@@ -123,7 +124,7 @@ export default function StudentDeadlines() {
                 await fetchSubmissions();
                 await fetchDeadlines();
                 setActiveTab('submitted');
-                alert('Document soumis avec succès !');
+                alert('Document soumis avec succès.');
             } else {
                 const errData = await submitResponse.json().catch(() => ({}));
                 alert(`Erreur : ${errData.detail || 'La soumission a échoué.'}`);
@@ -140,7 +141,7 @@ export default function StudentDeadlines() {
         const date = new Date(dateString);
         return date.toLocaleDateString('fr-FR', {
             day: '2-digit',
-            month: 'long',
+            month: 'short',
             year: 'numeric'
         });
     };
@@ -149,235 +150,240 @@ export default function StudentDeadlines() {
         const today = new Date();
         const due = new Date(dueDate);
         const diffTime = due.getTime() - today.getTime();
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-        return diffDays;
+        return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     };
 
     const isSubmitted = (deadlineId: number) => {
         return submissions.some(s => s.deadline_id === deadlineId);
     };
 
-    const getSubmission = (deadlineId: number) => {
-        return submissions.find(s => s.deadline_id === deadlineId);
-    };
-
     const getStatusBadge = (status: string) => {
         const badges = {
-            'pending': { bg: 'bg-yellow-100', text: 'text-yellow-700', label: '⏳ En attente' },
-            'reviewed': { bg: 'bg-blue-100', text: 'text-blue-700', label: '👁️ Relu' },
-            'approved': { bg: 'bg-green-100', text: 'text-green-700', label: '✅ Approuvé' },
-            'rejected': { bg: 'bg-red-100', text: 'text-red-700', label: '❌ À refaire' }
+            'pending': { style: 'bg-amber-50 text-amber-700 border-amber-200', label: 'En attente', icon: Clock },
+            'reviewed': { style: 'bg-blue-50 text-blue-700 border-blue-200', label: 'Relu', icon: Eye },
+            'approved': { style: 'bg-emerald-50 text-emerald-700 border-emerald-200', label: 'Approuvé', icon: CheckCircle2 },
+            'rejected': { style: 'bg-red-50 text-red-700 border-red-200', label: 'À reprendre', icon: AlertCircle }
         };
         const badge = badges[status as keyof typeof badges] || badges.pending;
+        const Icon = badge.icon;
         return (
-            <span className={`px-3 py-1 ${badge.bg} ${badge.text} text-sm rounded-full font-medium`}>
+            <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 border text-xs rounded-md font-medium ${badge.style}`}>
+                <Icon size={12} strokeWidth={1.75} />
                 {badge.label}
             </span>
         );
     };
 
     const upcomingDeadlines = deadlines.filter(d => !isSubmitted(d.id));
-    const submittedDeadlines = submissions.sort((a, b) =>
+    const submittedDeadlines = [...submissions].sort((a, b) =>
         new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime()
     );
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 p-6">
-            <div className="max-w-6xl mx-auto">
-                <div className="mb-8">
-                    <h1 className="text-3xl font-bold text-gray-900">Mes Échéances</h1>
-                    <p className="text-gray-600 mt-2">Suivez vos documents à rendre et vos notes</p>
+        <div className="p-6 lg:p-8 max-w-5xl mx-auto space-y-6 animate-fade-in">
+            {/* Header */}
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-zinc-200 pb-5">
+                <div>
+                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-blue-700 mb-1">
+                        Calendrier &amp; dépôts
+                    </p>
+                    <h1 className="text-2xl font-semibold tracking-[-0.025em] text-zinc-950">
+                        Mes échéances
+                    </h1>
+                    <p className="text-sm text-zinc-500 mt-1">
+                        Déposez vos documents attendus et suivez vos évaluations.
+                    </p>
                 </div>
 
-                {/* Tabs */}
-                <div className="flex gap-2 mb-6">
+                <div className="flex bg-zinc-100 p-1 rounded-lg border border-zinc-200/80 self-start sm:self-auto">
                     <button
                         onClick={() => setActiveTab('upcoming')}
-                        className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-all ${activeTab === 'upcoming'
-                            ? 'bg-blue-600 text-white shadow-lg'
-                            : 'bg-white text-gray-600 hover:bg-gray-50'
-                            }`}
+                        className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-medium transition-all ${
+                            activeTab === 'upcoming'
+                                ? 'bg-white text-zinc-950 shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
+                                : 'text-zinc-500 hover:text-zinc-900'
+                        }`}
                     >
-                        <Clock size={20} />
+                        <Clock size={14} strokeWidth={1.75} />
                         À rendre ({upcomingDeadlines.length})
                     </button>
                     <button
                         onClick={() => setActiveTab('submitted')}
-                        className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-all ${activeTab === 'submitted'
-                            ? 'bg-blue-600 text-white shadow-lg'
-                            : 'bg-white text-gray-600 hover:bg-gray-50'
-                            }`}
+                        className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-medium transition-all ${
+                            activeTab === 'submitted'
+                                ? 'bg-white text-zinc-950 shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
+                                : 'text-zinc-500 hover:text-zinc-900'
+                        }`}
                     >
-                        <CheckCircle size={20} />
+                        <CheckCircle2 size={14} strokeWidth={1.75} />
                         Rendus ({submittedDeadlines.length})
                     </button>
                 </div>
+            </div>
 
-                {/* Tab Content */}
-                {activeTab === 'upcoming' && (
-                    <div className="space-y-4">
-                        {upcomingDeadlines.length === 0 ? (
-                            <div className="text-center py-16 bg-white rounded-lg shadow-md">
-                                <CheckCircle size={64} className="mx-auto text-green-400 mb-4" />
-                                <p className="text-gray-600 text-lg">Tous vos documents sont à jour ! 🎉</p>
-                                <p className="text-sm text-gray-400 mt-2">Aucune échéance en attente</p>
-                            </div>
-                        ) : (
-                            upcomingDeadlines.map((deadline) => {
-                                const daysUntil = getDaysUntil(deadline.due_date);
-                                const isUrgent = daysUntil <= 3;
-                                const isOverdue = daysUntil < 0;
+            {/* À rendre */}
+            {activeTab === 'upcoming' && (
+                <div className="space-y-3">
+                    {upcomingDeadlines.length === 0 ? (
+                        <div className="text-center py-14 bg-white rounded-xl border border-zinc-200">
+                            <CheckCircle2 size={32} strokeWidth={1.5} className="mx-auto text-emerald-600 mb-3" />
+                            <p className="text-sm font-medium text-zinc-900">Tous vos documents sont à jour.</p>
+                            <p className="text-xs text-zinc-500 mt-1">Aucune échéance en attente pour le moment.</p>
+                        </div>
+                    ) : (
+                        upcomingDeadlines.map((deadline) => {
+                            const daysUntil = getDaysUntil(deadline.due_date);
+                            const isUrgent = daysUntil <= 3;
+                            const isOverdue = daysUntil < 0;
 
-                                return (
-                                    <div
-                                        key={deadline.id}
-                                        className={`bg-white rounded-lg shadow-md p-6 border-l-4 ${isOverdue
-                                            ? 'border-red-500'
+                            return (
+                                <div
+                                    key={deadline.id}
+                                    className={`bg-white rounded-xl border p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] ${
+                                        isOverdue
+                                            ? 'border-red-200'
                                             : isUrgent
-                                                ? 'border-orange-500'
-                                                : 'border-blue-500'
-                                            }`}
-                                    >
-                                        <div className="flex justify-between items-start mb-4">
-                                            <div className="flex-1">
-                                                <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                                                    {deadline.title}
-                                                </h3>
-                                                {deadline.description && (
-                                                    <p className="text-gray-600 mb-3">{deadline.description}</p>
+                                                ? 'border-amber-200'
+                                                : 'border-zinc-200'
+                                    }`}
+                                >
+                                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4">
+                                        <div className="space-y-1.5">
+                                            <h3 className="text-base font-semibold text-zinc-950">
+                                                {deadline.title}
+                                            </h3>
+                                            {deadline.description && (
+                                                <p className="text-xs text-zinc-500 leading-relaxed">{deadline.description}</p>
+                                            )}
+                                            <div className="flex flex-wrap items-center gap-2 pt-1">
+                                                <span className={`inline-flex items-center gap-1.5 font-mono text-xs ${isOverdue ? 'text-red-700 font-medium' : 'text-zinc-600'}`}>
+                                                    <CalendarRange size={13} strokeWidth={1.75} className="text-zinc-400" />
+                                                    {formatDate(deadline.due_date)}
+                                                </span>
+                                                {!isOverdue ? (
+                                                    <span className={`px-2 py-0.5 rounded font-mono text-[11px] font-medium border ${
+                                                        isUrgent
+                                                            ? 'bg-amber-50 text-amber-700 border-amber-200'
+                                                            : 'bg-zinc-100 text-zinc-700 border-zinc-200'
+                                                    }`}>
+                                                        {daysUntil === 0 ? "Aujourd'hui" : `J-${daysUntil}`}
+                                                    </span>
+                                                ) : (
+                                                    <span className="px-2 py-0.5 bg-red-50 text-red-700 border border-red-200 rounded font-mono text-[11px] font-medium inline-flex items-center gap-1">
+                                                        <AlertCircle size={11} strokeWidth={1.75} />
+                                                        En retard
+                                                    </span>
                                                 )}
-                                                <div className="flex flex-wrap gap-2">
-                                                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                                                        <Calendar size={16} />
-                                                        <span className={isOverdue ? 'text-red-600 font-medium' : ''}>
-                                                            {formatDate(deadline.due_date)}
-                                                        </span>
-                                                    </div>
-                                                    {!isOverdue && (
-                                                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${isUrgent
-                                                            ? 'bg-orange-100 text-orange-700'
-                                                            : 'bg-blue-100 text-blue-700'
-                                                            }`}>
-                                                            {daysUntil === 0 ? "Aujourd'hui" : `Dans ${daysUntil} jour${daysUntil > 1 ? 's' : ''}`}
-                                                        </span>
-                                                    )}
-                                                    {isOverdue && (
-                                                        <span className="px-2 py-1 bg-red-100 text-red-700 rounded-full text-xs font-medium flex items-center gap-1">
-                                                            <AlertCircle size={14} />
-                                                            En retard
-                                                        </span>
-                                                    )}
-                                                    {deadline.exam_type && (
-                                                        <span className="px-2 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-medium">
-                                                            {deadline.exam_type}
-                                                        </span>
-                                                    )}
-                                                    {deadline.is_mandatory && (
-                                                        <span className="px-2 py-1 bg-red-100 text-red-700 rounded-full text-xs font-medium">
-                                                            Obligatoire
-                                                        </span>
-                                                    )}
-                                                </div>
+                                                {deadline.exam_type && deadline.exam_type !== 'ALL' && (
+                                                    <span className="px-2 py-0.5 bg-zinc-900 text-white rounded font-mono text-[10px] font-medium">
+                                                        {deadline.exam_type}
+                                                    </span>
+                                                )}
+                                                {deadline.is_mandatory && (
+                                                    <span className="px-2 py-0.5 bg-red-50 text-red-700 border border-red-200 rounded font-mono text-[10px] font-medium">
+                                                        Obligatoire
+                                                    </span>
+                                                )}
                                             </div>
                                         </div>
-
-                                        <div className="flex gap-3 items-center">
-                                            <input
-                                                type="file"
-                                                id={`file-${deadline.id}`}
-                                                accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,.heic,.odt,.rtf,.txt,.xls,.xlsx,.pptx"
-                                                onChange={(e) => handleFileSelect(e, deadline.id)}
-                                                className="hidden"
-                                            />
-                                            <label
-                                                htmlFor={`file-${deadline.id}`}
-                                                className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 cursor-pointer transition-colors"
-                                            >
-                                                <Upload size={18} />
-                                                {uploadingFor === deadline.id && selectedFile
-                                                    ? selectedFile.name
-                                                    : 'Choisir un fichier'}
-                                            </label>
-                                            {uploadingFor === deadline.id && selectedFile && (
-                                                <button
-                                                    onClick={() => submitDocument(deadline.id)}
-                                                    disabled={loading}
-                                                    className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                                                >
-                                                    {loading ? 'Envoi...' : 'Soumettre'}
-                                                </button>
-                                            )}
-                                        </div>
                                     </div>
-                                );
-                            })
-                        )}
-                    </div>
-                )}
 
-                {activeTab === 'submitted' && (
-                    <div className="space-y-4">
-                        {submittedDeadlines.length === 0 ? (
-                            <div className="text-center py-16 bg-white rounded-lg shadow-md">
-                                <FileText size={64} className="mx-auto text-gray-300 mb-4" />
-                                <p className="text-gray-600 text-lg">Aucun document soumis</p>
-                                <p className="text-sm text-gray-400 mt-2">Vos soumissions apparaîtront ici</p>
-                            </div>
-                        ) : (
-                            submittedDeadlines.map((submission) => (
-                                <div
-                                    key={submission.id}
-                                    className="bg-white rounded-lg shadow-md p-6 border-l-4 border-green-500"
-                                >
-                                    <div className="flex justify-between items-start mb-4">
-                                        <div className="flex-1">
-                                            <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                                    <div className="flex flex-wrap gap-2 items-center pt-3 border-t border-zinc-100">
+                                        <input
+                                            type="file"
+                                            id={`file-${deadline.id}`}
+                                            accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,.heic,.odt,.rtf,.txt,.xls,.xlsx,.pptx"
+                                            onChange={(e) => handleFileSelect(e, deadline.id)}
+                                            className="hidden"
+                                        />
+                                        <label
+                                            htmlFor={`file-${deadline.id}`}
+                                            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-zinc-200 text-zinc-700 text-xs font-medium rounded-lg hover:bg-zinc-50 cursor-pointer transition-colors"
+                                        >
+                                            <Upload size={14} strokeWidth={1.75} />
+                                            {uploadingFor === deadline.id && selectedFile
+                                                ? selectedFile.name
+                                                : 'Choisir un fichier'}
+                                        </label>
+                                        {uploadingFor === deadline.id && selectedFile && (
+                                            <button
+                                                onClick={() => submitDocument(deadline.id)}
+                                                disabled={loading}
+                                                className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-700 text-white text-xs font-medium rounded-lg hover:bg-blue-800 transition-colors disabled:opacity-50"
+                                            >
+                                                {loading ? 'Envoi...' : 'Soumettre'}
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+                            );
+                        })
+                    )}
+                </div>
+            )}
+
+            {/* Rendus */}
+            {activeTab === 'submitted' && (
+                <div className="space-y-3">
+                    {submittedDeadlines.length === 0 ? (
+                        <div className="text-center py-14 bg-white rounded-xl border border-zinc-200">
+                            <FileText size={32} strokeWidth={1.5} className="mx-auto text-zinc-300 mb-3" />
+                            <p className="text-sm font-medium text-zinc-900">Aucun document soumis</p>
+                            <p className="text-xs text-zinc-500 mt-1">Vos dépôts apparaîtront ici dès leur transmission.</p>
+                        </div>
+                    ) : (
+                        submittedDeadlines.map((submission) => (
+                            <div
+                                key={submission.id}
+                                className="bg-white rounded-xl border border-zinc-200 p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                            >
+                                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4">
+                                    <div className="space-y-1.5">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <h3 className="text-sm font-semibold text-zinc-950">
                                                 {submission.deadline_title || 'Document'}
                                             </h3>
-                                            <div className="flex flex-wrap gap-2 mb-3">
-                                                <div className="flex items-center gap-2 text-sm text-gray-600">
-                                                    <CheckCircle size={16} className="text-green-500" />
-                                                    <span>Soumis le {formatDate(submission.submitted_at)}</span>
-                                                </div>
-                                                {getStatusBadge(submission.status)}
-                                            </div>
-
-                                            {submission.grade !== null && (
-                                                <div className="flex items-center gap-2 mb-3">
-                                                    <Star size={20} className="text-yellow-500" />
-                                                    <span className="text-2xl font-bold text-gray-900">
-                                                        {submission.grade}/20
-                                                    </span>
-                                                </div>
-                                            )}
-
-                                            {submission.feedback && (
-                                                <div className="bg-blue-50 border-l-4 border-blue-500 p-4 rounded">
-                                                    <p className="text-sm font-medium text-blue-900 mb-1">
-                                                        💬 Commentaire du professeur :
-                                                    </p>
-                                                    <p className="text-blue-800">{submission.feedback}</p>
-                                                </div>
-                                            )}
+                                            {getStatusBadge(submission.status)}
                                         </div>
+                                        <p className="font-mono text-[11px] text-zinc-500">
+                                            Soumis le {formatDate(submission.submitted_at)}
+                                        </p>
                                     </div>
 
-                                    {submission.file_url && (
+                                    {submission.grade !== null && (
+                                        <div className="font-mono text-sm font-semibold text-zinc-950 bg-zinc-100 border border-zinc-200 px-3 py-1 rounded-lg tabular-nums shrink-0 self-start">
+                                            {submission.grade}<span className="text-zinc-400 font-normal">/20</span>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {submission.feedback && (
+                                    <div className="bg-zinc-50 border border-zinc-200 p-3.5 rounded-lg mb-4">
+                                        <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mb-1 flex items-center gap-1.5">
+                                            <MessageSquare size={12} strokeWidth={1.75} className="text-blue-700" />
+                                            Commentaire du formateur
+                                        </p>
+                                        <p className="text-xs text-zinc-700 leading-relaxed">{submission.feedback}</p>
+                                    </div>
+                                )}
+
+                                {submission.file_url && (
+                                    <div className="pt-3 border-t border-zinc-100">
                                         <a
                                             href={`${API_URL}${submission.file_url}`}
                                             download
-                                            className="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+                                            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-zinc-200 text-zinc-700 text-xs font-medium rounded-lg hover:bg-zinc-50 transition-colors"
                                         >
-                                            <Download size={18} />
+                                            <Download size={14} strokeWidth={1.75} />
                                             Télécharger mon document
                                         </a>
-                                    )}
-                                </div>
-                            ))
-                        )}
-                    </div>
-                )}
-            </div>
+                                    </div>
+                                )}
+                            </div>
+                        ))
+                    )}
+                </div>
+            )}
         </div>
     );
 }
