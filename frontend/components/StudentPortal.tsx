@@ -203,23 +203,36 @@ export default function StudentPortal({ students, onBack, currentUser, defaultTy
         return allVals.length > 0 ? (allVals.reduce((a, b) => a + b, 0) / allVals.length) : 0;
     })() : null;
 
-    const fichesWithGrade = submissions.filter(s => s.grade !== null && s.grade !== undefined);
+    const activeExamCode = defaultType === 'E4_SITUATION' ? 'E4' : defaultType === 'E6_CR' ? 'E6' : null;
+
+    const visibleSubmissions = activeExamCode
+        ? submissions.filter(s =>
+            s.submission_type === defaultType ||
+            s.exam_type === activeExamCode
+        )
+        : submissions;
+
+    const visibleDeadlines = activeExamCode
+        ? deadlines.filter(d => !d.exam_type || d.exam_type === 'ALL' || d.exam_type === activeExamCode)
+        : deadlines;
+
+    const fichesWithGrade = visibleSubmissions.filter(s => s.grade !== null && s.grade !== undefined);
     const ficheAvg = fichesWithGrade.length > 0
         ? fichesWithGrade.reduce((a, s) => a + parseFloat(s.grade), 0) / fichesWithGrade.length
         : null;
 
     const today = new Date();
-    const upcomingDeadlines = deadlines
+    const upcomingDeadlines = visibleDeadlines
         .filter(d => new Date(d.due_date) >= today)
         .sort((a, b) => new Date(a.due_date).getTime() - new Date(b.due_date).getTime());
-    const pastDueDeadlines = deadlines
+    const pastDueDeadlines = visibleDeadlines
         .filter(d => new Date(d.due_date) < today)
         .sort((a, b) => new Date(b.due_date).getTime() - new Date(a.due_date).getTime());
 
     const tabs: { id: Tab; label: string; icon: any; badge?: number }[] = [
         { id: 'home', label: 'Vue d\'ensemble', icon: Home },
         { id: 'evaluations', label: 'Évaluations', icon: BarChart2, badge: myEvaluations.length || undefined },
-        { id: 'fiches', label: 'Mes fiches', icon: FileText, badge: submissions.length || undefined },
+        { id: 'fiches', label: activeExamCode ? `Documents ${activeExamCode}` : 'Mes fiches', icon: FileText, badge: visibleSubmissions.length || undefined },
         { id: 'account', label: 'Mon compte', icon: User },
     ];
 
@@ -508,7 +521,9 @@ export default function StudentPortal({ students, onBack, currentUser, defaultTy
                     <div className="space-y-4 animate-fade-in">
                         <div className="flex justify-between items-center gap-3">
                             <div>
-                                <h2 className="text-base font-semibold text-zinc-950">Documents déposés</h2>
+                                <h2 className="text-base font-semibold text-zinc-950">
+                                    {activeExamCode ? `Documents déposés — Bloc ${activeExamCode}` : 'Documents déposés'}
+                                </h2>
                                 {ficheAvg !== null && (
                                     <p className="text-xs text-zinc-500 mt-0.5">
                                         Moyenne fiches notées : <span className={`font-mono font-semibold ${ficheAvg >= 10 ? 'text-emerald-700' : 'text-red-700'}`}>{ficheAvg.toFixed(1)}/20</span>
@@ -519,7 +534,7 @@ export default function StudentPortal({ students, onBack, currentUser, defaultTy
                                 onClick={() => setShowUploadForm(!showUploadForm)}
                                 className="bg-blue-700 text-white px-3.5 py-2 rounded-lg inline-flex items-center gap-1.5 font-medium hover:bg-blue-800 transition-colors text-xs"
                             >
-                                <Plus size={14} strokeWidth={1.75} /> Nouveau dépôt
+                                <Plus size={14} strokeWidth={1.75} /> {activeExamCode ? `Déposer en ${activeExamCode}` : 'Nouveau dépôt'}
                             </button>
                         </div>
 
@@ -581,15 +596,21 @@ export default function StudentPortal({ students, onBack, currentUser, defaultTy
                             </div>
                         )}
 
-                        {submissions.length === 0 ? (
+                        {visibleSubmissions.length === 0 ? (
                             <div className="bg-white rounded-xl p-10 text-center border border-zinc-200">
                                 <FileText size={28} strokeWidth={1.5} className="mx-auto mb-3 text-zinc-300" />
-                                <p className="text-sm font-medium text-zinc-900">Aucun document déposé</p>
-                                <p className="text-xs text-zinc-500 mt-1">Déposez vos fiches E4 et dossiers E6 pour les transmettre.</p>
+                                <p className="text-sm font-medium text-zinc-900">
+                                    {activeExamCode ? `Aucun document ${activeExamCode} déposé` : 'Aucun document déposé'}
+                                </p>
+                                <p className="text-xs text-zinc-500 mt-1">
+                                    {activeExamCode
+                                        ? `Déposez vos livrables ${activeExamCode} pour les transmettre à votre formateur.`
+                                        : 'Déposez vos fiches E4 et dossiers E6 pour les transmettre.'}
+                                </p>
                             </div>
                         ) : (
                             <div className="space-y-3">
-                                {submissions.map(sub => (
+                                {visibleSubmissions.map(sub => (
                                     <div key={sub.id} className="bg-white rounded-xl border border-zinc-200 p-4 hover:border-zinc-300 transition-colors">
                                         <div className="flex items-start justify-between gap-3">
                                             <div className="flex items-start gap-3 flex-1 min-w-0">
@@ -654,16 +675,16 @@ export default function StudentPortal({ students, onBack, currentUser, defaultTy
                             </div>
                         )}
 
-                        {deadlines.length > 0 && (
+                        {visibleDeadlines.length > 0 && (
                             <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden mt-6">
                                 <div className="px-5 py-3.5 border-b border-zinc-200 bg-zinc-50/70">
                                     <h3 className="font-semibold text-zinc-950 flex items-center gap-2 text-sm">
                                         <CalendarRange className="text-blue-700" size={15} strokeWidth={1.75} />
-                                        Toutes les échéances
+                                        {activeExamCode ? `Échéances ${activeExamCode}` : 'Toutes les échéances'}
                                     </h3>
                                 </div>
                                 <ul className="divide-y divide-zinc-100">
-                                    {deadlines.map(dl => {
+                                    {visibleDeadlines.map(dl => {
                                         const daysLeft = Math.ceil((new Date(dl.due_date).getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
                                         const isPast = daysLeft < 0;
                                         const isUrgent = !isPast && daysLeft <= 3;

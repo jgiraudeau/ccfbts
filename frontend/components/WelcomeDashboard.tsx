@@ -12,48 +12,65 @@ export default function WelcomeDashboard({ onNavigate }: WelcomeDashboardProps) 
     const trackingModules = [
         {
             id: 'dashboard',
-            code: 'MOD-01',
+            code: 'SUIVI-01',
             icon: LayoutGrid,
             title: 'Tableau de bord',
             description: 'Supervisez les dépôts récents, le taux de complétion par classe et les actions en attente.',
         },
         {
             id: 'classes',
-            code: 'MOD-02',
+            code: 'SUIVI-02',
             icon: Users,
             title: 'Classes & élèves',
-            description: 'Administrez vos promotions, générez les codes d\'accès et suivez les périodes de stage.',
+            description: 'Administrez vos promotions, générez les codes d\'accès et importez vos listes étudiants.',
         },
         {
             id: 'planning',
-            code: 'MOD-03',
+            code: 'SUIVI-03',
             icon: CalendarRange,
             title: 'Planning annuel',
-            description: 'Programmez les jalons de remise E4/E6 et pilotez le calendrier pédagogique.',
+            description: 'Programmez les jalons de remise E4 et E6 et pilotez le calendrier pédagogique.',
         }
     ];
 
-    const evaluationModules = [
+    const e4Modules = [
         {
-            id: 'evaluation',
-            code: 'CCF-01',
+            id: 'eval_e4',
+            code: 'E4-CCF',
             icon: ClipboardCheck,
-            title: 'Grilles CCF E4 / E6',
-            description: 'Évaluez sur le référentiel officiel, calculez les notes et exportez les dossiers.',
+            title: 'Évaluations E4',
+            description: 'Grilles formatives et certificatives E4 (Relation Client & Négociation-Vente, coeff. 5).',
+        },
+        {
+            id: 'documents_e4',
+            code: 'E4-DOCS',
+            icon: FolderOpen,
+            title: 'Documents E4',
+            description: 'Consultez, notez et commentez les fiches de situation E4 déposées par vos étudiants.',
         },
         {
             id: 'scenario',
-            code: 'CCF-02',
+            code: 'E4-IA',
             icon: Terminal,
-            title: 'Générateur de scénarios',
-            description: 'Produisez des mises en situation professionnelle E4 contextualisées par IA.',
+            title: 'Scénarios IA E4',
+            description: 'Générez des mises en situation professionnelle E4 contextualisées (négociation / événement).',
+        }
+    ];
+
+    const e6Modules = [
+        {
+            id: 'eval_e6',
+            code: 'E6-CCF',
+            icon: ClipboardCheck,
+            title: 'Évaluations E6',
+            description: 'Grilles formatives et certificatives E6 (Animation de Réseaux, coeff. 3) avec export jury.',
         },
         {
-            id: 'documents',
-            code: 'CCF-03',
+            id: 'documents_e6',
+            code: 'E6-DOCS',
             icon: FolderOpen,
-            title: 'Documents déposés',
-            description: 'Consultez, notez et commentez les fiches E4 et dossiers E6 remis par vos étudiants.',
+            title: 'Documents E6',
+            description: 'Consultez et corrigez les comptes-rendus et dossiers E6 remis par vos étudiants.',
         }
     ];
 
@@ -88,7 +105,7 @@ export default function WelcomeDashboard({ onNavigate }: WelcomeDashboardProps) 
     };
 
     return (
-        <div className="p-6 lg:p-8 max-w-6xl mx-auto space-y-10 animate-fade-in">
+        <div className="p-6 lg:p-8 max-w-6xl mx-auto space-y-9 animate-fade-in">
             {/* Header */}
             <div className="border-b border-zinc-200 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
@@ -99,35 +116,49 @@ export default function WelcomeDashboard({ onNavigate }: WelcomeDashboardProps) 
                         Vue d&apos;ensemble de la plateforme
                     </h1>
                     <p className="text-sm text-zinc-500 mt-1">
-                        Accès direct aux modules de suivi pédagogique et aux grilles officielles BTS NDRC.
+                        Accès direct par bloc d&apos;épreuve E4 et E6, et outils communs de suivi des classes.
                     </p>
                 </div>
                 <span className="font-mono text-xs text-zinc-500 bg-white border border-zinc-200 px-3 py-1.5 rounded-lg self-start sm:self-auto">
-                    Référentiel E4 · E6
+                    BTS NDRC · E4 / E6
                 </span>
             </div>
 
+            {/* Bloc E4 */}
+            <section>
+                <div className="flex items-center justify-between mb-3.5">
+                    <h2 className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-zinc-500">
+                        Bloc E4 — Relation Client &amp; Négociation-Vente
+                    </h2>
+                    <span className="font-mono text-[10px] text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">COEFF. 5</span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {e4Modules.map(renderModuleCard)}
+                </div>
+            </section>
+
+            {/* Bloc E6 */}
+            <section>
+                <div className="flex items-center justify-between mb-3.5">
+                    <h2 className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-zinc-500">
+                        Bloc E6 — Relation Client &amp; Animation de Réseaux
+                    </h2>
+                    <span className="font-mono text-[10px] text-zinc-600 bg-zinc-100 border border-zinc-200 px-2 py-0.5 rounded">COEFF. 3</span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {e6Modules.map(renderModuleCard)}
+                </div>
+            </section>
+
             {/* Suivi pédagogique */}
             <section>
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center justify-between mb-3.5">
                     <h2 className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-zinc-500">
                         Suivi des promotions
                     </h2>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {trackingModules.map(renderModuleCard)}
-                </div>
-            </section>
-
-            {/* Évaluation & CCF */}
-            <section>
-                <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-zinc-500">
-                        Évaluation &amp; CCF
-                    </h2>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    {evaluationModules.map(renderModuleCard)}
                 </div>
             </section>
 
@@ -145,7 +176,7 @@ export default function WelcomeDashboard({ onNavigate }: WelcomeDashboardProps) 
                         <div>
                             <p className="text-sm font-medium text-zinc-900">Structurer vos classes</p>
                             <p className="text-xs text-zinc-500 mt-0.5 leading-relaxed">
-                                Créez vos groupes et importez les étudiants depuis le module Classes &amp; élèves.
+                                Créez vos groupes et importez les étudiants depuis Classes &amp; élèves.
                             </p>
                         </div>
                     </div>
@@ -156,7 +187,7 @@ export default function WelcomeDashboard({ onNavigate }: WelcomeDashboardProps) 
                         <div>
                             <p className="text-sm font-medium text-zinc-900">Planifier les échéances</p>
                             <p className="text-xs text-zinc-500 mt-0.5 leading-relaxed">
-                                Définissez les dates limites de dépôt E4 et E6 dans le Planning annuel.
+                                Associez chaque rendu au bloc E4 ou E6 dans le Planning annuel.
                             </p>
                         </div>
                     </div>
@@ -165,9 +196,9 @@ export default function WelcomeDashboard({ onNavigate }: WelcomeDashboardProps) 
                             03
                         </span>
                         <div>
-                            <p className="text-sm font-medium text-zinc-900">Évaluer en continu &amp; CCF</p>
+                            <p className="text-sm font-medium text-zinc-900">Évaluer par bloc</p>
                             <p className="text-xs text-zinc-500 mt-0.5 leading-relaxed">
-                                Validez les livrables et renseignez les grilles formatives et certificatives.
+                                Corrigez les documents et saisissez les grilles indépendamment en E4 et en E6.
                             </p>
                         </div>
                     </div>

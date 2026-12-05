@@ -6,13 +6,14 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 interface SubmissionsViewProps {
     students: any[];
     submissions: any[];
+    defaultFilter?: string;
     onRefresh: () => void;
     onBack: () => void;
 }
 
-export default function SubmissionsView({ students, submissions, onRefresh, onBack }: SubmissionsViewProps) {
+export default function SubmissionsView({ students, submissions, defaultFilter = 'all', onRefresh, onBack }: SubmissionsViewProps) {
     const [selectedSubmission, setSelectedSubmission] = useState<any>(null);
-    const [filterType, setFilterType] = useState<string>('all');
+    const [filterType, setFilterType] = useState<string>(defaultFilter);
 
     const handleDelete = async (id: number) => {
         if (!confirm("Supprimer cette soumission ?")) return;

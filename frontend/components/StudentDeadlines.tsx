@@ -35,6 +35,7 @@ export default function StudentDeadlines() {
     const [uploadingFor, setUploadingFor] = useState<number | null>(null);
     const [loading, setLoading] = useState(false);
     const [activeTab, setActiveTab] = useState<'upcoming' | 'submitted'>('upcoming');
+    const [examFilter, setExamFilter] = useState<'ALL' | 'E4' | 'E6'>('ALL');
 
     useEffect(() => {
         fetchDeadlines();
@@ -174,10 +175,19 @@ export default function StudentDeadlines() {
         );
     };
 
-    const upcomingDeadlines = deadlines.filter(d => !isSubmitted(d.id));
-    const submittedDeadlines = [...submissions].sort((a, b) =>
-        new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime()
-    );
+    const matchesExam = (examType: string | null | undefined) => {
+        if (examFilter === 'ALL') return true;
+        return examType === examFilter || examType === 'ALL' || !examType;
+    };
+
+    const upcomingDeadlines = deadlines.filter(d => !isSubmitted(d.id) && matchesExam(d.exam_type));
+    const submittedDeadlines = [...submissions]
+        .filter(s => {
+            if (examFilter === 'ALL') return true;
+            const dl = deadlines.find(d => d.id === s.deadline_id);
+            return matchesExam(dl?.exam_type);
+        })
+        .sort((a, b) => new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime());
 
     return (
         <div className="p-6 lg:p-8 max-w-5xl mx-auto space-y-6 animate-fade-in">
@@ -195,29 +205,47 @@ export default function StudentDeadlines() {
                     </p>
                 </div>
 
-                <div className="flex bg-zinc-100 p-1 rounded-lg border border-zinc-200/80 self-start sm:self-auto">
-                    <button
-                        onClick={() => setActiveTab('upcoming')}
-                        className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-medium transition-all ${
-                            activeTab === 'upcoming'
-                                ? 'bg-white text-zinc-950 shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
-                                : 'text-zinc-500 hover:text-zinc-900'
-                        }`}
-                    >
-                        <Clock size={14} strokeWidth={1.75} />
-                        À rendre ({upcomingDeadlines.length})
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('submitted')}
-                        className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-medium transition-all ${
-                            activeTab === 'submitted'
-                                ? 'bg-white text-zinc-950 shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
-                                : 'text-zinc-500 hover:text-zinc-900'
-                        }`}
-                    >
-                        <CheckCircle2 size={14} strokeWidth={1.75} />
-                        Rendus ({submittedDeadlines.length})
-                    </button>
+                <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                    <div className="flex bg-zinc-100 p-1 rounded-lg border border-zinc-200/80">
+                        {(['ALL', 'E4', 'E6'] as const).map(code => (
+                            <button
+                                key={code}
+                                onClick={() => setExamFilter(code)}
+                                className={`px-2.5 py-1.5 rounded-md font-mono text-xs font-medium transition-all ${
+                                    examFilter === code
+                                        ? 'bg-white text-zinc-950 shadow-[0_1px_2px_rgba(0,0,0,0.06)] font-semibold'
+                                        : 'text-zinc-500 hover:text-zinc-900'
+                                }`}
+                            >
+                                {code === 'ALL' ? 'Tous' : code}
+                            </button>
+                        ))}
+                    </div>
+
+                    <div className="flex bg-zinc-100 p-1 rounded-lg border border-zinc-200/80">
+                        <button
+                            onClick={() => setActiveTab('upcoming')}
+                            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-medium transition-all ${
+                                activeTab === 'upcoming'
+                                    ? 'bg-white text-zinc-950 shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
+                                    : 'text-zinc-500 hover:text-zinc-900'
+                            }`}
+                        >
+                            <Clock size={14} strokeWidth={1.75} />
+                            À rendre ({upcomingDeadlines.length})
+                        </button>
+                        <button
+                            onClick={() => setActiveTab('submitted')}
+                            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-medium transition-all ${
+                                activeTab === 'submitted'
+                                    ? 'bg-white text-zinc-950 shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
+                                    : 'text-zinc-500 hover:text-zinc-900'
+                            }`}
+                        >
+                            <CheckCircle2 size={14} strokeWidth={1.75} />
+                            Rendus ({submittedDeadlines.length})
+                        </button>
+                    </div>
                 </div>
             </div>
 

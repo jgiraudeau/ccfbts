@@ -96,6 +96,7 @@ class SubmissionResponse(BaseModel):
     reviewed_at: Optional[datetime] = None
     reviewed_by: Optional[int] = None
     submission_type: Optional[str] = None
+    exam_type: Optional[str] = None
 
     # Relations
     student_name: Optional[str] = None

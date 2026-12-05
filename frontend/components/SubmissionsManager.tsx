@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
     FileText, Search, Eye, CheckCircle2, Clock,
     AlertCircle, User, Calendar, ExternalLink, X
@@ -9,7 +9,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 interface Submission {
     id: number;
     student_id: number;
-    deadline_id: number;
+    deadline_id: number | null;
     file_url: string | null;
     file_name: string | null;
     submitted_at: string;
@@ -18,13 +18,21 @@ interface Submission {
     feedback: string | null;
     student_name: string | null;
     deadline_title: string | null;
+    submission_type?: string | null;
+    exam_type?: string | null;
 }
 
-export default function SubmissionsManager() {
+interface SubmissionsManagerProps {
+    examFilter?: 'E4' | 'E6' | 'ALL';
+}
+
+export default function SubmissionsManager({ examFilter = 'ALL' }: SubmissionsManagerProps) {
     const [submissions, setSubmissions] = useState<Submission[]>([]);
+    const [deadlineExamMap, setDeadlineExamMap] = useState<Record<number, string>>({});
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [statusFilter, setStatusFilter] = useState('all');
+    const [includeCommon, setIncludeCommon] = useState(false);
     const [selectedSubmission, setSelectedSubmission] = useState<Submission | null>(null);
     const [showReviewModal, setShowReviewModal] = useState(false);
 
@@ -35,19 +43,31 @@ export default function SubmissionsManager() {
     });
 
     useEffect(() => {
-        fetchSubmissions();
+        fetchData();
     }, []);
 
-    const fetchSubmissions = async () => {
+    const fetchData = async () => {
         setLoading(true);
+        const headers = {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+        };
         try {
-            const response = await fetch(`${API_URL}/api/tracking/submissions`, {
-                headers: {
-                    'Authorization': `Bearer ${localStorage.getItem('token')}`
-                }
-            });
-            if (response.ok) {
-                const data = await response.json();
+            const [subRes, dlRes] = await Promise.all([
+                fetch(`${API_URL}/api/tracking/submissions`, { headers }),
+                fetch(`${API_URL}/api/deadlines`, { headers }).catch(() => null),
+            ]);
+
+            if (dlRes && dlRes.ok) {
+                const deadlines = await dlRes.json();
+                const map: Record<number, string> = {};
+                deadlines.forEach((d: any) => {
+                    if (d.id && d.exam_type) map[d.id] = d.exam_type;
+                });
+                setDeadlineExamMap(map);
+            }
+
+            if (subRes.ok) {
+                const data = await subRes.json();
                 setSubmissions(data);
             }
         } catch (error) {
@@ -55,6 +75,19 @@ export default function SubmissionsManager() {
         } finally {
             setLoading(false);
         }
+    };
+
+    const resolveExamBlock = (s: Submission): 'E4' | 'E6' | 'ALL' => {
+        if (s.exam_type === 'E4' || s.submission_type === 'E4_SITUATION') return 'E4';
+        if (s.exam_type === 'E6' || s.submission_type === 'E6_CR') return 'E6';
+        if (s.deadline_id && deadlineExamMap[s.deadline_id]) {
+            const fromDl = deadlineExamMap[s.deadline_id];
+            if (fromDl === 'E4' || fromDl === 'E6') return fromDl;
+        }
+        const haystack = `${s.deadline_title || ''} ${s.file_name || ''}`.toUpperCase();
+        if (/\bE4\b/.test(haystack)) return 'E4';
+        if (/\bE6\b/.test(haystack)) return 'E6';
+        return 'ALL';
     };
 
     const handleReview = (submission: Submission) => {
@@ -86,7 +119,7 @@ export default function SubmissionsManager() {
 
             if (response.ok) {
                 setShowReviewModal(false);
-                fetchSubmissions();
+                fetchData();
                 alert('Évaluation enregistrée.');
             }
         } catch (error) {
@@ -123,7 +156,18 @@ export default function SubmissionsManager() {
         }
     };
 
+    const commonCount = useMemo(
+        () => submissions.filter(s => resolveExamBlock(s) === 'ALL').length,
+        [submissions, deadlineExamMap]
+    );
+
     const filteredSubmissions = submissions.filter(s => {
+        const block = resolveExamBlock(s);
+        const matchesBlock =
+            examFilter === 'ALL'
+                ? true
+                : block === examFilter || (includeCommon && block === 'ALL');
+
         const matchesSearch =
             (s.student_name?.toLowerCase().includes(searchTerm.toLowerCase()) || false) ||
             (s.deadline_title?.toLowerCase().includes(searchTerm.toLowerCase()) || false) ||
@@ -131,7 +175,7 @@ export default function SubmissionsManager() {
 
         const matchesStatus = statusFilter === 'all' || s.status === statusFilter;
 
-        return matchesSearch && matchesStatus;
+        return matchesBlock && matchesSearch && matchesStatus;
     });
 
     const reviewStatusOptions = [
@@ -140,19 +184,37 @@ export default function SubmissionsManager() {
         { id: 'rejected', label: 'À reprendre', icon: AlertCircle, activeClass: 'bg-red-50 border-red-600 text-red-700' }
     ];
 
+    const headerMeta = {
+        E4: {
+            eyebrow: 'Bloc E4 · Relation Client & Négociation',
+            title: 'Documents déposés — E4',
+            subtitle: 'Fiches de situation et livrables rattachés à l\'épreuve E4.'
+        },
+        E6: {
+            eyebrow: 'Bloc E6 · Animation de Réseaux',
+            title: 'Documents déposés — E6',
+            subtitle: 'Comptes-rendus et dossiers rattachés à l\'épreuve E6.'
+        },
+        ALL: {
+            eyebrow: 'Correction & archivage',
+            title: 'Documents déposés',
+            subtitle: 'Consultez, notez et validez les livrables remis par vos élèves.'
+        }
+    }[examFilter];
+
     return (
         <div className="p-6 lg:p-8 max-w-6xl mx-auto space-y-6 animate-fade-in">
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-zinc-200 pb-5">
                 <div>
                     <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-blue-700 mb-1">
-                        Correction &amp; archivage
+                        {headerMeta.eyebrow}
                     </p>
                     <h1 className="text-2xl font-semibold tracking-[-0.025em] text-zinc-950">
-                        Documents déposés
+                        {headerMeta.title}
                     </h1>
                     <p className="text-sm text-zinc-500 mt-1">
-                        Consultez, notez et validez les livrables remis par vos élèves.
+                        {headerMeta.subtitle}
                     </p>
                 </div>
 
@@ -173,16 +235,29 @@ export default function SubmissionsManager() {
                 </div>
             </div>
 
-            {/* Recherche */}
-            <div className="relative">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" size={16} strokeWidth={1.75} />
-                <input
-                    type="text"
-                    placeholder="Rechercher un étudiant, un document ou une échéance..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 bg-white rounded-xl border border-zinc-200 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15 outline-none transition-all"
-                />
+            {/* Recherche & option communs */}
+            <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+                <div className="relative flex-1">
+                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" size={16} strokeWidth={1.75} />
+                    <input
+                        type="text"
+                        placeholder={`Rechercher un étudiant ou un document ${examFilter !== 'ALL' ? examFilter : ''}...`}
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="w-full pl-10 pr-4 py-2.5 bg-white rounded-xl border border-zinc-200 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15 outline-none transition-all"
+                    />
+                </div>
+                {examFilter !== 'ALL' && commonCount > 0 && (
+                    <label className="inline-flex items-center gap-2 px-3.5 py-2.5 bg-white border border-zinc-200 rounded-xl text-xs font-medium text-zinc-600 cursor-pointer shrink-0 hover:bg-zinc-50">
+                        <input
+                            type="checkbox"
+                            checked={includeCommon}
+                            onChange={(e) => setIncludeCommon(e.target.checked)}
+                            className="w-3.5 h-3.5 rounded border-zinc-300"
+                        />
+                        <span>Inclure non classés ({commonCount})</span>
+                    </label>
+                )}
             </div>
 
             {loading ? (
@@ -193,76 +268,92 @@ export default function SubmissionsManager() {
             ) : filteredSubmissions.length === 0 ? (
                 <div className="text-center py-14 bg-white rounded-xl border border-dashed border-zinc-300">
                     <FileText size={30} strokeWidth={1.5} className="mx-auto text-zinc-300 mb-3" />
-                    <h2 className="text-sm font-semibold text-zinc-900 mb-1">Aucun document</h2>
-                    <p className="text-xs text-zinc-500">Aucune soumission ne correspond aux filtres actifs.</p>
+                    <h2 className="text-sm font-semibold text-zinc-900 mb-1">
+                        Aucun document {examFilter !== 'ALL' ? examFilter : ''}
+                    </h2>
+                    <p className="text-xs text-zinc-500">
+                        Aucune soumission ne correspond à ce bloc ou aux filtres actifs.
+                    </p>
                 </div>
             ) : (
                 <div className="space-y-3">
-                    {filteredSubmissions.map((submission) => (
-                        <div
-                            key={submission.id}
-                            className="bg-white rounded-xl p-5 border border-zinc-200 hover:border-zinc-300 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
-                        >
-                            <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-                                <div className="flex-1 min-w-0">
-                                    <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                                        <span className={`px-2 py-0.5 rounded-md text-[11px] font-medium border inline-flex items-center gap-1.5 ${getStatusStyle(submission.status)}`}>
-                                            {getStatusIcon(submission.status)}
-                                            {submission.status === 'pending' ? 'En attente' :
-                                                submission.status === 'reviewed' ? 'Relu' :
-                                                    submission.status === 'approved' ? 'Approuvé' : 'À reprendre'}
-                                        </span>
-                                        <span className="font-mono text-[11px] text-zinc-400">
-                                            {submission.deadline_title || 'Sans échéance'}
-                                        </span>
+                    {filteredSubmissions.map((submission) => {
+                        const block = resolveExamBlock(submission);
+                        return (
+                            <div
+                                key={submission.id}
+                                className="bg-white rounded-xl p-5 border border-zinc-200 hover:border-zinc-300 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                            >
+                                <div className="flex flex-col lg:flex-row lg:items-center gap-4">
+                                    <div className="flex-1 min-w-0">
+                                        <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                                            <span className={`px-2 py-0.5 rounded font-mono text-[10px] font-semibold border ${
+                                                block === 'E4'
+                                                    ? 'bg-blue-50 text-blue-700 border-blue-200'
+                                                    : block === 'E6'
+                                                        ? 'bg-zinc-900 text-white border-zinc-900'
+                                                        : 'bg-zinc-100 text-zinc-600 border-zinc-200'
+                                            }`}>
+                                                {block === 'ALL' ? 'COMMUN' : block}
+                                            </span>
+                                            <span className={`px-2 py-0.5 rounded-md text-[11px] font-medium border inline-flex items-center gap-1.5 ${getStatusStyle(submission.status)}`}>
+                                                {getStatusIcon(submission.status)}
+                                                {submission.status === 'pending' ? 'En attente' :
+                                                    submission.status === 'reviewed' ? 'Relu' :
+                                                        submission.status === 'approved' ? 'Approuvé' : 'À reprendre'}
+                                            </span>
+                                            <span className="font-mono text-[11px] text-zinc-400">
+                                                {submission.deadline_title || 'Sans échéance'}
+                                            </span>
+                                        </div>
+                                        <h3 className="text-sm font-semibold text-zinc-950 truncate">
+                                            {submission.file_name || 'Document sans nom'}
+                                        </h3>
+                                        <div className="flex flex-wrap items-center gap-4 mt-2 text-xs text-zinc-500">
+                                            <span className="inline-flex items-center gap-1.5 font-medium text-zinc-700">
+                                                <User size={13} strokeWidth={1.75} className="text-zinc-400" />
+                                                {submission.student_name}
+                                            </span>
+                                            <span className="inline-flex items-center gap-1.5 font-mono text-[11px]">
+                                                <Calendar size={12} strokeWidth={1.75} className="text-zinc-400" />
+                                                {formatDate(submission.submitted_at)}
+                                            </span>
+                                        </div>
                                     </div>
-                                    <h3 className="text-sm font-semibold text-zinc-950 truncate">
-                                        {submission.file_name || 'Document sans nom'}
-                                    </h3>
-                                    <div className="flex flex-wrap items-center gap-4 mt-2 text-xs text-zinc-500">
-                                        <span className="inline-flex items-center gap-1.5 font-medium text-zinc-700">
-                                            <User size={13} strokeWidth={1.75} className="text-zinc-400" />
-                                            {submission.student_name}
-                                        </span>
-                                        <span className="inline-flex items-center gap-1.5 font-mono text-[11px]">
-                                            <Calendar size={12} strokeWidth={1.75} className="text-zinc-400" />
-                                            {formatDate(submission.submitted_at)}
-                                        </span>
-                                    </div>
-                                </div>
 
-                                {submission.grade !== null && (
-                                    <div className="lg:px-5 lg:border-l border-zinc-200">
-                                        <p className="font-mono text-[10px] text-zinc-400 uppercase tracking-wider">Note</p>
-                                        <p className="font-mono text-lg font-semibold text-zinc-950 tabular-nums">
-                                            {submission.grade}<span className="text-xs font-normal text-zinc-400">/20</span>
-                                        </p>
-                                    </div>
-                                )}
-
-                                <div className="flex items-center gap-2 lg:ml-auto">
-                                    {submission.file_url && (
-                                        <a
-                                            href={`${API_URL}${submission.file_url}`}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="p-2 bg-white border border-zinc-200 text-zinc-600 rounded-lg hover:bg-zinc-50 hover:text-zinc-950 transition-colors"
-                                            title="Ouvrir le document"
-                                        >
-                                            <ExternalLink size={15} strokeWidth={1.75} />
-                                        </a>
+                                    {submission.grade !== null && (
+                                        <div className="lg:px-5 lg:border-l border-zinc-200">
+                                            <p className="font-mono text-[10px] text-zinc-400 uppercase tracking-wider">Note</p>
+                                            <p className="font-mono text-lg font-semibold text-zinc-950 tabular-nums">
+                                                {submission.grade}<span className="text-xs font-normal text-zinc-400">/20</span>
+                                            </p>
+                                        </div>
                                     )}
-                                    <button
-                                        onClick={() => handleReview(submission)}
-                                        className="px-3.5 py-2 bg-zinc-950 text-white text-xs font-medium rounded-lg hover:bg-zinc-800 transition-colors inline-flex items-center gap-1.5"
-                                    >
-                                        <Eye size={14} strokeWidth={1.75} />
-                                        {submission.grade !== null ? 'Modifier' : 'Évaluer'}
-                                    </button>
+
+                                    <div className="flex items-center gap-2 lg:ml-auto">
+                                        {submission.file_url && (
+                                            <a
+                                                href={`${API_URL}${submission.file_url}`}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="p-2 bg-white border border-zinc-200 text-zinc-600 rounded-lg hover:bg-zinc-50 hover:text-zinc-950 transition-colors"
+                                                title="Ouvrir le document"
+                                            >
+                                                <ExternalLink size={15} strokeWidth={1.75} />
+                                            </a>
+                                        )}
+                                        <button
+                                            onClick={() => handleReview(submission)}
+                                            className="px-3.5 py-2 bg-zinc-950 text-white text-xs font-medium rounded-lg hover:bg-zinc-800 transition-colors inline-flex items-center gap-1.5"
+                                        >
+                                            <Eye size={14} strokeWidth={1.75} />
+                                            {submission.grade !== null ? 'Modifier' : 'Évaluer'}
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    ))}
+                        );
+                    })}
                 </div>
             )}
 

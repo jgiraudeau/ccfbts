@@ -114,21 +114,32 @@ export default function Home() {
     const [isInitialized, setIsInitialized] = useState(false);
     const [isDataLoaded, setIsDataLoaded] = useState(false);
 
-    // App Mode: 'evaluation' (old E4/E6 system) or 'tracking' (new tracking system)
+    // App Mode: 'evaluation' (CCF grids E4/E6) or 'tracking' (navigation & modules)
     const [appMode, setAppMode] = useState<'evaluation' | 'tracking'>('tracking');
+    const [trackingView, setTrackingView] = useState<string>('welcome');
 
-    // Restore appMode
+    // Sync default tracking view when user role changes
     useEffect(() => {
-        const savedMode = localStorage.getItem('ndrc_app_mode');
-        if (savedMode === 'evaluation' || savedMode === 'tracking') {
-            setAppMode(savedMode);
-        }
-    }, []);
+        if (!user?.role) return;
+        if (user.role === 'admin') setTrackingView('admin');
+        else if (user.role === 'student') setTrackingView('deadlines');
+        else setTrackingView('welcome');
+    }, [user?.role]);
 
-    // Persist appMode
-    useEffect(() => {
-        localStorage.setItem('ndrc_app_mode', appMode);
-    }, [appMode]);
+    const openEvaluationBlock = (block: 'E4' | 'E6') => {
+        setSelectedBlock(block);
+        setEditingItem(null);
+        setActiveStudentId(null);
+        setView('dashboard');
+        setAppMode('evaluation');
+    };
+
+    const openTrackingView = (viewId: string) => {
+        setTrackingView(viewId);
+        setEditingItem(null);
+        setView('dashboard');
+        setAppMode('tracking');
+    };
 
     const [view, setView] = useState('dashboard');
     const [selectedBlock, setSelectedBlock] = useState<'E6' | 'E4'>('E4');
@@ -547,10 +558,11 @@ export default function Home() {
         return (
             <TrackingSystem
                 user={user}
-                onLogout={() => { setUser(null); setView('dashboard'); }}
-                onSwitchMode={() => setAppMode(appMode === 'tracking' ? 'evaluation' : 'tracking')}
+                onLogout={() => { setUser(null); setView('dashboard'); setAppMode('tracking'); }}
+                onOpenEvaluation={openEvaluationBlock}
+                activeView={trackingView}
+                onSelectView={setTrackingView}
                 appMode={appMode}
-                setAppMode={setAppMode}
             />
         );
     }
@@ -579,16 +591,16 @@ export default function Home() {
                         <BrandLogo size="sm" variant="dark" subtitle={`CCF · ${selectedBlock}`} />
                     </button>
 
-                    {/* Sélecteur épreuve (centre) */}
+                    {/* Sélecteur rapide d'épreuve (centre) */}
                     <div className="hidden sm:flex bg-zinc-100 p-1 rounded-lg border border-zinc-200/80 text-xs font-medium">
                         <button
-                            onClick={() => setSelectedBlock('E4')}
+                            onClick={() => openEvaluationBlock('E4')}
                             className={`px-4 py-1.5 rounded-md transition-all font-mono ${selectedBlock === 'E4' ? 'bg-white text-zinc-950 shadow-[0_1px_2px_rgba(0,0,0,0.06)] font-semibold' : 'text-zinc-500 hover:text-zinc-900'}`}
                         >
                             Épreuve E4
                         </button>
                         <button
-                            onClick={() => setSelectedBlock('E6')}
+                            onClick={() => openEvaluationBlock('E6')}
                             className={`px-4 py-1.5 rounded-md transition-all font-mono ${selectedBlock === 'E6' ? 'bg-white text-zinc-950 shadow-[0_1px_2px_rgba(0,0,0,0.06)] font-semibold' : 'text-zinc-500 hover:text-zinc-900'}`}
                         >
                             Épreuve E6
@@ -621,7 +633,7 @@ export default function Home() {
 
             {appMode === 'evaluation' && (
                 <div className="flex flex-1 print:block">
-                    {/* Sidebar harmonisée avec TrackingSystem */}
+                    {/* Sidebar harmonisée avec TrackingSystem (Suivi / Bloc E4 / Bloc E6) */}
                     <aside className="w-60 bg-white border-r border-zinc-200 fixed left-0 top-14 bottom-0 overflow-y-auto z-40 print:hidden">
                         <div className="p-3 space-y-5">
                             <div>
@@ -630,63 +642,86 @@ export default function Home() {
                                 </p>
                                 <nav className="space-y-0.5">
                                     <button
-                                        onClick={() => setAppMode('tracking')}
+                                        onClick={() => openTrackingView('welcome')}
                                         className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 transition-colors"
                                     >
                                         <HomeIcon size={16} strokeWidth={1.75} className="text-zinc-400" />
                                         <span>Vue d&apos;ensemble</span>
                                     </button>
                                     <button
-                                        onClick={() => setAppMode('tracking')}
+                                        onClick={() => openTrackingView('dashboard')}
                                         className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 transition-colors"
                                     >
                                         <LayoutGrid size={16} strokeWidth={1.75} className="text-zinc-400" />
                                         <span>Tableau de bord</span>
                                     </button>
                                     <button
-                                        onClick={() => setAppMode('tracking')}
+                                        onClick={() => openTrackingView('classes')}
                                         className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 transition-colors"
                                     >
                                         <Users size={16} strokeWidth={1.75} className="text-zinc-400" />
                                         <span>Classes &amp; élèves</span>
                                     </button>
                                     <button
-                                        onClick={() => setAppMode('tracking')}
+                                        onClick={() => openTrackingView('planning')}
                                         className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 transition-colors"
                                     >
                                         <CalendarRange size={16} strokeWidth={1.75} className="text-zinc-400" />
                                         <span>Planning annuel</span>
-                                    </button>
-                                    <button
-                                        onClick={() => setAppMode('tracking')}
-                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 transition-colors"
-                                    >
-                                        <FolderOpen size={16} strokeWidth={1.75} className="text-zinc-400" />
-                                        <span>Documents déposés</span>
                                     </button>
                                 </nav>
                             </div>
 
                             <div>
                                 <p className="px-3 mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
-                                    Évaluation
+                                    Bloc E4
                                 </p>
                                 <nav className="space-y-0.5">
                                     <button
-                                        onClick={() => setView('scenario')}
+                                        onClick={() => openTrackingView('documents_e4')}
+                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 transition-colors"
+                                    >
+                                        <FolderOpen size={16} strokeWidth={1.75} className="text-zinc-400" />
+                                        <span>Documents E4</span>
+                                    </button>
+                                    <button
+                                        onClick={() => openEvaluationBlock('E4')}
+                                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition-colors relative ${selectedBlock === 'E4' && view !== 'scenario' ? 'bg-blue-50/80 text-blue-700 font-semibold' : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 font-medium'}`}
+                                    >
+                                        {selectedBlock === 'E4' && view !== 'scenario' && <span className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] bg-blue-700 rounded-r" />}
+                                        <ClipboardCheck size={16} strokeWidth={1.75} className={selectedBlock === 'E4' && view !== 'scenario' ? 'text-blue-700' : 'text-zinc-400'} />
+                                        <span>Évaluations E4</span>
+                                    </button>
+                                    <button
+                                        onClick={() => openTrackingView('scenario')}
                                         className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition-colors relative ${view === 'scenario' ? 'bg-blue-50/80 text-blue-700 font-semibold' : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 font-medium'}`}
                                     >
                                         {view === 'scenario' && <span className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] bg-blue-700 rounded-r" />}
                                         <Terminal size={16} strokeWidth={1.75} className={view === 'scenario' ? 'text-blue-700' : 'text-zinc-400'} />
-                                        <span>Scénarios IA (E4)</span>
+                                        <span>Scénarios IA E4</span>
+                                    </button>
+                                </nav>
+                            </div>
+
+                            <div>
+                                <p className="px-3 mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
+                                    Bloc E6
+                                </p>
+                                <nav className="space-y-0.5">
+                                    <button
+                                        onClick={() => openTrackingView('documents_e6')}
+                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 transition-colors"
+                                    >
+                                        <FolderOpen size={16} strokeWidth={1.75} className="text-zinc-400" />
+                                        <span>Documents E6</span>
                                     </button>
                                     <button
-                                        onClick={() => { setAppMode('evaluation'); setView('dashboard'); }}
-                                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition-colors relative ${view !== 'scenario' ? 'bg-blue-50/80 text-blue-700 font-semibold' : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 font-medium'}`}
+                                        onClick={() => openEvaluationBlock('E6')}
+                                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition-colors relative ${selectedBlock === 'E6' && view !== 'scenario' ? 'bg-blue-50/80 text-blue-700 font-semibold' : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 font-medium'}`}
                                     >
-                                        {view !== 'scenario' && <span className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] bg-blue-700 rounded-r" />}
-                                        <ClipboardCheck size={16} strokeWidth={1.75} className={view !== 'scenario' ? 'text-blue-700' : 'text-zinc-400'} />
-                                        <span>Grilles CCF E4/E6</span>
+                                        {selectedBlock === 'E6' && view !== 'scenario' && <span className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] bg-blue-700 rounded-r" />}
+                                        <ClipboardCheck size={16} strokeWidth={1.75} className={selectedBlock === 'E6' && view !== 'scenario' ? 'text-blue-700' : 'text-zinc-400'} />
+                                        <span>Évaluations E6</span>
                                     </button>
                                 </nav>
                             </div>
@@ -718,11 +753,11 @@ export default function Home() {
                                         <button onClick={() => setView('settings')} className="bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 px-3 py-2 rounded-lg transition-colors flex items-center gap-1.5 font-medium text-xs">
                                             <SlidersHorizontal size={14} strokeWidth={1.75} /> Gérer la liste
                                         </button>
-                                        <button onClick={() => setView('submissions')} className="bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 px-3 py-2 rounded-lg transition-colors flex items-center gap-1.5 font-medium text-xs">
-                                            <FolderOpen size={14} strokeWidth={1.75} /> Documents
+                                        <button onClick={() => openTrackingView(selectedBlock === 'E4' ? 'documents_e4' : 'documents_e6')} className="bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 px-3 py-2 rounded-lg transition-colors flex items-center gap-1.5 font-medium text-xs">
+                                            <FolderOpen size={14} strokeWidth={1.75} /> Documents {selectedBlock}
                                         </button>
                                         {selectedBlock === 'E4' && (
-                                            <button onClick={() => setView('scenario')} className="bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 px-3 py-2 rounded-lg transition-colors flex items-center gap-1.5 font-medium text-xs">
+                                            <button onClick={() => openTrackingView('scenario')} className="bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 px-3 py-2 rounded-lg transition-colors flex items-center gap-1.5 font-medium text-xs">
                                                 <Terminal size={14} strokeWidth={1.75} /> Scénario IA
                                             </button>
                                         )}
@@ -900,6 +935,7 @@ export default function Home() {
 
                         {view === 'evaluate' && <ContinuousEvaluationForm
                             students={students}
+                            defaultExam={selectedBlock}
                             onSave={saveEvaluation}
                             onCancel={() => { setEditingItem(null); if (activeStudentId) setView('student'); else setView('dashboard'); }}
                             initialData={editingItem}
@@ -967,6 +1003,7 @@ export default function Home() {
                         {view === 'submissions' && <SubmissionsView
                             students={students}
                             submissions={submissions}
+                            defaultFilter={selectedBlock === 'E4' ? 'E4_SITUATION' : 'E6_CR'}
                             onRefresh={refreshSubmissions}
                             onBack={() => setView('dashboard')}
                         />}

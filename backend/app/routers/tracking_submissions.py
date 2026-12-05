@@ -15,8 +15,9 @@ from pathlib import Path
 router = APIRouter(prefix="/api/tracking/submissions", tags=["tracking_submissions"])
 
 
-def submission_to_response(submission, student_name=None, deadline_title=None):
+def submission_to_response(submission, student_name=None, deadline_title=None, exam_type=None):
     """Convertir un objet Submission ORM en SubmissionResponse sans from_orm"""
+    sub_type = "E4_SITUATION" if exam_type == "E4" else ("E6_CR" if exam_type == "E6" else None)
     return SubmissionResponse(
         id=submission.id,
         student_id=submission.student_id,
@@ -29,7 +30,8 @@ def submission_to_response(submission, student_name=None, deadline_title=None):
         feedback=submission.feedback,
         reviewed_at=submission.reviewed_at,
         reviewed_by=submission.reviewed_by,
-        submission_type=None,
+        submission_type=sub_type,
+        exam_type=exam_type,
         student_name=student_name,
         deadline_title=deadline_title,
     )
@@ -86,7 +88,12 @@ def create_submission(
     
     deadline = db.query(Deadline).filter(Deadline.id == submission_data.deadline_id).first()
     
-    return submission_to_response(new_submission, current_user.name, deadline.title if deadline else None)
+    return submission_to_response(
+        new_submission,
+        current_user.name,
+        deadline.title if deadline else None,
+        deadline.exam_type if deadline else None,
+    )
 
 
 @router.post("/upload", status_code=status.HTTP_201_CREATED)
@@ -185,6 +192,8 @@ def _list_submissions_impl(deadline_id, student_id, status_filter, db, current_u
         student = db.query(User).filter(User.id == submission.student_id).first()
         deadline = db.query(Deadline).filter(Deadline.id == submission.deadline_id).first()
 
+        exam_type = deadline.exam_type if deadline else None
+        sub_type = "E4_SITUATION" if exam_type == "E4" else ("E6_CR" if exam_type == "E6" else None)
         submission_response = SubmissionResponse(
             id=submission.id,
             student_id=submission.student_id,
@@ -197,7 +206,8 @@ def _list_submissions_impl(deadline_id, student_id, status_filter, db, current_u
             feedback=submission.feedback,
             reviewed_at=submission.reviewed_at,
             reviewed_by=submission.reviewed_by,
-            submission_type=None,
+            submission_type=sub_type,
+            exam_type=exam_type,
             student_name=student.name if student else None,
             deadline_title=deadline.title if deadline else None,
         )
@@ -224,6 +234,7 @@ def _list_submissions_impl(deadline_id, student_id, status_filter, db, current_u
 
         for ls in legacy_submissions:
             student = db.query(User).filter(User.id == ls.student_id).first()
+            legacy_exam_type = "E4" if ls.submission_type == "E4_SITUATION" else ("E6" if ls.submission_type == "E6_CR" else "ALL")
             legacy_response = SubmissionResponse(
                 id=ls.id + 100000,
                 student_id=ls.student_id,
@@ -237,6 +248,7 @@ def _list_submissions_impl(deadline_id, student_id, status_filter, db, current_u
                 reviewed_at=None,
                 reviewed_by=None,
                 submission_type=ls.submission_type,
+                exam_type=legacy_exam_type,
                 student_name=student.name if student else None,
                 deadline_title=ls.title
             )
@@ -280,7 +292,12 @@ def get_submission(
     student = db.query(User).filter(User.id == submission.student_id).first()
     deadline = db.query(Deadline).filter(Deadline.id == submission.deadline_id).first()
 
-    return submission_to_response(submission, student.name if student else None, deadline.title if deadline else None)
+    return submission_to_response(
+        submission,
+        student.name if student else None,
+        deadline.title if deadline else None,
+        deadline.exam_type if deadline else None,
+    )
 
 
 @router.put("/{submission_id}/review", response_model=SubmissionResponse)
@@ -317,7 +334,12 @@ def review_submission(
     
     deadline = db.query(Deadline).filter(Deadline.id == submission.deadline_id).first()
     
-    return submission_to_response(submission, student.name if student else None, deadline.title if deadline else None)
+    return submission_to_response(
+        submission,
+        student.name if student else None,
+        deadline.title if deadline else None,
+        deadline.exam_type if deadline else None,
+    )
 
 
 @router.delete("/{submission_id}", status_code=status.HTTP_204_NO_CONTENT)

@@ -5,20 +5,21 @@ import { DOMAINS } from '../app/constants';
 
 interface ContinuousEvaluationFormProps {
     students: any[];
+    defaultExam?: ExamType;
     onSave: (data: any) => void;
     onCancel: () => void;
     initialData: any;
 }
 
-export default function ContinuousEvaluationForm({ students, onSave, onCancel, initialData }: ContinuousEvaluationFormProps) {
-    const [selectedExam, setSelectedExam] = useState<ExamType>('E6');
+export default function ContinuousEvaluationForm({ students, defaultExam = 'E6', onSave, onCancel, initialData }: ContinuousEvaluationFormProps) {
+    const [selectedExam, setSelectedExam] = useState<ExamType>(defaultExam);
 
     const getDefaultDomain = (exam: ExamType) => {
         return Object.keys(DOMAINS).find(key => DOMAINS[key].exam === exam) || '';
     };
 
     const [selectedStudent, setSelectedStudent] = useState('');
-    const [selectedDomain, setSelectedDomain] = useState(getDefaultDomain('E6'));
+    const [selectedDomain, setSelectedDomain] = useState(getDefaultDomain(defaultExam));
     const [ratings, setRatings] = useState<Record<string, string>>({});
     const [comment, setComment] = useState('');
 

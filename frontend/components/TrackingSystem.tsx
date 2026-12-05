@@ -20,24 +20,21 @@ import StudentPortal from './StudentPortal';
 interface TrackingSystemProps {
     user: any;
     onLogout: () => void;
-    onSwitchMode: () => void;
+    onOpenEvaluation: (block: 'E4' | 'E6') => void;
+    activeView: string;
+    onSelectView: (viewId: string) => void;
     appMode?: 'evaluation' | 'tracking';
-    setAppMode?: (mode: 'evaluation' | 'tracking') => void;
 }
 
-export default function TrackingSystem({ user, onLogout, onSwitchMode, appMode = 'tracking' }: TrackingSystemProps) {
-    const getDefaultView = (role: string) => {
-        if (role === 'admin') return 'admin';
-        if (role === 'student') return 'deadlines';
-        return 'welcome';
-    };
-
-    const [activeView, setActiveView] = useState(() => getDefaultView(user?.role));
+export default function TrackingSystem({
+    user,
+    onLogout,
+    onOpenEvaluation,
+    activeView,
+    onSelectView,
+    appMode = 'tracking',
+}: TrackingSystemProps) {
     const [students, setStudents] = useState<any[]>([]);
-
-    useEffect(() => {
-        setActiveView(getDefaultView(user?.role));
-    }, [user?.role]);
 
     useEffect(() => {
         const fetchStudents = async () => {
@@ -61,7 +58,6 @@ export default function TrackingSystem({ user, onLogout, onSwitchMode, appMode =
         }
     }, [user.role]);
 
-    // If we're in evaluation mode, don't render TrackingSystem - let page.tsx handle it
     if (appMode === 'evaluation') {
         return null;
     }
@@ -78,15 +74,17 @@ export default function TrackingSystem({ user, onLogout, onSwitchMode, appMode =
                 { id: 'dashboard', label: 'Tableau de bord', icon: LayoutGrid, section: 'Suivi' },
                 { id: 'classes', label: 'Classes & élèves', icon: Users, section: 'Suivi' },
                 { id: 'planning', label: 'Planning annuel', icon: CalendarRange, section: 'Suivi' },
-                { id: 'documents', label: 'Documents déposés', icon: FolderOpen, section: 'Suivi' },
-                { id: 'scenario', label: 'Scénarios IA (E4)', icon: Terminal, section: 'Évaluation' },
-                { id: 'evaluation', label: 'Grilles CCF E4/E6', icon: ClipboardCheck, action: 'switchMode', section: 'Évaluation' },
+                { id: 'documents_e4', label: 'Documents E4', icon: FolderOpen, section: 'Bloc E4' },
+                { id: 'eval_e4', label: 'Évaluations E4', icon: ClipboardCheck, action: 'eval_E4', section: 'Bloc E4' },
+                { id: 'scenario', label: 'Scénarios IA E4', icon: Terminal, section: 'Bloc E4' },
+                { id: 'documents_e6', label: 'Documents E6', icon: FolderOpen, section: 'Bloc E6' },
+                { id: 'eval_e6', label: 'Évaluations E6', icon: ClipboardCheck, action: 'eval_E6', section: 'Bloc E6' },
             ];
         } else if (user.role === 'student') {
             return [
                 { id: 'deadlines', label: 'Mes échéances', icon: CalendarRange, section: 'Portail' },
-                { id: 'remise_e4', label: 'Dépôt fiche E4', icon: FileText, section: 'Portail' },
-                { id: 'remise_e6', label: 'Dépôt dossier E6', icon: FolderOpen, section: 'Portail' },
+                { id: 'remise_e4', label: 'Documents E4', icon: FileText, section: 'Bloc E4' },
+                { id: 'remise_e6', label: 'Documents E6', icon: FolderOpen, section: 'Bloc E6' },
             ];
         }
         return [];
@@ -94,31 +92,39 @@ export default function TrackingSystem({ user, onLogout, onSwitchMode, appMode =
 
     const views = getAvailableViews();
 
+    const handleNavigate = (id: string) => {
+        if (id === 'eval_e4') {
+            onOpenEvaluation('E4');
+        } else if (id === 'eval_e6') {
+            onOpenEvaluation('E6');
+        } else {
+            onSelectView(id);
+        }
+    };
+
     const renderContent = () => {
         if (user.role === 'admin') {
             if (activeView === 'admin') return <AdminPanel />;
             if (activeView === 'dashboard') return <TeacherDashboard />;
+            return <AdminPanel />;
         }
 
         if (user.role === 'teacher') {
-            if (activeView === 'welcome') return <WelcomeDashboard onNavigate={(id) => {
-                if (id === 'evaluation') {
-                    onSwitchMode();
-                } else {
-                    setActiveView(id);
-                }
-            }} />;
+            if (activeView === 'welcome') return <WelcomeDashboard onNavigate={handleNavigate} />;
             if (activeView === 'dashboard') return <TeacherDashboard />;
             if (activeView === 'classes') return <ClassManager />;
             if (activeView === 'planning') return <PlanningManager />;
-            if (activeView === 'documents') return <SubmissionsManager />;
-            if (activeView === 'scenario') return <ScenarioGenerator onBack={() => setActiveView('welcome')} blockType="E4" students={students} />;
+            if (activeView === 'documents_e4') return <SubmissionsManager key="docs-e4" examFilter="E4" />;
+            if (activeView === 'documents_e6') return <SubmissionsManager key="docs-e6" examFilter="E6" />;
+            if (activeView === 'scenario') return <ScenarioGenerator onBack={() => onSelectView('welcome')} blockType="E4" students={students} />;
+            return <WelcomeDashboard onNavigate={handleNavigate} />;
         }
 
         if (user.role === 'student') {
             if (activeView === 'deadlines') return <StudentDeadlines />;
-            if (activeView === 'remise_e4') return <StudentPortal students={[user]} currentUser={user} onBack={() => { }} defaultType="E4_SITUATION" />;
-            if (activeView === 'remise_e6') return <StudentPortal students={[user]} currentUser={user} onBack={() => { }} defaultType="E6_CR" />;
+            if (activeView === 'remise_e4') return <StudentPortal key="remise_e4" students={[user]} currentUser={user} onBack={() => { }} defaultType="E4_SITUATION" />;
+            if (activeView === 'remise_e6') return <StudentPortal key="remise_e6" students={[user]} currentUser={user} onBack={() => { }} defaultType="E6_CR" />;
+            return <StudentDeadlines />;
         }
 
         return <div className="text-center py-12 text-sm text-zinc-500">Vue non disponible</div>;
@@ -146,7 +152,13 @@ export default function TrackingSystem({ user, onLogout, onSwitchMode, appMode =
             {/* Top Navigation Bar */}
             <header className="h-14 bg-white/95 backdrop-blur-sm border-b border-zinc-200 sticky top-0 z-50">
                 <div className="h-full px-5 flex justify-between items-center">
-                    <BrandLogo size="sm" variant="dark" subtitle="BTS NDRC" />
+                    <button
+                        type="button"
+                        onClick={() => onSelectView(user.role === 'admin' ? 'admin' : user.role === 'student' ? 'deadlines' : 'welcome')}
+                        className="text-left focus:outline-none"
+                    >
+                        <BrandLogo size="sm" variant="dark" subtitle="BTS NDRC" />
+                    </button>
 
                     <div className="flex items-center gap-3">
                         <div className="hidden md:flex items-center gap-2.5">
@@ -178,17 +190,19 @@ export default function TrackingSystem({ user, onLogout, onSwitchMode, appMode =
                                     {section}
                                 </p>
                                 <nav className="space-y-0.5">
-                                    {views.filter(v => v.section === section).map((view) => {
+                                    {views.filter(v => v.section === section).map((view: any) => {
                                         const Icon = view.icon;
                                         const isActive = activeView === view.id;
                                         return (
                                             <button
                                                 key={view.id}
                                                 onClick={() => {
-                                                    if (view.action === 'switchMode') {
-                                                        onSwitchMode();
+                                                    if (view.action === 'eval_E4') {
+                                                        onOpenEvaluation('E4');
+                                                    } else if (view.action === 'eval_E6') {
+                                                        onOpenEvaluation('E6');
                                                     } else {
-                                                        setActiveView(view.id);
+                                                        onSelectView(view.id);
                                                     }
                                                 }}
                                                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition-colors relative ${
