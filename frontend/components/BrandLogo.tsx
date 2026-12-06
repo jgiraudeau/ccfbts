@@ -60,14 +60,14 @@ export default function BrandLogo({
             <div className="flex flex-col">
                 <span
                     className={`font-semibold tracking-[-0.025em] leading-none ${
-                        size === "lg" ? "text-lg" : size === "sm" ? "text-sm" : "text-[15px]"
+                        size === "lg" ? "text-lg" : size === "sm" ? "text-sm" : "text-base"
                     } ${isDarkBox ? "text-zinc-950" : "text-white"}`}
                 >
                     CCF<span className="text-blue-600 font-bold">.</span>NDRC
                 </span>
                 {showSubtitle && (
                     <span
-                        className={`font-mono text-[10px] uppercase tracking-[0.14em] mt-1 leading-none ${
+                        className={`font-mono text-[0.7rem] uppercase tracking-[0.14em] mt-1 leading-none ${
                             isDarkBox ? "text-zinc-500" : "text-zinc-400"
                         }`}
                     >

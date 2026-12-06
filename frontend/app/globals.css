@@ -17,12 +17,23 @@
     --accent-hover: #1e40af;
 }
 
-html,
-body {
+html {
+    font-size: 17.5px;
     color: var(--ink);
     background-color: var(--canvas);
     accent-color: var(--accent);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+@media (max-width: 640px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+body {
+    color: var(--ink);
+    background-color: var(--canvas);
 }
 
 /* Subtle architectural grid texture for technical dark hero & headers */
@@ -101,6 +112,10 @@ body {
 }
 
 @media print {
+    html {
+        font-size: 16px !important;
+    }
+
     body {
         background: white !important;
         color: black !important;

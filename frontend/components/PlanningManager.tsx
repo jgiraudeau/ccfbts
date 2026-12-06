@@ -174,7 +174,7 @@ export default function PlanningManager() {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-zinc-200 pb-5">
                 <div>
-                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-blue-700 mb-1">
+                    <p className="font-mono text-xs uppercase tracking-[0.16em] text-blue-700 mb-1">
                         Calendrier pédagogique
                     </p>
                     <h1 className="text-2xl font-semibold tracking-[-0.025em] text-zinc-950">
@@ -220,7 +220,7 @@ export default function PlanningManager() {
                     <span>À venir uniquement</span>
                 </label>
 
-                <div className="ml-auto font-mono text-[11px] text-zinc-500 bg-zinc-100 border border-zinc-200 px-2.5 py-1 rounded-md">
+                <div className="ml-auto font-mono text-xs text-zinc-500 bg-zinc-100 border border-zinc-200 px-2.5 py-1 rounded-md">
                     {filteredDeadlines.length} échéance{filteredDeadlines.length > 1 ? 's' : ''}
                 </div>
             </div>
@@ -250,7 +250,7 @@ export default function PlanningManager() {
                                         <div className="w-8 h-8 rounded-lg bg-zinc-100 border border-zinc-200 flex items-center justify-center text-zinc-700">
                                             <DocIcon size={15} strokeWidth={1.75} />
                                         </div>
-                                        <span className="text-[11px] font-medium text-zinc-500">{docMeta.label}</span>
+                                        <span className="text-xs font-medium text-zinc-500">{docMeta.label}</span>
                                     </div>
                                     <button
                                         onClick={() => deleteDeadline(deadline.id)}
@@ -293,17 +293,17 @@ export default function PlanningManager() {
                             </div>
 
                             <div className="pt-3.5 flex items-center justify-between">
-                                <span className="font-mono text-[11px] text-zinc-500">
+                                <span className="font-mono text-xs text-zinc-500">
                                     <strong className="text-zinc-900">{deadline.submissions_count}</strong> dépôt{deadline.submissions_count > 1 ? 's' : ''}
                                 </span>
                                 <div className="flex gap-1.5">
                                     {deadline.exam_type && deadline.exam_type !== 'ALL' && (
-                                        <span className="px-2 py-0.5 bg-zinc-900 text-white font-mono text-[10px] font-medium rounded">
+                                        <span className="px-2 py-0.5 bg-zinc-900 text-white font-mono text-[0.7rem] font-medium rounded">
                                             {deadline.exam_type}
                                         </span>
                                     )}
                                     {deadline.is_mandatory && (
-                                        <span className="px-2 py-0.5 bg-red-50 border border-red-200 text-red-700 font-mono text-[10px] font-medium rounded">
+                                        <span className="px-2 py-0.5 bg-red-50 border border-red-200 text-red-700 font-mono text-[0.7rem] font-medium rounded">
                                             Obligatoire
                                         </span>
                                     )}

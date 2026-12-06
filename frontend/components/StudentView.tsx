@@ -136,7 +136,7 @@ export default function StudentView({ student, evaluations, finalEvaluation, cla
                             {getInitials(student.name)}
                         </div>
                         <div>
-                            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-blue-700">Dossier étudiant</p>
+                            <p className="font-mono text-xs uppercase tracking-[0.14em] text-blue-700">Dossier étudiant</p>
                             <h1 className="text-2xl font-semibold text-zinc-950 tracking-[-0.02em]">{student.name}</h1>
                             <p className="text-xs text-zinc-500 mt-0.5 font-mono">
                                 {student.class_name || 'BTS NDRC'} · Bloc {selectedBlock}
@@ -145,14 +145,14 @@ export default function StudentView({ student, evaluations, finalEvaluation, cla
                     </div>
                     <div className="flex items-center gap-6">
                         <div className="text-right">
-                            <p className="font-mono text-[10px] text-zinc-400 uppercase tracking-wider">Moyenne</p>
+                            <p className="font-mono text-[0.7rem] text-zinc-400 uppercase tracking-wider">Moyenne</p>
                             <div className="font-mono text-2xl font-semibold text-zinc-950 tabular-nums">
                                 {studentAverage || "—"}<span className="text-xs text-zinc-400 font-normal">/20</span>
                             </div>
                         </div>
                         <div className="w-px h-10 bg-zinc-200" />
                         <div className="text-right">
-                            <p className="font-mono text-[10px] text-zinc-400 uppercase tracking-wider">Fiches</p>
+                            <p className="font-mono text-[0.7rem] text-zinc-400 uppercase tracking-wider">Fiches</p>
                             <div className="font-mono text-2xl font-semibold text-blue-700 tabular-nums">{submissions.length}</div>
                         </div>
                     </div>
@@ -161,7 +161,7 @@ export default function StudentView({ student, evaluations, finalEvaluation, cla
                 {onNewEvaluation && (
                     <div className="border-t border-zinc-200 bg-zinc-50/70 px-6 py-3.5">
                         <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono text-[10px] font-semibold text-zinc-400 uppercase tracking-wider mr-2">Évaluer</span>
+                            <span className="font-mono text-[0.7rem] font-semibold text-zinc-400 uppercase tracking-wider mr-2">Évaluer</span>
                             <button
                                 onClick={() => onNewEvaluation('continuous')}
                                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-700 text-white rounded-lg text-xs font-medium hover:bg-blue-800 transition-colors"
@@ -221,7 +221,7 @@ export default function StudentView({ student, evaluations, finalEvaluation, cla
                 </div>
                 <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                        <thead className="bg-zinc-50 border-b border-zinc-200 text-zinc-500 font-mono uppercase text-[11px] tracking-wider">
+                        <thead className="bg-zinc-50 border-b border-zinc-200 text-zinc-500 font-mono uppercase text-xs tracking-wider">
                             <tr>
                                 <th className="px-5 py-3 font-medium">Date</th>
                                 <th className="px-5 py-3 font-medium">Type</th>
@@ -240,7 +240,7 @@ export default function StudentView({ student, evaluations, finalEvaluation, cla
                                         <tr key={item.id} className="hover:bg-zinc-50/80 transition-colors">
                                             <td className="px-5 py-3 font-mono text-zinc-500">{new Date(item.date).toLocaleDateString()}</td>
                                             <td className="px-5 py-3">
-                                                <span className={`px-2 py-0.5 rounded font-mono text-[11px] font-medium border ${
+                                                <span className={`px-2 py-0.5 rounded font-mono text-xs font-medium border ${
                                                     item.type === 'final'
                                                         ? 'bg-zinc-950 text-white border-zinc-950'
                                                         : 'bg-blue-50 text-blue-700 border-blue-200'
@@ -326,7 +326,7 @@ function StudentSubmissionsList({ studentId }: { studentId: number }) {
                     <FileText size={15} strokeWidth={1.75} className="text-zinc-400" />
                     <h3 className="text-sm font-semibold text-zinc-950">Documents remis par l&apos;étudiant</h3>
                 </div>
-                <span className="font-mono text-[11px] bg-white border border-zinc-200 text-zinc-600 px-2 py-0.5 rounded">
+                <span className="font-mono text-xs bg-white border border-zinc-200 text-zinc-600 px-2 py-0.5 rounded">
                     {submissions.length}
                 </span>
             </div>
@@ -344,11 +344,11 @@ function StudentSubmissionsList({ studentId }: { studentId: number }) {
                                 <div className="min-w-0">
                                     <h4 className="text-sm font-semibold text-zinc-950 truncate">{sub.deadline_title || sub.title || 'Document sans titre'}</h4>
                                     <div className="flex items-center gap-2 mt-1">
-                                        <span className="font-mono text-[10px] uppercase font-medium px-2 py-0.5 rounded bg-zinc-100 border border-zinc-200 text-zinc-700">
+                                        <span className="font-mono text-[0.7rem] uppercase font-medium px-2 py-0.5 rounded bg-zinc-100 border border-zinc-200 text-zinc-700">
                                             {sub.submission_type === 'E4_SITUATION' ? 'E4' :
                                                 sub.submission_type === 'E6_CR' ? 'E6' : 'Autre'}
                                         </span>
-                                        <span className="font-mono text-[11px] text-zinc-400">
+                                        <span className="font-mono text-xs text-zinc-400">
                                             {sub.submitted_at || sub.date ? new Date(sub.submitted_at || sub.date).toLocaleDateString() : ''}
                                         </span>
                                     </div>
@@ -366,7 +366,7 @@ function StudentSubmissionsList({ studentId }: { studentId: number }) {
 
                             {sub.feedback && (
                                 <div className="bg-zinc-50 p-2.5 rounded-lg mb-3 text-xs text-zinc-700 border border-zinc-200">
-                                    <span className="font-mono block text-[10px] uppercase text-zinc-400 mb-1">Commentaire</span>
+                                    <span className="font-mono block text-[0.7rem] uppercase text-zinc-400 mb-1">Commentaire</span>
                                     {sub.feedback}
                                 </div>
                             )}

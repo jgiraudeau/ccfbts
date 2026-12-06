@@ -158,7 +158,7 @@ export default function ScenarioGenerator({ onBack, blockType, students = [] }: 
                 <div className="bg-tech-grid-dark px-6 py-6 text-white border-b border-zinc-800">
                     <div className="flex items-center justify-between gap-4">
                         <div>
-                            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-blue-400 mb-1">
+                            <p className="font-mono text-xs uppercase tracking-[0.16em] text-blue-400 mb-1">
                                 Moteur IA · Référentiel {blockType}
                             </p>
                             <h2 className="text-xl font-semibold tracking-[-0.02em] flex items-center gap-2.5">
@@ -188,7 +188,7 @@ export default function ScenarioGenerator({ onBack, blockType, students = [] }: 
 
                         {students && students.length > 0 && (
                             <div className="md:col-span-2 bg-zinc-50 p-4 rounded-xl border border-zinc-200 space-y-2.5">
-                                <h4 className="font-mono text-[11px] font-semibold text-zinc-600 uppercase tracking-[0.14em] flex items-center gap-1.5">
+                                <h4 className="font-mono text-xs font-semibold text-zinc-600 uppercase tracking-[0.14em] flex items-center gap-1.5">
                                     <Download size={13} strokeWidth={1.75} className="text-blue-700" />
                                     Importer depuis une fiche déposée
                                 </h4>
@@ -292,7 +292,7 @@ export default function ScenarioGenerator({ onBack, blockType, students = [] }: 
                             </div>
 
                             <div className="bg-zinc-50 p-4 rounded-xl border border-zinc-200 space-y-3">
-                                <h4 className="font-mono text-[11px] font-semibold text-zinc-600 uppercase tracking-[0.14em] flex items-center gap-1.5">
+                                <h4 className="font-mono text-xs font-semibold text-zinc-600 uppercase tracking-[0.14em] flex items-center gap-1.5">
                                     <SlidersHorizontal size={13} strokeWidth={1.75} className="text-blue-700" />
                                     Itérer / ajuster le scénario
                                 </h4>

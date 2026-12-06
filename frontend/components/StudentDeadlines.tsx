@@ -194,7 +194,7 @@ export default function StudentDeadlines() {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-zinc-200 pb-5">
                 <div>
-                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-blue-700 mb-1">
+                    <p className="font-mono text-xs uppercase tracking-[0.16em] text-blue-700 mb-1">
                         Calendrier &amp; dépôts
                     </p>
                     <h1 className="text-2xl font-semibold tracking-[-0.025em] text-zinc-950">
@@ -289,7 +289,7 @@ export default function StudentDeadlines() {
                                                     {formatDate(deadline.due_date)}
                                                 </span>
                                                 {!isOverdue ? (
-                                                    <span className={`px-2 py-0.5 rounded font-mono text-[11px] font-medium border ${
+                                                    <span className={`px-2 py-0.5 rounded font-mono text-xs font-medium border ${
                                                         isUrgent
                                                             ? 'bg-amber-50 text-amber-700 border-amber-200'
                                                             : 'bg-zinc-100 text-zinc-700 border-zinc-200'
@@ -297,18 +297,18 @@ export default function StudentDeadlines() {
                                                         {daysUntil === 0 ? "Aujourd'hui" : `J-${daysUntil}`}
                                                     </span>
                                                 ) : (
-                                                    <span className="px-2 py-0.5 bg-red-50 text-red-700 border border-red-200 rounded font-mono text-[11px] font-medium inline-flex items-center gap-1">
+                                                    <span className="px-2 py-0.5 bg-red-50 text-red-700 border border-red-200 rounded font-mono text-xs font-medium inline-flex items-center gap-1">
                                                         <AlertCircle size={11} strokeWidth={1.75} />
                                                         En retard
                                                     </span>
                                                 )}
                                                 {deadline.exam_type && deadline.exam_type !== 'ALL' && (
-                                                    <span className="px-2 py-0.5 bg-zinc-900 text-white rounded font-mono text-[10px] font-medium">
+                                                    <span className="px-2 py-0.5 bg-zinc-900 text-white rounded font-mono text-[0.7rem] font-medium">
                                                         {deadline.exam_type}
                                                     </span>
                                                 )}
                                                 {deadline.is_mandatory && (
-                                                    <span className="px-2 py-0.5 bg-red-50 text-red-700 border border-red-200 rounded font-mono text-[10px] font-medium">
+                                                    <span className="px-2 py-0.5 bg-red-50 text-red-700 border border-red-200 rounded font-mono text-[0.7rem] font-medium">
                                                         Obligatoire
                                                     </span>
                                                 )}
@@ -373,7 +373,7 @@ export default function StudentDeadlines() {
                                             </h3>
                                             {getStatusBadge(submission.status)}
                                         </div>
-                                        <p className="font-mono text-[11px] text-zinc-500">
+                                        <p className="font-mono text-xs text-zinc-500">
                                             Soumis le {formatDate(submission.submitted_at)}
                                         </p>
                                     </div>
@@ -387,7 +387,7 @@ export default function StudentDeadlines() {
 
                                 {submission.feedback && (
                                     <div className="bg-zinc-50 border border-zinc-200 p-3.5 rounded-lg mb-4">
-                                        <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mb-1 flex items-center gap-1.5">
+                                        <p className="font-mono text-[0.7rem] font-semibold uppercase tracking-wider text-zinc-500 mb-1 flex items-center gap-1.5">
                                             <MessageSquare size={12} strokeWidth={1.75} className="text-blue-700" />
                                             Commentaire du formateur
                                         </p>

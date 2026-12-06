@@ -588,7 +588,7 @@ export default function Home() {
                         onClick={() => { setView('dashboard'); setEditingItem(null); }}
                         className="text-left focus:outline-none"
                     >
-                        <BrandLogo size="sm" variant="dark" subtitle={`CCF · ${selectedBlock}`} />
+                        <BrandLogo size="md" variant="dark" subtitle={`CCF · ${selectedBlock}`} />
                     </button>
 
                     {/* Sélecteur rapide d'épreuve (centre) */}
@@ -610,11 +610,11 @@ export default function Home() {
                     {/* Utilisateur & déconnexion */}
                     <div className="flex items-center gap-3">
                         <div className="hidden md:flex items-center gap-2.5">
-                            <div className="w-7 h-7 rounded-md bg-zinc-100 border border-zinc-200 flex items-center justify-center text-zinc-700 font-mono font-semibold text-[11px]">
+                            <div className="w-7 h-7 rounded-md bg-zinc-100 border border-zinc-200 flex items-center justify-center text-zinc-700 font-mono font-semibold text-xs">
                                 {user.name?.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase() || 'P'}
                             </div>
                             <span className="text-sm font-medium text-zinc-900">{user.name}</span>
-                            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-zinc-100 border border-zinc-200 text-zinc-700 text-[11px] font-mono uppercase tracking-wider rounded-md">
+                            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-zinc-100 border border-zinc-200 text-zinc-700 text-xs font-mono uppercase tracking-wider rounded-md">
                                 <span className="w-1.5 h-1.5 rounded-full bg-blue-700" />
                                 Formateur
                             </span>
@@ -637,90 +637,90 @@ export default function Home() {
                     <aside className="w-60 bg-white border-r border-zinc-200 fixed left-0 top-14 bottom-0 overflow-y-auto z-40 print:hidden">
                         <div className="p-3 space-y-5">
                             <div>
-                                <p className="px-3 mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
+                                <p className="px-3 mb-1.5 font-mono text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-zinc-400">
                                     Suivi
                                 </p>
                                 <nav className="space-y-0.5">
                                     <button
                                         onClick={() => openTrackingView('welcome')}
-                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 transition-colors"
+                                        className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 transition-colors"
                                     >
-                                        <HomeIcon size={16} strokeWidth={1.75} className="text-zinc-400" />
+                                        <HomeIcon size={18} strokeWidth={1.75} className="text-zinc-400" />
                                         <span>Vue d&apos;ensemble</span>
                                     </button>
                                     <button
                                         onClick={() => openTrackingView('dashboard')}
-                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 transition-colors"
+                                        className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 transition-colors"
                                     >
-                                        <LayoutGrid size={16} strokeWidth={1.75} className="text-zinc-400" />
+                                        <LayoutGrid size={18} strokeWidth={1.75} className="text-zinc-400" />
                                         <span>Tableau de bord</span>
                                     </button>
                                     <button
                                         onClick={() => openTrackingView('classes')}
-                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 transition-colors"
+                                        className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 transition-colors"
                                     >
-                                        <Users size={16} strokeWidth={1.75} className="text-zinc-400" />
+                                        <Users size={18} strokeWidth={1.75} className="text-zinc-400" />
                                         <span>Classes &amp; élèves</span>
                                     </button>
                                     <button
                                         onClick={() => openTrackingView('planning')}
-                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 transition-colors"
+                                        className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 transition-colors"
                                     >
-                                        <CalendarRange size={16} strokeWidth={1.75} className="text-zinc-400" />
+                                        <CalendarRange size={18} strokeWidth={1.75} className="text-zinc-400" />
                                         <span>Planning annuel</span>
                                     </button>
                                 </nav>
                             </div>
 
                             <div>
-                                <p className="px-3 mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
+                                <p className="px-3 mb-1.5 font-mono text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-zinc-400">
                                     Bloc E4
                                 </p>
                                 <nav className="space-y-0.5">
                                     <button
                                         onClick={() => openTrackingView('documents_e4')}
-                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 transition-colors"
+                                        className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 transition-colors"
                                     >
-                                        <FolderOpen size={16} strokeWidth={1.75} className="text-zinc-400" />
+                                        <FolderOpen size={18} strokeWidth={1.75} className="text-zinc-400" />
                                         <span>Documents E4</span>
                                     </button>
                                     <button
                                         onClick={() => openEvaluationBlock('E4')}
-                                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition-colors relative ${selectedBlock === 'E4' && view !== 'scenario' ? 'bg-blue-50/80 text-blue-700 font-semibold' : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 font-medium'}`}
+                                        className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm transition-colors relative ${selectedBlock === 'E4' && view !== 'scenario' ? 'bg-blue-50/80 text-blue-700 font-semibold' : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 font-medium'}`}
                                     >
                                         {selectedBlock === 'E4' && view !== 'scenario' && <span className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] bg-blue-700 rounded-r" />}
-                                        <ClipboardCheck size={16} strokeWidth={1.75} className={selectedBlock === 'E4' && view !== 'scenario' ? 'text-blue-700' : 'text-zinc-400'} />
+                                        <ClipboardCheck size={18} strokeWidth={1.75} className={selectedBlock === 'E4' && view !== 'scenario' ? 'text-blue-700' : 'text-zinc-400'} />
                                         <span>Évaluations E4</span>
                                     </button>
                                     <button
                                         onClick={() => openTrackingView('scenario')}
-                                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition-colors relative ${view === 'scenario' ? 'bg-blue-50/80 text-blue-700 font-semibold' : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 font-medium'}`}
+                                        className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm transition-colors relative ${view === 'scenario' ? 'bg-blue-50/80 text-blue-700 font-semibold' : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 font-medium'}`}
                                     >
                                         {view === 'scenario' && <span className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] bg-blue-700 rounded-r" />}
-                                        <Terminal size={16} strokeWidth={1.75} className={view === 'scenario' ? 'text-blue-700' : 'text-zinc-400'} />
+                                        <Terminal size={18} strokeWidth={1.75} className={view === 'scenario' ? 'text-blue-700' : 'text-zinc-400'} />
                                         <span>Scénarios IA E4</span>
                                     </button>
                                 </nav>
                             </div>
 
                             <div>
-                                <p className="px-3 mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
+                                <p className="px-3 mb-1.5 font-mono text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-zinc-400">
                                     Bloc E6
                                 </p>
                                 <nav className="space-y-0.5">
                                     <button
                                         onClick={() => openTrackingView('documents_e6')}
-                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 transition-colors"
+                                        className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 transition-colors"
                                     >
-                                        <FolderOpen size={16} strokeWidth={1.75} className="text-zinc-400" />
+                                        <FolderOpen size={18} strokeWidth={1.75} className="text-zinc-400" />
                                         <span>Documents E6</span>
                                     </button>
                                     <button
                                         onClick={() => openEvaluationBlock('E6')}
-                                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition-colors relative ${selectedBlock === 'E6' && view !== 'scenario' ? 'bg-blue-50/80 text-blue-700 font-semibold' : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 font-medium'}`}
+                                        className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm transition-colors relative ${selectedBlock === 'E6' && view !== 'scenario' ? 'bg-blue-50/80 text-blue-700 font-semibold' : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 font-medium'}`}
                                     >
                                         {selectedBlock === 'E6' && view !== 'scenario' && <span className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] bg-blue-700 rounded-r" />}
-                                        <ClipboardCheck size={16} strokeWidth={1.75} className={selectedBlock === 'E6' && view !== 'scenario' ? 'text-blue-700' : 'text-zinc-400'} />
+                                        <ClipboardCheck size={18} strokeWidth={1.75} className={selectedBlock === 'E6' && view !== 'scenario' ? 'text-blue-700' : 'text-zinc-400'} />
                                         <span>Évaluations E6</span>
                                     </button>
                                 </nav>
@@ -742,7 +742,7 @@ export default function Home() {
                                 {/* Header */}
                                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-zinc-200 pb-5">
                                     <div>
-                                        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-blue-700 mb-1">
+                                        <p className="font-mono text-xs uppercase tracking-[0.16em] text-blue-700 mb-1">
                                             Évaluation · Bloc {selectedBlock}
                                         </p>
                                         <h1 className="text-2xl font-semibold tracking-[-0.025em] text-zinc-950">
@@ -813,7 +813,7 @@ export default function Home() {
                                 <div className="bg-white rounded-xl border border-zinc-200 shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
                                     <div className="overflow-x-auto">
                                         <table className="w-full text-left border-collapse">
-                                            <thead className="bg-zinc-50 border-b border-zinc-200 text-zinc-500 font-mono uppercase text-[11px] tracking-wider">
+                                            <thead className="bg-zinc-50 border-b border-zinc-200 text-zinc-500 font-mono uppercase text-xs tracking-wider">
                                                 <tr>
                                                     <th className="px-5 py-3 font-medium">Étudiant</th>
                                                     <th className="px-5 py-3 font-medium text-center">Fiches remises</th>
@@ -851,8 +851,8 @@ export default function Home() {
                                                                 <tr className="bg-zinc-50/90">
                                                                     <td colSpan={5} className="px-5 py-2 border-y border-zinc-200">
                                                                         <div className="flex items-center justify-between">
-                                                                            <span className="font-mono text-[11px] font-semibold text-zinc-700 uppercase tracking-[0.14em]">{className}</span>
-                                                                            <span className="font-mono text-[10px] bg-white border border-zinc-200 text-zinc-600 px-2 py-0.5 rounded">
+                                                                            <span className="font-mono text-xs font-semibold text-zinc-700 uppercase tracking-[0.14em]">{className}</span>
+                                                                            <span className="font-mono text-[0.7rem] bg-white border border-zinc-200 text-zinc-600 px-2 py-0.5 rounded">
                                                                                 {classStudents.length} étudiant{classStudents.length > 1 ? 's' : ''}
                                                                             </span>
                                                                         </div>
@@ -871,19 +871,19 @@ export default function Home() {
                                                                                         </div>
                                                                                         <div>
                                                                                             <div className="text-sm font-medium text-zinc-950 hover:text-blue-700 transition-colors">{student.name}</div>
-                                                                                            <div className="text-[11px] font-mono text-zinc-400">{stat.last ? `MAJ ${stat.last.toLocaleDateString()}` : 'Non évalué'}</div>
+                                                                                            <div className="text-xs font-mono text-zinc-400">{stat.last ? `MAJ ${stat.last.toLocaleDateString()}` : 'Non évalué'}</div>
                                                                                         </div>
                                                                                     </div>
                                                                                 </td>
                                                                                 <td className="px-5 py-3.5 text-center">
                                                                                     <div className="flex gap-1.5 items-center justify-center">
                                                                                         {stat.countE4 > 0 && (
-                                                                                            <span className="inline-flex items-center px-2 py-0.5 rounded font-mono text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                                                                                            <span className="inline-flex items-center px-2 py-0.5 rounded font-mono text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
                                                                                                 {stat.countE4} E4
                                                                                             </span>
                                                                                         )}
                                                                                         {stat.countE6 > 0 && (
-                                                                                            <span className="inline-flex items-center px-2 py-0.5 rounded font-mono text-[11px] font-medium bg-zinc-100 text-zinc-700 border border-zinc-200">
+                                                                                            <span className="inline-flex items-center px-2 py-0.5 rounded font-mono text-xs font-medium bg-zinc-100 text-zinc-700 border border-zinc-200">
                                                                                                 {stat.countE6} E6
                                                                                             </span>
                                                                                         )}
@@ -1019,7 +1019,7 @@ export default function Home() {
             )}
             <footer className="mt-auto py-5 border-t border-zinc-200 text-xs text-zinc-500 print:hidden bg-white ml-60">
                 <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-3">
-                    <span className="font-mono text-[11px] text-zinc-400">© {new Date().getFullYear()} CCF.NDRC — BTS NDRC</span>
+                    <span className="font-mono text-xs text-zinc-400">© {new Date().getFullYear()} CCF.NDRC — BTS NDRC</span>
                     <div className="flex items-center gap-5">
                         <Link href="/privacy" className="hover:text-zinc-900 transition-colors">
                             Politique de confidentialité

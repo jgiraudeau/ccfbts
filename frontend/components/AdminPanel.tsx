@@ -159,7 +159,7 @@ export default function AdminPanel() {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-zinc-200 pb-5">
                 <div>
-                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-blue-700 mb-1">
+                    <p className="font-mono text-xs uppercase tracking-[0.16em] text-blue-700 mb-1">
                         Administration système
                     </p>
                     <h1 className="text-2xl font-semibold tracking-[-0.025em] text-zinc-950">
@@ -187,7 +187,7 @@ export default function AdminPanel() {
                             <Users size={14} strokeWidth={1.75} className="text-zinc-400" />
                         </div>
                         <p className="text-2xl font-mono font-semibold text-zinc-950 tabular-nums">{teachers.length}</p>
-                        <p className="text-[11px] font-mono text-zinc-400 mt-1">{activeTeachers} actifs</p>
+                        <p className="text-xs font-mono text-zinc-400 mt-1">{activeTeachers} actifs</p>
                     </div>
 
                     <div className="bg-white rounded-xl border border-zinc-200 p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
@@ -232,7 +232,7 @@ export default function AdminPanel() {
                         <p className="text-2xl font-mono font-semibold text-zinc-950 tabular-nums">
                             {stats.average_grade !== null ? stats.average_grade.toFixed(1) : '—'}
                         </p>
-                        <p className="text-[11px] font-mono text-zinc-400 mt-1">sur 20</p>
+                        <p className="text-xs font-mono text-zinc-400 mt-1">sur 20</p>
                     </div>
                 </div>
             )}
@@ -242,12 +242,12 @@ export default function AdminPanel() {
                 <div className="px-5 py-3.5 border-b border-zinc-200 flex items-center justify-between bg-zinc-50/60">
                     <div className="flex items-center gap-2">
                         <h2 className="text-sm font-semibold text-zinc-950">Formateurs inscrits</h2>
-                        <span className="font-mono text-[11px] bg-white border border-zinc-200 text-zinc-600 px-2 py-0.5 rounded">
+                        <span className="font-mono text-xs bg-white border border-zinc-200 text-zinc-600 px-2 py-0.5 rounded">
                             {teachers.length}
                         </span>
                     </div>
                     {teachers.length > 0 && (
-                        <span className="font-mono text-[11px] text-zinc-500">
+                        <span className="font-mono text-xs text-zinc-500">
                             {activeTeachers} actif{activeTeachers > 1 ? 's' : ''}
                             {inactiveTeachers > 0 && ` · ${inactiveTeachers} inactif${inactiveTeachers > 1 ? 's' : ''}`}
                         </span>
@@ -256,7 +256,7 @@ export default function AdminPanel() {
 
                 <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
-                        <thead className="bg-zinc-50 border-b border-zinc-200 text-zinc-500 font-mono uppercase text-[11px] tracking-wider">
+                        <thead className="bg-zinc-50 border-b border-zinc-200 text-zinc-500 font-mono uppercase text-xs tracking-wider">
                             <tr>
                                 <th className="px-5 py-3 font-medium">Formateur</th>
                                 <th className="px-5 py-3 font-medium">Statut</th>
@@ -380,7 +380,7 @@ export default function AdminPanel() {
                                     className="w-full px-3 py-2 text-sm bg-white border border-zinc-200 rounded-lg focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15 outline-none"
                                     placeholder="••••••••••••"
                                 />
-                                <p className="text-[11px] text-zinc-400 mt-1">
+                                <p className="text-xs text-zinc-400 mt-1">
                                     Le formateur pourra le modifier ultérieurement.
                                 </p>
                             </div>

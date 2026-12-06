@@ -291,7 +291,7 @@ export default function StudentPortal({ students, onBack, currentUser, defaultTy
                                 <Icon size={15} strokeWidth={1.75} />
                                 <span className="hidden sm:inline">{tab.label}</span>
                                 {tab.badge !== undefined && (
-                                    <span className={`font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded ${
+                                    <span className={`font-mono text-[0.7rem] font-semibold px-1.5 py-0.5 rounded ${
                                         isActive ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-zinc-100 text-zinc-600'
                                     }`}>
                                         {tab.badge}
@@ -318,7 +318,7 @@ export default function StudentPortal({ students, onBack, currentUser, defaultTy
                                     {evalAvg ? evalAvg.toFixed(1) : '—'}
                                     {evalAvg && <span className="text-xs font-normal text-zinc-400"> /20</span>}
                                 </div>
-                                <p className="font-mono text-[11px] text-zinc-400 mt-1">{myEvaluations.length} évaluation{myEvaluations.length > 1 ? 's' : ''}</p>
+                                <p className="font-mono text-xs text-zinc-400 mt-1">{myEvaluations.length} évaluation{myEvaluations.length > 1 ? 's' : ''}</p>
                             </div>
                             <div className="bg-white rounded-xl p-5 border border-zinc-200 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
                                 <div className="flex items-center justify-between mb-2">
@@ -329,7 +329,7 @@ export default function StudentPortal({ students, onBack, currentUser, defaultTy
                                     {ficheAvg ? ficheAvg.toFixed(1) : '—'}
                                     {ficheAvg && <span className="text-xs font-normal text-zinc-400"> /20</span>}
                                 </div>
-                                <p className="font-mono text-[11px] text-zinc-400 mt-1">{submissions.length} dépôt{submissions.length > 1 ? 's' : ''}</p>
+                                <p className="font-mono text-xs text-zinc-400 mt-1">{submissions.length} dépôt{submissions.length > 1 ? 's' : ''}</p>
                             </div>
                         </div>
 
@@ -340,7 +340,7 @@ export default function StudentPortal({ students, onBack, currentUser, defaultTy
                                     <CalendarRange className="text-blue-700" size={15} strokeWidth={1.75} />
                                     Prochaines échéances
                                 </h2>
-                                <span className="font-mono text-[11px] text-zinc-400">{upcomingDeadlines.length} à venir</span>
+                                <span className="font-mono text-xs text-zinc-400">{upcomingDeadlines.length} à venir</span>
                             </div>
                             {upcomingDeadlines.length === 0 ? (
                                 <div className="px-5 py-8 text-center text-zinc-500 text-xs">
@@ -360,17 +360,17 @@ export default function StudentPortal({ students, onBack, currentUser, defaultTy
                                                     </div>
                                                     <div>
                                                         <p className="font-medium text-zinc-900 text-sm">{dl.title}</p>
-                                                        <p className="font-mono text-[11px] text-zinc-400 mt-0.5">
+                                                        <p className="font-mono text-xs text-zinc-400 mt-0.5">
                                                             {dl.exam_type && <span className="text-blue-700 mr-1.5">{dl.exam_type}</span>}
                                                             {dl.document_type}
                                                         </p>
                                                     </div>
                                                 </div>
                                                 <div className="text-right shrink-0">
-                                                    <p className={`font-mono text-[11px] font-medium px-2 py-0.5 rounded border ${isUrgent ? 'bg-red-50 text-red-700 border-red-200' : 'bg-zinc-100 text-zinc-700 border-zinc-200'}`}>
+                                                    <p className={`font-mono text-xs font-medium px-2 py-0.5 rounded border ${isUrgent ? 'bg-red-50 text-red-700 border-red-200' : 'bg-zinc-100 text-zinc-700 border-zinc-200'}`}>
                                                         {daysLeft === 0 ? "Aujourd'hui" : daysLeft === 1 ? 'Demain' : `J-${daysLeft}`}
                                                     </p>
-                                                    <p className="font-mono text-[10px] text-zinc-400 mt-1">
+                                                    <p className="font-mono text-[0.7rem] text-zinc-400 mt-1">
                                                         {new Date(dl.due_date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
                                                     </p>
                                                 </div>
@@ -401,7 +401,7 @@ export default function StudentPortal({ students, onBack, currentUser, defaultTy
                                             <li key={ev.id} className="px-5 py-3.5 flex justify-between items-center">
                                                 <div>
                                                     <p className="font-medium text-zinc-900 text-sm">{DOMAIN_LABELS[ev.domainId] || ev.domainId}</p>
-                                                    <p className="font-mono text-[11px] text-zinc-400">{ev.date ? new Date(ev.date).toLocaleDateString('fr-FR') : ''} · Formative</p>
+                                                    <p className="font-mono text-xs text-zinc-400">{ev.date ? new Date(ev.date).toLocaleDateString('fr-FR') : ''} · Formative</p>
                                                 </div>
                                                 <span className={`font-mono font-semibold text-base tabular-nums ${avg >= 10 ? 'text-emerald-700' : 'text-red-700'}`}>
                                                     {avg.toFixed(1)}<span className="text-xs text-zinc-400 font-normal">/20</span>
@@ -416,7 +416,7 @@ export default function StudentPortal({ students, onBack, currentUser, defaultTy
                         {pastDueDeadlines.length > 0 && (
                             <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden">
                                 <div className="px-5 py-3 border-b border-zinc-200 bg-zinc-50/70">
-                                    <h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-500 flex items-center gap-1.5">
+                                    <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-zinc-500 flex items-center gap-1.5">
                                         <Clock size={12} strokeWidth={1.75} />
                                         Échéances passées
                                     </h2>
@@ -425,7 +425,7 @@ export default function StudentPortal({ students, onBack, currentUser, defaultTy
                                     {pastDueDeadlines.slice(0, 3).map(dl => (
                                         <li key={dl.id} className="px-5 py-3 flex justify-between items-center opacity-60">
                                             <p className="text-xs text-zinc-600 line-through">{dl.title}</p>
-                                            <p className="font-mono text-[11px] text-zinc-400">{new Date(dl.due_date).toLocaleDateString('fr-FR')}</p>
+                                            <p className="font-mono text-xs text-zinc-400">{new Date(dl.due_date).toLocaleDateString('fr-FR')}</p>
                                         </li>
                                     ))}
                                 </ul>
@@ -438,7 +438,7 @@ export default function StudentPortal({ students, onBack, currentUser, defaultTy
                 {activeTab === 'evaluations' && (
                     <div className="space-y-4 animate-fade-in">
                         <div className="bg-zinc-950 text-white rounded-xl p-5 border border-zinc-800">
-                            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400 mb-1">
+                            <p className="font-mono text-[0.7rem] uppercase tracking-[0.16em] text-zinc-400 mb-1">
                                 Moyenne générale · Évaluations formatives
                             </p>
                             <div className="font-mono text-3xl font-semibold tabular-nums">
@@ -468,10 +468,10 @@ export default function StudentPortal({ students, onBack, currentUser, defaultTy
                                                     {DOMAIN_LABELS[ev.domainId] || ev.domainId || 'Évaluation'}
                                                 </h3>
                                                 <div className="flex items-center gap-2 mt-1">
-                                                    <span className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-zinc-900 text-white">
+                                                    <span className="font-mono text-[0.7rem] font-semibold px-2 py-0.5 rounded bg-zinc-900 text-white">
                                                         {isE4 ? 'E4' : 'E6'}
                                                     </span>
-                                                    <span className="font-mono text-[11px] text-zinc-500">
+                                                    <span className="font-mono text-xs text-zinc-500">
                                                         {ev.date ? new Date(ev.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}
                                                     </span>
                                                 </div>
@@ -482,7 +482,7 @@ export default function StudentPortal({ students, onBack, currentUser, defaultTy
                                         </div>
 
                                         <div className="px-5 py-4">
-                                            <p className="font-mono text-[10px] font-semibold text-zinc-400 uppercase tracking-wider mb-3">
+                                            <p className="font-mono text-[0.7rem] font-semibold text-zinc-400 uppercase tracking-wider mb-3">
                                                 Compétences évaluées
                                             </p>
                                             <div className="space-y-2">
@@ -490,10 +490,10 @@ export default function StudentPortal({ students, onBack, currentUser, defaultTy
                                                     <div key={skillId} className="flex items-center justify-between gap-2 text-xs">
                                                         <span className="text-zinc-600 flex-1 truncate">{skillId}</span>
                                                         <div className="flex items-center gap-2 shrink-0">
-                                                            <span className={`font-mono text-[11px] font-medium px-2 py-0.5 rounded ${RATING_COLORS[rating] || 'bg-zinc-100 text-zinc-600'}`}>
+                                                            <span className={`font-mono text-xs font-medium px-2 py-0.5 rounded ${RATING_COLORS[rating] || 'bg-zinc-100 text-zinc-600'}`}>
                                                                 {rating} · {RATING_FULL[rating]}
                                                             </span>
-                                                            <span className="font-mono text-[11px] text-zinc-400 w-10 text-right tabular-nums">{RATING_VALUES[rating]}/20</span>
+                                                            <span className="font-mono text-xs text-zinc-400 w-10 text-right tabular-nums">{RATING_VALUES[rating]}/20</span>
                                                         </div>
                                                     </div>
                                                 ))}
@@ -502,7 +502,7 @@ export default function StudentPortal({ students, onBack, currentUser, defaultTy
 
                                         {ev.comment && (
                                             <div className="mx-5 mb-5 bg-zinc-50 border border-zinc-200 rounded-lg p-3">
-                                                <p className="font-mono text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                                                <p className="font-mono text-[0.7rem] font-semibold text-zinc-500 uppercase tracking-wider mb-1 flex items-center gap-1.5">
                                                     <MessageSquare size={11} strokeWidth={1.75} className="text-blue-700" />
                                                     Observation du formateur
                                                 </p>
@@ -573,7 +573,7 @@ export default function StudentPortal({ students, onBack, currentUser, defaultTy
                                         {newSubmission.file
                                             ? <p className="text-blue-700 font-medium text-xs">{newSubmission.file.name}</p>
                                             : <p className="text-zinc-600 text-xs">Cliquez pour sélectionner un fichier</p>}
-                                        <p className="font-mono text-[10px] text-zinc-400 mt-1">PDF · DOCX · XLSX · PPTX · Images</p>
+                                        <p className="font-mono text-[0.7rem] text-zinc-400 mt-1">PDF · DOCX · XLSX · PPTX · Images</p>
                                     </div>
                                 </div>
                                 <div>
@@ -620,11 +620,11 @@ export default function StudentPortal({ students, onBack, currentUser, defaultTy
                                                 <div className="flex-1 min-w-0">
                                                     <h4 className="font-semibold text-zinc-950 text-sm truncate">{sub.deadline_title || sub.title || 'Document'}</h4>
                                                     <div className="flex flex-wrap items-center gap-2 mt-1">
-                                                        <span className="font-mono text-[10px] font-medium uppercase px-2 py-0.5 rounded bg-zinc-100 border border-zinc-200 text-zinc-700">
+                                                        <span className="font-mono text-[0.7rem] font-medium uppercase px-2 py-0.5 rounded bg-zinc-100 border border-zinc-200 text-zinc-700">
                                                             {sub.submission_type === 'E4_SITUATION' ? 'Fiche E4' : sub.submission_type === 'E6_CR' ? 'Fiche E6' : 'Autre'}
                                                         </span>
                                                         {sub.grade !== null && sub.grade !== undefined && (
-                                                            <span className={`font-mono text-[11px] font-semibold px-2 py-0.5 rounded border tabular-nums ${
+                                                            <span className={`font-mono text-xs font-semibold px-2 py-0.5 rounded border tabular-nums ${
                                                                 parseFloat(sub.grade) >= 10
                                                                     ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                                                     : 'bg-red-50 text-red-700 border-red-200'
@@ -632,19 +632,19 @@ export default function StudentPortal({ students, onBack, currentUser, defaultTy
                                                                 {sub.grade}/20
                                                             </span>
                                                         )}
-                                                        <span className="font-mono text-[11px] text-zinc-400">
+                                                        <span className="font-mono text-xs text-zinc-400">
                                                             {sub.submitted_at || sub.date ? new Date(sub.submitted_at || sub.date).toLocaleDateString('fr-FR') : ''}
                                                         </span>
                                                     </div>
                                                     {sub.file_name && (
-                                                        <p className="font-mono text-[11px] text-zinc-400 mt-1.5 truncate flex items-center gap-1">
+                                                        <p className="font-mono text-xs text-zinc-400 mt-1.5 truncate flex items-center gap-1">
                                                             <Paperclip size={11} strokeWidth={1.75} />
                                                             {sub.file_name}
                                                         </p>
                                                     )}
                                                     {sub.feedback && (
                                                         <div className="mt-2.5 bg-zinc-50 border border-zinc-200 rounded-lg p-2.5">
-                                                            <p className="font-mono text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-0.5">Feedback formateur</p>
+                                                            <p className="font-mono text-[0.7rem] font-semibold text-zinc-500 uppercase tracking-wider mb-0.5">Feedback formateur</p>
                                                             <p className="text-xs text-zinc-700">{sub.feedback}</p>
                                                         </div>
                                                     )}
@@ -692,7 +692,7 @@ export default function StudentPortal({ students, onBack, currentUser, defaultTy
                                             <li key={dl.id} className={`px-5 py-3.5 flex justify-between items-center ${isPast ? 'opacity-50' : ''}`}>
                                                 <div>
                                                     <p className={`font-medium text-sm ${isPast ? 'line-through text-zinc-400' : 'text-zinc-900'}`}>{dl.title}</p>
-                                                    <p className="font-mono text-[11px] text-zinc-400 mt-0.5">
+                                                    <p className="font-mono text-xs text-zinc-400 mt-0.5">
                                                         {dl.exam_type && <span className="text-blue-700 mr-1.5">{dl.exam_type}</span>}
                                                         {dl.document_type}
                                                         {dl.is_mandatory && <span className="ml-1.5 text-red-700">· Obligatoire</span>}
@@ -700,10 +700,10 @@ export default function StudentPortal({ students, onBack, currentUser, defaultTy
                                                     {dl.description && <p className="text-xs text-zinc-500 mt-1">{dl.description}</p>}
                                                 </div>
                                                 <div className="text-right shrink-0 ml-3">
-                                                    <p className={`font-mono text-[11px] font-medium px-2 py-0.5 rounded border ${isPast ? 'bg-zinc-100 text-zinc-500 border-zinc-200' : isUrgent ? 'bg-red-50 text-red-700 border-red-200' : 'bg-zinc-100 text-zinc-700 border-zinc-200'}`}>
+                                                    <p className={`font-mono text-xs font-medium px-2 py-0.5 rounded border ${isPast ? 'bg-zinc-100 text-zinc-500 border-zinc-200' : isUrgent ? 'bg-red-50 text-red-700 border-red-200' : 'bg-zinc-100 text-zinc-700 border-zinc-200'}`}>
                                                         {isPast ? 'Passée' : daysLeft === 0 ? "Auj." : `J-${daysLeft}`}
                                                     </p>
-                                                    <p className="font-mono text-[10px] text-zinc-400 mt-1">
+                                                    <p className="font-mono text-[0.7rem] text-zinc-400 mt-1">
                                                         {new Date(dl.due_date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
                                                     </p>
                                                 </div>
@@ -794,7 +794,7 @@ export default function StudentPortal({ students, onBack, currentUser, defaultTy
             {!isEmbedded && (
                 <footer className="py-5 border-t border-zinc-200 text-xs text-zinc-500 print:hidden bg-white">
                     <div className="max-w-3xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-3">
-                        <span className="font-mono text-[11px] text-zinc-400">© {new Date().getFullYear()} CCF.NDRC — BTS NDRC</span>
+                        <span className="font-mono text-xs text-zinc-400">© {new Date().getFullYear()} CCF.NDRC — BTS NDRC</span>
                         <div className="flex items-center gap-5">
                             <Link href="/privacy" className="hover:text-zinc-900 transition-colors">
                                 Politique de confidentialité

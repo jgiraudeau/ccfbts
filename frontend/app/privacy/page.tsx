@@ -22,14 +22,14 @@ export default function PrivacyPolicy() {
                 <div className="bg-white p-8 sm:p-10 rounded-xl border border-zinc-200 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-8 pb-6 border-b border-zinc-200">
                         <div>
-                            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-blue-700 mb-1.5">
+                            <p className="font-mono text-xs uppercase tracking-[0.16em] text-blue-700 mb-1.5">
                                 Conformité RGPD
                             </p>
                             <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-zinc-950">
                                 Politique de confidentialité
                             </h1>
                         </div>
-                        <span className="font-mono text-[11px] text-zinc-500 bg-zinc-100 border border-zinc-200 px-2.5 py-1 rounded-md">
+                        <span className="font-mono text-xs text-zinc-500 bg-zinc-100 border border-zinc-200 px-2.5 py-1 rounded-md">
                             MAJ · 31/03/2026
                         </span>
                     </div>

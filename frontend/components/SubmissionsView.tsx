@@ -55,7 +55,7 @@ export default function SubmissionsView({ students, submissions, defaultFilter =
             <div className="bg-white rounded-xl border border-zinc-200 p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-zinc-200">
                     <div>
-                        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-blue-700 mb-1">Archives</p>
+                        <p className="font-mono text-xs uppercase tracking-[0.16em] text-blue-700 mb-1">Archives</p>
                         <h2 className="text-lg font-semibold text-zinc-950">Documents déposés</h2>
                     </div>
                     <div className="flex bg-zinc-100 p-1 rounded-lg border border-zinc-200/80 self-start sm:self-auto">
@@ -96,7 +96,7 @@ export default function SubmissionsView({ students, submissions, defaultFilter =
                                                 <User size={15} strokeWidth={1.75} className="text-zinc-400" />
                                                 {getStudentName(parseInt(studentId))}
                                             </span>
-                                            <span className="font-mono text-[11px] bg-zinc-100 border border-zinc-200 text-zinc-600 px-2 py-0.5 rounded">
+                                            <span className="font-mono text-xs bg-zinc-100 border border-zinc-200 text-zinc-600 px-2 py-0.5 rounded">
                                                 {studentSubs.length} doc{studentSubs.length > 1 ? 's' : ''}
                                             </span>
                                         </h3>
@@ -115,12 +115,12 @@ export default function SubmissionsView({ students, submissions, defaultFilter =
                                                     <div className="flex justify-between items-start gap-2">
                                                         <div className="min-w-0">
                                                             <p className="font-medium text-zinc-900 text-xs truncate">{sub.title}</p>
-                                                            <div className="flex items-center gap-3 mt-1 text-[11px] font-mono text-zinc-500">
+                                                            <div className="flex items-center gap-3 mt-1 text-xs font-mono text-zinc-500">
                                                                 <span className="inline-flex items-center gap-1">
                                                                     <Calendar size={11} strokeWidth={1.75} />
                                                                     {new Date(sub.date).toLocaleDateString()}
                                                                 </span>
-                                                                <span className="px-1.5 py-0.5 bg-white border border-zinc-200 rounded text-[10px] text-zinc-700">
+                                                                <span className="px-1.5 py-0.5 bg-white border border-zinc-200 rounded text-[0.7rem] text-zinc-700">
                                                                     {sub.submission_type === 'E4_SITUATION' ? 'E4' : 'E6'}
                                                                 </span>
                                                             </div>
@@ -163,7 +163,7 @@ export default function SubmissionsView({ students, submissions, defaultFilter =
                                                 year: 'numeric'
                                             })}
                                         </span>
-                                        <span className="px-2 py-0.5 bg-white border border-zinc-200 rounded text-[11px] text-zinc-700">
+                                        <span className="px-2 py-0.5 bg-white border border-zinc-200 rounded text-xs text-zinc-700">
                                             {selectedSubmission.submission_type}
                                         </span>
                                     </div>
@@ -183,7 +183,7 @@ export default function SubmissionsView({ students, submissions, defaultFilter =
 
                                         {selectedSubmission.content && (
                                             <div className="bg-white rounded-lg p-4 border border-zinc-200">
-                                                <p className="font-mono text-[10px] font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Contenu</p>
+                                                <p className="font-mono text-[0.7rem] font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Contenu</p>
                                                 <pre className="whitespace-pre-wrap text-xs text-zinc-700 font-sans leading-relaxed">
                                                     {selectedSubmission.content}
                                                 </pre>

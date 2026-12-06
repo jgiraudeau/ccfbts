@@ -89,7 +89,7 @@ export default function ComparisonView({ student, evaluations, finalEvaluation, 
                     {getInitials(student.name)}
                 </div>
                 <div>
-                    <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-blue-700">Analyse comparative</p>
+                    <p className="font-mono text-xs uppercase tracking-[0.14em] text-blue-700">Analyse comparative</p>
                     <h1 className="text-xl font-semibold text-zinc-950">{student.name}</h1>
                     <p className="text-xs text-zinc-500 mt-0.5">Écarts entre évaluations formatives et épreuve certificative CCF</p>
                 </div>
@@ -113,11 +113,11 @@ export default function ComparisonView({ student, evaluations, finalEvaluation, 
                             <div className="p-5 space-y-5">
                                 <div className="grid grid-cols-3 gap-3 text-center">
                                     <div className="bg-zinc-50 rounded-lg p-4 border border-zinc-200">
-                                        <div className="font-mono text-[10px] text-zinc-500 uppercase tracking-wider mb-1">Moy. formative</div>
+                                        <div className="font-mono text-[0.7rem] text-zinc-500 uppercase tracking-wider mb-1">Moy. formative</div>
                                         <div className="font-mono text-xl font-semibold text-zinc-800 tabular-nums">{contScore || '—'}</div>
                                     </div>
                                     <div className="bg-white rounded-lg p-4 border border-zinc-200 flex flex-col items-center justify-center">
-                                        <div className="font-mono text-[10px] text-zinc-400 uppercase tracking-wider mb-1">Écart</div>
+                                        <div className="font-mono text-[0.7rem] text-zinc-400 uppercase tracking-wider mb-1">Écart</div>
                                         {gap !== null ? (
                                             <div className={`font-mono text-xl font-semibold tabular-nums flex items-center gap-1 ${gapColor}`}>
                                                 {parseFloat(gap) > 0 ? '+' : ''}{gap}
@@ -126,7 +126,7 @@ export default function ComparisonView({ student, evaluations, finalEvaluation, 
                                         ) : <div className="font-mono text-zinc-300">—</div>}
                                     </div>
                                     <div className="bg-zinc-950 text-white rounded-lg p-4">
-                                        <div className="font-mono text-[10px] text-zinc-400 uppercase tracking-wider mb-1">Note CCF</div>
+                                        <div className="font-mono text-[0.7rem] text-zinc-400 uppercase tracking-wider mb-1">Note CCF</div>
                                         <div className="font-mono text-xl font-semibold text-white tabular-nums">{finScore || '—'}</div>
                                     </div>
                                 </div>

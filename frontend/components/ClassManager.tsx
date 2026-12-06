@@ -319,7 +319,7 @@ export default function ClassManager() {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-zinc-200 pb-5">
                 <div>
-                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-blue-700 mb-1">
+                    <p className="font-mono text-xs uppercase tracking-[0.16em] text-blue-700 mb-1">
                         Organisation
                     </p>
                     <h1 className="text-2xl font-semibold tracking-[-0.025em] text-zinc-950">
@@ -379,10 +379,10 @@ export default function ClassManager() {
                         {/* Liste des classes */}
                         <div className="lg:col-span-1 space-y-3">
                             <div className="flex items-center justify-between">
-                                <h2 className="font-mono text-[11px] font-semibold text-zinc-500 uppercase tracking-[0.14em]">
+                                <h2 className="font-mono text-xs font-semibold text-zinc-500 uppercase tracking-[0.14em]">
                                     Promotions
                                 </h2>
-                                <span className="font-mono text-[11px] text-zinc-400">{classes.length}</span>
+                                <span className="font-mono text-xs text-zinc-400">{classes.length}</span>
                             </div>
                             <div className="space-y-2">
                                 {classes.map(cls => {
@@ -408,7 +408,7 @@ export default function ClassManager() {
                                                 </button>
                                             </div>
                                             {cls.class_code && (
-                                                <p className="text-[11px] font-mono text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded mt-2 inline-block">
+                                                <p className="text-xs font-mono text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded mt-2 inline-block">
                                                     CODE {cls.class_code}
                                                 </p>
                                             )}
@@ -434,11 +434,11 @@ export default function ClassManager() {
                                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 mb-6 border-b border-zinc-200">
                                         <div>
                                             <div className="flex items-center gap-2">
-                                                <span className="font-mono text-[11px] text-zinc-600 bg-zinc-100 border border-zinc-200 px-2 py-0.5 rounded">
+                                                <span className="font-mono text-xs text-zinc-600 bg-zinc-100 border border-zinc-200 px-2 py-0.5 rounded">
                                                     {selectedClass.academic_year || '2025-2026'}
                                                 </span>
                                                 {selectedClass.class_code && (
-                                                    <span className="font-mono text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">
+                                                    <span className="font-mono text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">
                                                         CODE · {selectedClass.class_code}
                                                     </span>
                                                 )}
@@ -457,10 +457,10 @@ export default function ClassManager() {
 
                                     <div>
                                         <div className="flex items-center justify-between mb-4">
-                                            <h3 className="font-mono text-[11px] font-semibold text-zinc-500 uppercase tracking-[0.14em]">
+                                            <h3 className="font-mono text-xs font-semibold text-zinc-500 uppercase tracking-[0.14em]">
                                                 Membres de la classe
                                             </h3>
-                                            <span className="font-mono text-[11px] text-zinc-400">
+                                            <span className="font-mono text-xs text-zinc-400">
                                                 {classStudents.length} inscrit{classStudents.length > 1 ? 's' : ''}
                                             </span>
                                         </div>
@@ -473,7 +473,7 @@ export default function ClassManager() {
                                                         </div>
                                                         <div className="min-w-0">
                                                             <p className="text-sm font-medium text-zinc-950 truncate">{student.name}</p>
-                                                            <p className="text-[11px] font-mono text-zinc-400 truncate">{student.email}</p>
+                                                            <p className="text-xs font-mono text-zinc-400 truncate">{student.email}</p>
                                                         </div>
                                                     </div>
                                                     <button
@@ -526,7 +526,7 @@ export default function ClassManager() {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                         <div className="p-5 bg-zinc-50 rounded-xl border border-zinc-200">
-                            <h3 className="font-mono text-[11px] font-semibold text-zinc-500 uppercase tracking-[0.14em] mb-3">
+                            <h3 className="font-mono text-xs font-semibold text-zinc-500 uppercase tracking-[0.14em] mb-3">
                                 Ajout individuel
                             </h3>
                             <form onSubmit={handleManualAdd} className="flex gap-2">
@@ -544,7 +544,7 @@ export default function ClassManager() {
                         </div>
 
                         <div className="p-5 bg-zinc-50 rounded-xl border border-zinc-200">
-                            <h3 className="font-mono text-[11px] font-semibold text-zinc-500 uppercase tracking-[0.14em] mb-3">
+                            <h3 className="font-mono text-xs font-semibold text-zinc-500 uppercase tracking-[0.14em] mb-3">
                                 Import massif (Excel / CSV)
                             </h3>
                             <div
@@ -560,7 +560,7 @@ export default function ClassManager() {
                             >
                                 <UploadCloud size={22} strokeWidth={1.75} className="mx-auto mb-2 text-blue-700" />
                                 <p className="text-xs font-medium text-zinc-900">Déposez votre fichier ici ou cliquez pour parcourir</p>
-                                <p className="text-[11px] text-zinc-400 mt-0.5 font-mono">.xlsx · .xls · .csv</p>
+                                <p className="text-xs text-zinc-400 mt-0.5 font-mono">.xlsx · .xls · .csv</p>
                                 <input
                                     id="fileInputFull"
                                     type="file"
@@ -574,16 +574,16 @@ export default function ClassManager() {
 
                     <div>
                         <div className="flex items-center justify-between mb-3">
-                            <h3 className="font-mono text-[11px] font-semibold text-zinc-500 uppercase tracking-[0.14em]">
+                            <h3 className="font-mono text-xs font-semibold text-zinc-500 uppercase tracking-[0.14em]">
                                 Liste complète
                             </h3>
-                            <span className="font-mono text-[11px] text-zinc-400">{students.length} étudiants</span>
+                            <span className="font-mono text-xs text-zinc-400">{students.length} étudiants</span>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                             {students.sort((a, b) => a.name.localeCompare(b.name)).map(student => (
                                 <div key={student.id} className="p-3 bg-white border border-zinc-200 rounded-lg flex justify-between items-center group hover:border-zinc-300 transition-colors">
                                     <div className="flex items-center gap-2.5 min-w-0">
-                                        <div className="w-7 h-7 bg-zinc-100 border border-zinc-200 rounded-md flex items-center justify-center font-mono font-semibold text-zinc-600 text-[11px] shrink-0">
+                                        <div className="w-7 h-7 bg-zinc-100 border border-zinc-200 rounded-md flex items-center justify-center font-mono font-semibold text-zinc-600 text-xs shrink-0">
                                             {student.name[0]}
                                         </div>
                                         <p className="text-xs font-medium text-zinc-900 truncate">{student.name}</p>

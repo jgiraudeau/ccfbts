@@ -207,7 +207,7 @@ export default function SubmissionsManager({ examFilter = 'ALL' }: SubmissionsMa
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-zinc-200 pb-5">
                 <div>
-                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-blue-700 mb-1">
+                    <p className="font-mono text-xs uppercase tracking-[0.16em] text-blue-700 mb-1">
                         {headerMeta.eyebrow}
                     </p>
                     <h1 className="text-2xl font-semibold tracking-[-0.025em] text-zinc-950">
@@ -287,7 +287,7 @@ export default function SubmissionsManager({ examFilter = 'ALL' }: SubmissionsMa
                                 <div className="flex flex-col lg:flex-row lg:items-center gap-4">
                                     <div className="flex-1 min-w-0">
                                         <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                                            <span className={`px-2 py-0.5 rounded font-mono text-[10px] font-semibold border ${
+                                            <span className={`px-2 py-0.5 rounded font-mono text-[0.7rem] font-semibold border ${
                                                 block === 'E4'
                                                     ? 'bg-blue-50 text-blue-700 border-blue-200'
                                                     : block === 'E6'
@@ -296,13 +296,13 @@ export default function SubmissionsManager({ examFilter = 'ALL' }: SubmissionsMa
                                             }`}>
                                                 {block === 'ALL' ? 'COMMUN' : block}
                                             </span>
-                                            <span className={`px-2 py-0.5 rounded-md text-[11px] font-medium border inline-flex items-center gap-1.5 ${getStatusStyle(submission.status)}`}>
+                                            <span className={`px-2 py-0.5 rounded-md text-xs font-medium border inline-flex items-center gap-1.5 ${getStatusStyle(submission.status)}`}>
                                                 {getStatusIcon(submission.status)}
                                                 {submission.status === 'pending' ? 'En attente' :
                                                     submission.status === 'reviewed' ? 'Relu' :
                                                         submission.status === 'approved' ? 'Approuvé' : 'À reprendre'}
                                             </span>
-                                            <span className="font-mono text-[11px] text-zinc-400">
+                                            <span className="font-mono text-xs text-zinc-400">
                                                 {submission.deadline_title || 'Sans échéance'}
                                             </span>
                                         </div>
@@ -314,7 +314,7 @@ export default function SubmissionsManager({ examFilter = 'ALL' }: SubmissionsMa
                                                 <User size={13} strokeWidth={1.75} className="text-zinc-400" />
                                                 {submission.student_name}
                                             </span>
-                                            <span className="inline-flex items-center gap-1.5 font-mono text-[11px]">
+                                            <span className="inline-flex items-center gap-1.5 font-mono text-xs">
                                                 <Calendar size={12} strokeWidth={1.75} className="text-zinc-400" />
                                                 {formatDate(submission.submitted_at)}
                                             </span>
@@ -323,7 +323,7 @@ export default function SubmissionsManager({ examFilter = 'ALL' }: SubmissionsMa
 
                                     {submission.grade !== null && (
                                         <div className="lg:px-5 lg:border-l border-zinc-200">
-                                            <p className="font-mono text-[10px] text-zinc-400 uppercase tracking-wider">Note</p>
+                                            <p className="font-mono text-[0.7rem] text-zinc-400 uppercase tracking-wider">Note</p>
                                             <p className="font-mono text-lg font-semibold text-zinc-950 tabular-nums">
                                                 {submission.grade}<span className="text-xs font-normal text-zinc-400">/20</span>
                                             </p>

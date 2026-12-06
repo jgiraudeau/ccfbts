@@ -132,7 +132,7 @@ export default function FinalCCFForm({ students, onSave, onCancel, initialData }
             <div className="bg-white rounded-xl border border-zinc-200 shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden print:shadow-none print:border-none print:rounded-none">
                 <div className="bg-tech-grid-dark text-white px-6 py-5 flex items-center justify-between gap-4 border-b border-zinc-800 print:hidden">
                     <div>
-                        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-blue-400 mb-1">
+                        <p className="font-mono text-xs uppercase tracking-[0.16em] text-blue-400 mb-1">
                             Annexe VII-2 · Coefficient 3
                         </p>
                         <h2 className="text-lg font-semibold flex items-center gap-2 tracking-[-0.02em]">
@@ -143,13 +143,13 @@ export default function FinalCCFForm({ students, onSave, onCancel, initialData }
                     </div>
                     <div className="bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2.5 text-center shrink-0">
                         <div className="font-mono text-2xl font-semibold text-white tabular-nums">{currentGrade || '—'}</div>
-                        <div className="font-mono text-[10px] text-zinc-400 uppercase tracking-wider">Note / 20</div>
+                        <div className="font-mono text-[0.7rem] text-zinc-400 uppercase tracking-wider">Note / 20</div>
                     </div>
                 </div>
 
                 <div className="p-6 print:p-0 space-y-6">
                     <div className="print:hidden">
-                        <label className="block font-mono text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Candidat</label>
+                        <label className="block font-mono text-[0.7rem] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Candidat</label>
                         <select
                             className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-lg bg-white text-sm text-zinc-900 focus:border-blue-700 outline-none disabled:bg-zinc-100 disabled:text-zinc-500"
                             value={selectedStudent}
@@ -239,7 +239,7 @@ export default function FinalCCFForm({ students, onSave, onCancel, initialData }
                     </table>
 
                     <div className="pt-5 border-t border-zinc-200 print:hidden">
-                        <label className="block font-mono text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">
+                        <label className="block font-mono text-[0.7rem] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">
                             Appréciation générale du jury
                         </label>
                         <textarea

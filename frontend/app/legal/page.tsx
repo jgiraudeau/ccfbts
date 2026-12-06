@@ -20,7 +20,7 @@ export default function LegalNotice() {
 
             <main className="max-w-3xl mx-auto px-6 mt-10">
                 <div className="bg-white p-8 sm:p-10 rounded-xl border border-zinc-200 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-blue-700 mb-2">
+                    <p className="font-mono text-xs uppercase tracking-[0.16em] text-blue-700 mb-2">
                         Informations réglementaires
                     </p>
                     <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-zinc-950 mb-8">
@@ -37,7 +37,7 @@ export default function LegalNotice() {
                                 <p className="font-medium text-zinc-900">Responsable : Plateforme CCF BTS NDRC</p>
                                 <p>Plateforme d&apos;accompagnement numérique BTS NDRC</p>
                                 <p>Contact : Adressez-vous à votre formateur référent</p>
-                                <div className="flex items-center gap-1.5 text-blue-700 pt-1 font-mono text-[11px]">
+                                <div className="flex items-center gap-1.5 text-blue-700 pt-1 font-mono text-xs">
                                     <Mail size={13} strokeWidth={1.75} />
                                     <span>support-ndrc@votre-ecole.fr</span>
                                 </div>

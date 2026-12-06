@@ -95,7 +95,7 @@ export default function ContinuousEvaluationForm({ students, defaultExam = 'E6',
             <div className="bg-white rounded-xl border border-zinc-200 shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden print:shadow-none print:border-none print:rounded-none">
                 <div className="bg-tech-grid-dark px-6 py-5 text-white flex items-center justify-between gap-4 border-b border-zinc-800 print:hidden">
                     <div>
-                        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-blue-400 mb-1">
+                        <p className="font-mono text-xs uppercase tracking-[0.16em] text-blue-400 mb-1">
                             Évaluation formative · {selectedExam}
                         </p>
                         <h2 className="text-lg font-semibold tracking-[-0.02em]">
@@ -105,7 +105,7 @@ export default function ContinuousEvaluationForm({ students, defaultExam = 'E6',
                     </div>
                     <div className="bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2.5 text-center shrink-0">
                         <div className="font-mono text-2xl font-semibold text-white tabular-nums">{currentGrade || '—'}</div>
-                        <div className="font-mono text-[10px] text-zinc-400 uppercase tracking-wider">/ 20</div>
+                        <div className="font-mono text-[0.7rem] text-zinc-400 uppercase tracking-wider">/ 20</div>
                     </div>
                 </div>
 
@@ -113,7 +113,7 @@ export default function ContinuousEvaluationForm({ students, defaultExam = 'E6',
                     {/* Sélecteurs */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 print:hidden">
                         <div>
-                            <label className="block font-mono text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Épreuve</label>
+                            <label className="block font-mono text-[0.7rem] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Épreuve</label>
                             <div className="flex bg-zinc-100 p-1 rounded-lg border border-zinc-200/80">
                                 <button
                                     type="button"
@@ -135,7 +135,7 @@ export default function ContinuousEvaluationForm({ students, defaultExam = 'E6',
                         </div>
 
                         <div>
-                            <label className="block font-mono text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Étudiant</label>
+                            <label className="block font-mono text-[0.7rem] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Étudiant</label>
                             <select
                                 className="w-full px-3 py-2 border border-zinc-200 rounded-lg bg-white disabled:bg-zinc-100 disabled:text-zinc-500 text-sm text-zinc-900 focus:border-blue-700 outline-none"
                                 value={selectedStudent}
@@ -148,7 +148,7 @@ export default function ContinuousEvaluationForm({ students, defaultExam = 'E6',
                         </div>
 
                         <div>
-                            <label className="block font-mono text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Domaine</label>
+                            <label className="block font-mono text-[0.7rem] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Domaine</label>
                             <select
                                 className="w-full px-3 py-2 border border-zinc-200 rounded-lg bg-white text-sm text-zinc-900 focus:border-blue-700 outline-none"
                                 value={selectedDomain}
@@ -178,7 +178,7 @@ export default function ContinuousEvaluationForm({ students, defaultExam = 'E6',
                                         <span className="font-semibold text-zinc-950 block text-sm">{skill.name}</span>
                                         <div className="mt-2 flex flex-wrap gap-1.5">
                                             {skill.criteria.map((crt, idx) => (
-                                                <span key={idx} className="bg-white border border-zinc-200 text-[11px] px-2 py-0.5 rounded-md text-zinc-500">{crt}</span>
+                                                <span key={idx} className="bg-white border border-zinc-200 text-xs px-2 py-0.5 rounded-md text-zinc-500">{crt}</span>
                                             ))}
                                         </div>
                                     </div>
@@ -217,7 +217,7 @@ export default function ContinuousEvaluationForm({ students, defaultExam = 'E6',
                     </div>
 
                     <div className="print:hidden">
-                        <label className="font-mono text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5 block">
+                        <label className="font-mono text-[0.7rem] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5 block">
                             Commentaire / Feedback
                         </label>
                         <textarea

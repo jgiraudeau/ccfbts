@@ -185,7 +185,7 @@ export default function TeacherDashboard() {
         <div className="p-6 lg:p-8 max-w-6xl mx-auto space-y-6 animate-fade-in">
             {/* Header */}
             <div className="border-b border-zinc-200 pb-5">
-                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-blue-700 mb-1">
+                <p className="font-mono text-xs uppercase tracking-[0.16em] text-blue-700 mb-1">
                     Supervision
                 </p>
                 <h1 className="text-2xl font-semibold tracking-[-0.025em] text-zinc-950">
@@ -283,7 +283,7 @@ export default function TeacherDashboard() {
                         <h2 className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-zinc-500">
                             Étudiants
                         </h2>
-                        <span className="font-mono text-[11px] bg-zinc-100 border border-zinc-200 text-zinc-600 px-2 py-0.5 rounded">
+                        <span className="font-mono text-xs bg-zinc-100 border border-zinc-200 text-zinc-600 px-2 py-0.5 rounded">
                             {students.length}
                         </span>
                     </div>
@@ -301,8 +301,8 @@ export default function TeacherDashboard() {
                             .map(([className, classStudents]) => (
                                 <div key={className} className="space-y-2">
                                     <div className="flex items-center justify-between px-2.5 py-1.5 bg-zinc-100 border border-zinc-200/80 rounded-lg">
-                                        <span className="font-mono text-[11px] font-semibold text-zinc-700 uppercase tracking-wider">{className}</span>
-                                        <span className="font-mono text-[10px] text-zinc-500">{classStudents.length}</span>
+                                        <span className="font-mono text-xs font-semibold text-zinc-700 uppercase tracking-wider">{className}</span>
+                                        <span className="font-mono text-[0.7rem] text-zinc-500">{classStudents.length}</span>
                                     </div>
                                     {classStudents.map((student) => {
                                         const stats = getStudentStats(student.id);
@@ -321,15 +321,15 @@ export default function TeacherDashboard() {
                                                 <div className="flex justify-between items-start gap-2">
                                                     <div className="min-w-0">
                                                         <h3 className="text-sm font-semibold text-zinc-950 truncate">{student.name}</h3>
-                                                        <p className="text-[11px] font-mono text-zinc-400 truncate mt-0.5">{student.email}</p>
+                                                        <p className="text-xs font-mono text-zinc-400 truncate mt-0.5">{student.email}</p>
                                                     </div>
                                                     {stats.pending > 0 && (
-                                                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-amber-50 border border-amber-200 text-amber-700 rounded font-mono text-[10px] shrink-0">
+                                                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-amber-50 border border-amber-200 text-amber-700 rounded font-mono text-[0.7rem] shrink-0">
                                                             {stats.pending}
                                                         </span>
                                                     )}
                                                 </div>
-                                                <div className="flex flex-wrap gap-1.5 text-[11px] font-mono mt-2.5">
+                                                <div className="flex flex-wrap gap-1.5 text-xs font-mono mt-2.5">
                                                     {stats.countE4 > 0 && (
                                                         <span className="text-blue-700 bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded">
                                                             {stats.countE4} E4
@@ -365,7 +365,7 @@ export default function TeacherDashboard() {
                         <h2 className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-zinc-500">
                             {selectedStudent ? `Soumissions · ${selectedStudent.name}` : 'Toutes les soumissions'}
                         </h2>
-                        <span className="font-mono text-[11px] text-zinc-400">
+                        <span className="font-mono text-xs text-zinc-400">
                             {displayedSubmissions.length} élément{displayedSubmissions.length > 1 ? 's' : ''}
                         </span>
                     </div>
@@ -391,7 +391,7 @@ export default function TeacherDashboard() {
                                                     {submission.student_name}
                                                 </span>
                                             )}
-                                            <span className="inline-flex items-center gap-1.5 font-mono text-[11px]">
+                                            <span className="inline-flex items-center gap-1.5 font-mono text-xs">
                                                 <Calendar size={12} strokeWidth={1.75} className="text-zinc-400" />
                                                 {formatDate(submission.submitted_at)}
                                             </span>

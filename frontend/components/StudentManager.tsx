@@ -165,7 +165,7 @@ export default function StudentManager({ students, onAdd, onRemove, onBack, onCl
 
             <div className="bg-white rounded-xl border border-zinc-200 p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-8">
                 <div className="border-b border-zinc-200 pb-4">
-                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-blue-700 mb-1">Paramètres</p>
+                    <p className="font-mono text-xs uppercase tracking-[0.16em] text-blue-700 mb-1">Paramètres</p>
                     <h2 className="text-xl font-semibold text-zinc-950 flex items-center gap-2">
                         <Users size={18} strokeWidth={1.75} className="text-zinc-400" />
                         Gestion des étudiants
@@ -174,7 +174,7 @@ export default function StudentManager({ students, onAdd, onRemove, onBack, onCl
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-3">
-                        <h3 className="font-mono text-[11px] font-semibold text-zinc-500 uppercase tracking-[0.14em]">Ajout manuel</h3>
+                        <h3 className="font-mono text-xs font-semibold text-zinc-500 uppercase tracking-[0.14em]">Ajout manuel</h3>
                         <form onSubmit={handleManualAdd} className="flex gap-2">
                             <input
                                 type="text"
@@ -191,7 +191,7 @@ export default function StudentManager({ students, onAdd, onRemove, onBack, onCl
 
                     <div className="space-y-3">
                         <div className="flex justify-between items-center gap-2">
-                            <h3 className="font-mono text-[11px] font-semibold text-zinc-500 uppercase tracking-[0.14em]">Import Excel / CSV</h3>
+                            <h3 className="font-mono text-xs font-semibold text-zinc-500 uppercase tracking-[0.14em]">Import Excel / CSV</h3>
                             <div className="flex items-center gap-2">
                                 <button
                                     onClick={downloadTemplate}
@@ -211,7 +211,7 @@ export default function StudentManager({ students, onAdd, onRemove, onBack, onCl
                                         onAdd(dummyStudents);
                                         alert("5 étudiants de test générés.");
                                     }}
-                                    className="text-[11px] text-zinc-600 hover:text-zinc-950 inline-flex items-center gap-1 font-medium border border-zinc-200 bg-zinc-50 px-2 py-0.5 rounded-md"
+                                    className="text-xs text-zinc-600 hover:text-zinc-950 inline-flex items-center gap-1 font-medium border border-zinc-200 bg-zinc-50 px-2 py-0.5 rounded-md"
                                 >
                                     Jeu test
                                 </button>
@@ -227,7 +227,7 @@ export default function StudentManager({ students, onAdd, onRemove, onBack, onCl
                         >
                             <UploadCloud size={24} strokeWidth={1.75} className="mx-auto text-zinc-400 mb-2" />
                             <p className="text-xs font-medium text-zinc-700">Glissez un fichier ici ou cliquez pour parcourir</p>
-                            <p className="font-mono text-[11px] text-zinc-400 mt-1">.xlsx · .xls · .csv</p>
+                            <p className="font-mono text-xs text-zinc-400 mt-1">.xlsx · .xls · .csv</p>
                             <input id="fileInput" type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={handleFileSelect} />
                         </div>
 
@@ -241,10 +241,10 @@ export default function StudentManager({ students, onAdd, onRemove, onBack, onCl
                 {/* Liste Actuelle */}
                 <div>
                     <div className="flex items-center justify-between mb-3">
-                        <h3 className="font-mono text-[11px] font-semibold text-zinc-500 uppercase tracking-[0.14em]">
+                        <h3 className="font-mono text-xs font-semibold text-zinc-500 uppercase tracking-[0.14em]">
                             Liste actuelle
                         </h3>
-                        <span className="font-mono text-[11px] text-zinc-400">{students.length} étudiants</span>
+                        <span className="font-mono text-xs text-zinc-400">{students.length} étudiants</span>
                     </div>
                     <div className="bg-zinc-50 rounded-xl p-3 max-h-80 overflow-y-auto border border-zinc-200">
                         {students.length === 0 ? (

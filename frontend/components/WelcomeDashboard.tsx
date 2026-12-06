@@ -85,18 +85,18 @@ export default function WelcomeDashboard({ onNavigate }: WelcomeDashboardProps) 
             >
                 <div>
                     <div className="flex items-center justify-between mb-4">
-                        <div className="w-9 h-9 rounded-lg bg-zinc-100 border border-zinc-200/80 text-zinc-700 group-hover:bg-blue-50 group-hover:text-blue-700 group-hover:border-blue-200 flex items-center justify-center transition-colors">
-                            <Icon size={18} strokeWidth={1.75} />
+                        <div className="w-10 h-10 rounded-lg bg-zinc-100 border border-zinc-200/80 text-zinc-700 group-hover:bg-blue-50 group-hover:text-blue-700 group-hover:border-blue-200 flex items-center justify-center transition-colors">
+                            <Icon size={20} strokeWidth={1.75} />
                         </div>
                         <div className="flex items-center gap-1.5">
-                            <span className="font-mono text-[10px] text-zinc-400 tracking-wider">{mod.code}</span>
-                            <ArrowUpRight size={15} strokeWidth={1.75} className="text-zinc-300 group-hover:text-blue-700 transition-colors" />
+                            <span className="font-mono text-[0.7rem] text-zinc-400 tracking-wider">{mod.code}</span>
+                            <ArrowUpRight size={16} strokeWidth={1.75} className="text-zinc-300 group-hover:text-blue-700 transition-colors" />
                         </div>
                     </div>
-                    <h3 className="text-[15px] font-semibold text-zinc-950 mb-1.5 group-hover:text-blue-700 transition-colors">
+                    <h3 className="text-base font-semibold text-zinc-950 mb-1.5 group-hover:text-blue-700 transition-colors">
                         {mod.title}
                     </h3>
-                    <p className="text-xs text-zinc-500 leading-relaxed">
+                    <p className="text-sm text-zinc-500 leading-relaxed">
                         {mod.description}
                     </p>
                 </div>
@@ -109,7 +109,7 @@ export default function WelcomeDashboard({ onNavigate }: WelcomeDashboardProps) 
             {/* Header */}
             <div className="border-b border-zinc-200 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
-                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-blue-700 mb-1.5">
+                    <p className="font-mono text-xs uppercase tracking-[0.16em] text-blue-700 mb-1.5">
                         Espace Formateur
                     </p>
                     <h1 className="text-2xl font-semibold tracking-[-0.025em] text-zinc-950">
@@ -130,7 +130,7 @@ export default function WelcomeDashboard({ onNavigate }: WelcomeDashboardProps) 
                     <h2 className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-zinc-500">
                         Bloc E4 — Relation Client &amp; Négociation-Vente
                     </h2>
-                    <span className="font-mono text-[10px] text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">COEFF. 5</span>
+                    <span className="font-mono text-[0.7rem] text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">COEFF. 5</span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {e4Modules.map(renderModuleCard)}
@@ -143,7 +143,7 @@ export default function WelcomeDashboard({ onNavigate }: WelcomeDashboardProps) 
                     <h2 className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-zinc-500">
                         Bloc E6 — Relation Client &amp; Animation de Réseaux
                     </h2>
-                    <span className="font-mono text-[10px] text-zinc-600 bg-zinc-100 border border-zinc-200 px-2 py-0.5 rounded">COEFF. 3</span>
+                    <span className="font-mono text-[0.7rem] text-zinc-600 bg-zinc-100 border border-zinc-200 px-2 py-0.5 rounded">COEFF. 3</span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {e6Modules.map(renderModuleCard)}
@@ -166,7 +166,7 @@ export default function WelcomeDashboard({ onNavigate }: WelcomeDashboardProps) 
             <section className="bg-white rounded-xl border border-zinc-200 p-6">
                 <div className="flex items-center justify-between mb-5">
                     <h2 className="text-sm font-semibold text-zinc-950">Flux de mise en route</h2>
-                    <span className="font-mono text-[11px] text-zinc-400">3 ÉTAPES</span>
+                    <span className="font-mono text-xs text-zinc-400">3 ÉTAPES</span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div className="flex items-start gap-3">

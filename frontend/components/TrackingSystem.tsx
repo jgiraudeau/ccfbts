@@ -138,7 +138,7 @@ export default function TrackingSystem({
         };
         const badge = badges[user.role as keyof typeof badges] || badges.student;
         return (
-            <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 bg-zinc-100 border border-zinc-200 ${badge.text} text-[11px] font-mono uppercase tracking-wider rounded-md`}>
+            <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 bg-zinc-100 border border-zinc-200 ${badge.text} text-xs font-mono uppercase tracking-wider rounded-md`}>
                 <span className={`w-1.5 h-1.5 rounded-full ${badge.dot}`} />
                 {badge.label}
             </span>
@@ -157,12 +157,12 @@ export default function TrackingSystem({
                         onClick={() => onSelectView(user.role === 'admin' ? 'admin' : user.role === 'student' ? 'deadlines' : 'welcome')}
                         className="text-left focus:outline-none"
                     >
-                        <BrandLogo size="sm" variant="dark" subtitle="BTS NDRC" />
+                        <BrandLogo size="md" variant="dark" subtitle="BTS NDRC" />
                     </button>
 
                     <div className="flex items-center gap-3">
                         <div className="hidden md:flex items-center gap-2.5">
-                            <div className="w-7 h-7 rounded-md bg-zinc-100 border border-zinc-200 flex items-center justify-center text-zinc-700 font-mono font-semibold text-[11px]">
+                            <div className="w-7 h-7 rounded-md bg-zinc-100 border border-zinc-200 flex items-center justify-center text-zinc-700 font-mono font-semibold text-xs">
                                 {user.name?.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase() || 'U'}
                             </div>
                             <span className="text-sm font-medium text-zinc-900">{user.name}</span>
@@ -186,7 +186,7 @@ export default function TrackingSystem({
                     <div className="p-3 space-y-5">
                         {sections.map((section) => (
                             <div key={section}>
-                                <p className="px-3 mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
+                                <p className="px-3 mb-1.5 font-mono text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-zinc-400">
                                     {section}
                                 </p>
                                 <nav className="space-y-0.5">
@@ -205,7 +205,7 @@ export default function TrackingSystem({
                                                         onSelectView(view.id);
                                                     }
                                                 }}
-                                                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition-colors relative ${
+                                                className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm transition-colors relative ${
                                                     isActive
                                                         ? 'bg-blue-50/80 text-blue-700 font-semibold'
                                                         : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80 font-medium'
@@ -214,7 +214,7 @@ export default function TrackingSystem({
                                                 {isActive && (
                                                     <span className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] bg-blue-700 rounded-r" />
                                                 )}
-                                                <Icon size={16} strokeWidth={1.75} className={isActive ? 'text-blue-700' : 'text-zinc-400'} />
+                                                <Icon size={18} strokeWidth={1.75} className={isActive ? 'text-blue-700' : 'text-zinc-400'} />
                                                 <span>{view.label}</span>
                                             </button>
                                         );
@@ -232,7 +232,7 @@ export default function TrackingSystem({
                     </div>
                     <footer className="py-5 border-t border-zinc-200 text-xs text-zinc-500 print:hidden bg-white">
                         <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-3">
-                            <span className="font-mono text-[11px] text-zinc-400">© {new Date().getFullYear()} CCF.NDRC — BTS NDRC</span>
+                            <span className="font-mono text-xs text-zinc-400">© {new Date().getFullYear()} CCF.NDRC — BTS NDRC</span>
                             <div className="flex items-center gap-5">
                                 <Link href="/privacy" className="hover:text-zinc-900 transition-colors">
                                     Politique de confidentialité

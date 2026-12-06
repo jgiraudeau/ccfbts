@@ -112,12 +112,12 @@ export default function LoginPage({ onTeacherLogin, onStudentLogin }: LoginPageP
                 <div className="animate-fade-in">
                     <div className="flex items-center justify-between mb-16">
                         <BrandLogo size="md" variant="light" subtitle="Évaluation & Suivi" />
-                        <span className="font-mono text-[11px] text-zinc-400 border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 rounded-md tracking-wider">
+                        <span className="font-mono text-xs text-zinc-400 border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 rounded-md tracking-wider">
                             BTS NDRC · E4 / E6
                         </span>
                     </div>
 
-                    <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-blue-400 mb-4">
+                    <p className="font-mono text-xs uppercase tracking-[0.18em] text-blue-400 mb-4">
                         Environnement pédagogique
                     </p>
                     <h1 className="text-3xl xl:text-[38px] font-semibold tracking-[-0.03em] leading-[1.15] text-white mb-5 max-w-md">
@@ -166,7 +166,7 @@ export default function LoginPage({ onTeacherLogin, onStudentLogin }: LoginPageP
                     </div>
                 </div>
 
-                <div className="pt-8 border-t border-zinc-800/80 flex items-center justify-between text-[11px] font-mono text-zinc-500">
+                <div className="pt-8 border-t border-zinc-800/80 flex items-center justify-between text-xs font-mono text-zinc-500">
                     <span>ACCÈS SÉCURISÉ · RGPD</span>
                     <span>SESSION {new Date().getFullYear()}</span>
                 </div>
@@ -181,7 +181,7 @@ export default function LoginPage({ onTeacherLogin, onStudentLogin }: LoginPageP
 
                 <div className="w-full max-w-[420px]">
                     <div className="mb-6">
-                        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500 mb-1.5">
+                        <p className="font-mono text-xs uppercase tracking-[0.16em] text-zinc-500 mb-1.5">
                             Authentification
                         </p>
                         <h2 className="text-2xl font-semibold tracking-[-0.02em] text-zinc-950">
@@ -372,7 +372,7 @@ export default function LoginPage({ onTeacherLogin, onStudentLogin }: LoginPageP
                                                     placeholder="prenom-nom"
                                                 />
                                             </div>
-                                            <p className="text-[11px] text-zinc-400 mt-1">
+                                            <p className="text-xs text-zinc-400 mt-1">
                                                 Identifiant communiqué par votre formateur.
                                             </p>
                                         </div>
@@ -430,7 +430,7 @@ export default function LoginPage({ onTeacherLogin, onStudentLogin }: LoginPageP
                     </div>
 
                     <div className="mt-6 flex items-center justify-between text-xs text-zinc-500 px-1">
-                        <span className="font-mono text-[11px]">© {new Date().getFullYear()} CCF.NDRC</span>
+                        <span className="font-mono text-xs">© {new Date().getFullYear()} CCF.NDRC</span>
                         <div className="flex items-center gap-4">
                             <Link href="/privacy" className="hover:text-zinc-900 transition-colors">
                                 Confidentialité

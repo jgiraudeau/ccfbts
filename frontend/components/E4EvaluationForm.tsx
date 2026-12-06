@@ -183,11 +183,11 @@ export default function E4EvaluationForm({ students, onSave, onCancel, initialDa
                 {/* Colonne Gauche : Candidat & Contexte */}
                 <div className="lg:col-span-1 space-y-4 print:hidden">
                     <div className="bg-zinc-950 text-white rounded-xl p-5 border border-zinc-800">
-                        <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400 mb-1">Note provisoire E4</div>
+                        <div className="font-mono text-[0.7rem] uppercase tracking-[0.16em] text-zinc-400 mb-1">Note provisoire E4</div>
                         <div className="font-mono text-4xl font-semibold tabular-nums text-white">
                             {currentGrade || '—'}<span className="text-base text-zinc-400 font-normal"> /20</span>
                         </div>
-                        <div className="font-mono text-[11px] text-blue-400 mt-2">COEFFICIENT 5 · ANNEXE V-4</div>
+                        <div className="font-mono text-xs text-blue-400 mt-2">COEFFICIENT 5 · ANNEXE V-4</div>
                     </div>
 
                     <div className="bg-white rounded-xl border border-zinc-200 p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-4">
