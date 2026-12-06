@@ -170,7 +170,7 @@ export default function PlanningManager() {
     };
 
     return (
-        <div className="p-6 lg:p-8 max-w-6xl mx-auto space-y-6 animate-fade-in">
+        <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-6 animate-fade-in">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-zinc-200 pb-5">
                 <div>
@@ -254,7 +254,7 @@ export default function PlanningManager() {
                                     </div>
                                     <button
                                         onClick={() => deleteDeadline(deadline.id)}
-                                        className="opacity-0 group-hover:opacity-100 p-1.5 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"
+                                        className="opacity-100 lg:opacity-0 lg:group-hover:opacity-100 p-1.5 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"
                                         title="Supprimer"
                                     >
                                         <Trash2 size={14} strokeWidth={1.75} />

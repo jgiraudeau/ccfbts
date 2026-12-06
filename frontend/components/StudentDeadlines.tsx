@@ -190,7 +190,7 @@ export default function StudentDeadlines() {
         .sort((a, b) => new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime());
 
     return (
-        <div className="p-6 lg:p-8 max-w-5xl mx-auto space-y-6 animate-fade-in">
+        <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto space-y-6 animate-fade-in">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-zinc-200 pb-5">
                 <div>

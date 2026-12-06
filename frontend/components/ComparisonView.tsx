@@ -111,7 +111,7 @@ export default function ComparisonView({ student, evaluations, finalEvaluation, 
                             </div>
 
                             <div className="p-5 space-y-5">
-                                <div className="grid grid-cols-3 gap-3 text-center">
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
                                     <div className="bg-zinc-50 rounded-lg p-4 border border-zinc-200">
                                         <div className="font-mono text-[0.7rem] text-zinc-500 uppercase tracking-wider mb-1">Moy. formative</div>
                                         <div className="font-mono text-xl font-semibold text-zinc-800 tabular-nums">{contScore || '—'}</div>

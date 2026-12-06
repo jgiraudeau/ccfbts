@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import {
     FileCheck, LayoutGrid, SlidersHorizontal, ClipboardCheck, Plus, Terminal,
-    TrendingUp, Users, UserX, BarChart2, FolderOpen, CalendarRange, Home as HomeIcon, LogOut, ShieldCheck
+    TrendingUp, Users, UserX, BarChart2, FolderOpen, CalendarRange, Home as HomeIcon, LogOut, ShieldCheck, Menu, X
 } from "lucide-react";
 import BrandLogo from '../components/BrandLogo';
 import {
@@ -117,6 +117,7 @@ export default function Home() {
     // App Mode: 'evaluation' (CCF grids E4/E6) or 'tracking' (navigation & modules)
     const [appMode, setAppMode] = useState<'evaluation' | 'tracking'>('tracking');
     const [trackingView, setTrackingView] = useState<string>('welcome');
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     // Sync default tracking view when user role changes
     useEffect(() => {
@@ -131,6 +132,7 @@ export default function Home() {
         setEditingItem(null);
         setActiveStudentId(null);
         setView('dashboard');
+        setMobileMenuOpen(false);
         setAppMode('evaluation');
     };
 
@@ -138,6 +140,7 @@ export default function Home() {
         setTrackingView(viewId);
         setEditingItem(null);
         setView('dashboard');
+        setMobileMenuOpen(false);
         setAppMode('tracking');
     };
 
@@ -580,16 +583,27 @@ export default function Home() {
 
     // --- Rendu Professeur (Mode Évaluation CCF) ---
     return (
-        <div className="min-h-screen bg-zinc-50 font-sans text-zinc-950 flex flex-col">
-            <header className="h-14 bg-white/95 backdrop-blur-sm sticky top-0 z-50 border-b border-zinc-200 px-5 print:hidden">
-                <div className="h-full flex justify-between items-center">
-                    <button
-                        type="button"
-                        onClick={() => { setView('dashboard'); setEditingItem(null); }}
-                        className="text-left focus:outline-none"
-                    >
-                        <BrandLogo size="md" variant="dark" subtitle={`CCF · ${selectedBlock}`} />
-                    </button>
+        <div className="min-h-screen bg-zinc-50 font-sans text-zinc-950 flex flex-col overflow-x-hidden">
+            <header className="h-14 bg-white/95 backdrop-blur-sm sticky top-0 z-50 border-b border-zinc-200 px-4 sm:px-5 print:hidden">
+                <div className="h-full flex justify-between items-center gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                        <button
+                            type="button"
+                            onClick={() => setMobileMenuOpen(prev => !prev)}
+                            className="lg:hidden p-2 -ml-1.5 text-zinc-700 hover:bg-zinc-100 rounded-lg transition-colors"
+                            aria-label={mobileMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+                            aria-expanded={mobileMenuOpen}
+                        >
+                            {mobileMenuOpen ? <X size={20} strokeWidth={1.75} /> : <Menu size={20} strokeWidth={1.75} />}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => { setMobileMenuOpen(false); setView('dashboard'); setEditingItem(null); }}
+                            className="text-left focus:outline-none truncate"
+                        >
+                            <BrandLogo size="md" variant="dark" subtitle={`CCF · ${selectedBlock}`} />
+                        </button>
+                    </div>
 
                     {/* Sélecteur rapide d'épreuve (centre) */}
                     <div className="hidden sm:flex bg-zinc-100 p-1 rounded-lg border border-zinc-200/80 text-xs font-medium">
@@ -608,7 +622,7 @@ export default function Home() {
                     </div>
 
                     {/* Utilisateur & déconnexion */}
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
                         <div className="hidden md:flex items-center gap-2.5">
                             <div className="w-7 h-7 rounded-md bg-zinc-100 border border-zinc-200 flex items-center justify-center text-zinc-700 font-mono font-semibold text-xs">
                                 {user.name?.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase() || 'P'}
@@ -622,19 +636,47 @@ export default function Home() {
                         <div className="hidden md:block w-px h-5 bg-zinc-200" />
                         <button
                             onClick={() => setUser(null)}
-                            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100 rounded-lg transition-colors border border-zinc-200"
+                            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100 rounded-lg transition-colors border border-zinc-200"
+                            title="Déconnexion"
                         >
-                            <LogOut size={14} strokeWidth={1.75} />
+                            <LogOut size={15} strokeWidth={1.75} />
                             <span className="hidden sm:inline">Déconnexion</span>
                         </button>
                     </div>
                 </div>
             </header>
 
+            {/* Backdrop mobile */}
+            {mobileMenuOpen && (
+                <div
+                    className="lg:hidden fixed inset-0 top-14 bg-zinc-950/40 backdrop-blur-[1px] z-40"
+                    onClick={() => setMobileMenuOpen(false)}
+                    aria-hidden="true"
+                />
+            )}
+
             {appMode === 'evaluation' && (
                 <div className="flex flex-1 print:block">
                     {/* Sidebar harmonisée avec TrackingSystem (Suivi / Bloc E4 / Bloc E6) */}
-                    <aside className="w-60 bg-white border-r border-zinc-200 fixed left-0 top-14 bottom-0 overflow-y-auto z-40 print:hidden">
+                    <aside
+                        className={`w-64 lg:w-60 bg-white border-r border-zinc-200 fixed left-0 top-14 bottom-0 overflow-y-auto z-50 lg:z-40 transition-transform duration-200 ease-out print:hidden ${
+                            mobileMenuOpen ? 'translate-x-0 shadow-xl' : '-translate-x-full lg:translate-x-0'
+                        }`}
+                    >
+                        {/* Identité utilisateur dans le tiroir mobile */}
+                        <div className="md:hidden px-4 py-3.5 border-b border-zinc-200 bg-zinc-50/70 flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                                <div className="w-8 h-8 rounded-md bg-white border border-zinc-200 flex items-center justify-center text-zinc-700 font-mono font-semibold text-xs shrink-0">
+                                    {user.name?.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase() || 'P'}
+                                </div>
+                                <span className="text-sm font-medium text-zinc-900 truncate">{user.name}</span>
+                            </div>
+                            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-zinc-100 border border-zinc-200 text-zinc-700 text-xs font-mono uppercase tracking-wider rounded-md shrink-0">
+                                <span className="w-1.5 h-1.5 rounded-full bg-blue-700" />
+                                Prof
+                            </span>
+                        </div>
+
                         <div className="p-3 space-y-5">
                             <div>
                                 <p className="px-3 mb-1.5 font-mono text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-zinc-400">
@@ -728,7 +770,22 @@ export default function Home() {
                         </div>
                     </aside>
 
-                    <main className="flex-1 max-w-6xl mx-auto px-6 py-7 ml-60 print:ml-0 print:px-0 print:max-w-none">
+                    <main className="flex-1 min-w-0 w-full max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-7 ml-0 lg:ml-60 print:ml-0 print:px-0 print:max-w-none">
+                        {/* Sélecteur E4/E6 visible sur mobile */}
+                        <div className="sm:hidden flex bg-zinc-100 p-1 rounded-lg border border-zinc-200/80 text-xs font-medium mb-4 print:hidden">
+                            <button
+                                onClick={() => openEvaluationBlock('E4')}
+                                className={`flex-1 py-2 rounded-md transition-all font-mono ${selectedBlock === 'E4' ? 'bg-white text-zinc-950 shadow-[0_1px_2px_rgba(0,0,0,0.06)] font-semibold' : 'text-zinc-500'}`}
+                            >
+                                Épreuve E4
+                            </button>
+                            <button
+                                onClick={() => openEvaluationBlock('E6')}
+                                className={`flex-1 py-2 rounded-md transition-all font-mono ${selectedBlock === 'E6' ? 'bg-white text-zinc-950 shadow-[0_1px_2px_rgba(0,0,0,0.06)] font-semibold' : 'text-zinc-500'}`}
+                            >
+                                Épreuve E6
+                            </button>
+                        </div>
                         {view === 'student_portal' && (
                             <StudentPortal
                                 students={students}
@@ -1017,8 +1074,8 @@ export default function Home() {
                     {/* This main is used when sidebar is not showing */}
                 </main>
             )}
-            <footer className="mt-auto py-5 border-t border-zinc-200 text-xs text-zinc-500 print:hidden bg-white ml-60">
-                <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <footer className="mt-auto py-5 border-t border-zinc-200 text-xs text-zinc-500 print:hidden bg-white ml-0 lg:ml-60">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row justify-between items-center gap-3">
                     <span className="font-mono text-xs text-zinc-400">© {new Date().getFullYear()} CCF.NDRC — BTS NDRC</span>
                     <div className="flex items-center gap-5">
                         <Link href="/privacy" className="hover:text-zinc-900 transition-colors">

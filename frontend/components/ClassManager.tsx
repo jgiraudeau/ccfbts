@@ -315,7 +315,7 @@ export default function ClassManager() {
     };
 
     return (
-        <div className="p-6 lg:p-8 max-w-6xl mx-auto space-y-6 animate-fade-in">
+        <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-6 animate-fade-in">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-zinc-200 pb-5">
                 <div>
@@ -478,7 +478,7 @@ export default function ClassManager() {
                                                     </div>
                                                     <button
                                                         onClick={() => removeStudentFromClass(student.id)}
-                                                        className="text-zinc-400 hover:text-red-600 p-1.5 rounded-md hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-all shrink-0"
+                                                        className="text-zinc-400 hover:text-red-600 p-1.5 rounded-md hover:bg-red-50 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-all shrink-0"
                                                         title="Retirer de la classe"
                                                     >
                                                         <X size={15} strokeWidth={1.75} />
@@ -590,7 +590,7 @@ export default function ClassManager() {
                                     </div>
                                     <button
                                         onClick={() => removeStudent(student.id)}
-                                        className="text-zinc-300 hover:text-red-600 opacity-0 group-hover:opacity-100 transition-all p-1"
+                                        className="text-zinc-300 hover:text-red-600 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-all p-1"
                                         title="Supprimer"
                                     >
                                         <Trash2 size={14} strokeWidth={1.75} />

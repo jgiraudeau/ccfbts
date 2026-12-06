@@ -93,7 +93,7 @@ export default function ContinuousEvaluationForm({ students, defaultExam = 'E6',
             </div>
 
             <div className="bg-white rounded-xl border border-zinc-200 shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden print:shadow-none print:border-none print:rounded-none">
-                <div className="bg-tech-grid-dark px-6 py-5 text-white flex items-center justify-between gap-4 border-b border-zinc-800 print:hidden">
+                <div className="bg-tech-grid-dark px-5 sm:px-6 py-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800 print:hidden">
                     <div>
                         <p className="font-mono text-xs uppercase tracking-[0.16em] text-blue-400 mb-1">
                             Évaluation formative · {selectedExam}

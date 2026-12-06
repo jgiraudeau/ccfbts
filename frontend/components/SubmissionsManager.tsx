@@ -203,7 +203,7 @@ export default function SubmissionsManager({ examFilter = 'ALL' }: SubmissionsMa
     }[examFilter];
 
     return (
-        <div className="p-6 lg:p-8 max-w-6xl mx-auto space-y-6 animate-fade-in">
+        <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-6 animate-fade-in">
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-zinc-200 pb-5">
                 <div>
@@ -218,7 +218,7 @@ export default function SubmissionsManager({ examFilter = 'ALL' }: SubmissionsMa
                     </p>
                 </div>
 
-                <div className="flex bg-zinc-100 p-1 rounded-lg border border-zinc-200/80 self-start md:self-auto">
+                <div className="flex bg-zinc-100 p-1 rounded-lg border border-zinc-200/80 self-start md:self-auto overflow-x-auto max-w-full">
                     {['all', 'pending', 'reviewed', 'approved'].map((status) => (
                         <button
                             key={status}

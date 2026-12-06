@@ -289,7 +289,7 @@ export default function StudentPortal({ students, onBack, currentUser, defaultTy
                                 }`}
                             >
                                 <Icon size={15} strokeWidth={1.75} />
-                                <span className="hidden sm:inline">{tab.label}</span>
+                                <span>{tab.label}</span>
                                 {tab.badge !== undefined && (
                                     <span className={`font-mono text-[0.7rem] font-semibold px-1.5 py-0.5 rounded ${
                                         isActive ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-zinc-100 text-zinc-600'

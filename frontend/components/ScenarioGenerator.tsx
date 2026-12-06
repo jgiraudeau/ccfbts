@@ -146,7 +146,7 @@ export default function ScenarioGenerator({ onBack, blockType, students = [] }: 
     };
 
     return (
-        <div className="p-6 lg:p-8 max-w-4xl mx-auto animate-fade-in space-y-6">
+        <div className="p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto animate-fade-in space-y-6">
             <button
                 onClick={onBack}
                 className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-950 transition-colors"

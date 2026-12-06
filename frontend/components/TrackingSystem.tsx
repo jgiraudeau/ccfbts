@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
     LayoutGrid, Users, CalendarRange, FileText, FolderOpen,
-    ShieldCheck, LogOut, Home, ClipboardCheck, Terminal
+    ShieldCheck, LogOut, Home, ClipboardCheck, Terminal, Menu, X
 } from 'lucide-react';
 import Link from 'next/link';
 import BrandLogo from './BrandLogo';
@@ -35,6 +35,7 @@ export default function TrackingSystem({
     appMode = 'tracking',
 }: TrackingSystemProps) {
     const [students, setStudents] = useState<any[]>([]);
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     useEffect(() => {
         const fetchStudents = async () => {
@@ -148,19 +149,33 @@ export default function TrackingSystem({
     const sections = Array.from(new Set(views.map(v => v.section)));
 
     return (
-        <div className="min-h-screen bg-zinc-50 text-zinc-950">
+        <div className="min-h-screen bg-zinc-50 text-zinc-950 overflow-x-hidden">
             {/* Top Navigation Bar */}
             <header className="h-14 bg-white/95 backdrop-blur-sm border-b border-zinc-200 sticky top-0 z-50">
-                <div className="h-full px-5 flex justify-between items-center">
-                    <button
-                        type="button"
-                        onClick={() => onSelectView(user.role === 'admin' ? 'admin' : user.role === 'student' ? 'deadlines' : 'welcome')}
-                        className="text-left focus:outline-none"
-                    >
-                        <BrandLogo size="md" variant="dark" subtitle="BTS NDRC" />
-                    </button>
+                <div className="h-full px-4 sm:px-5 flex justify-between items-center gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                        <button
+                            type="button"
+                            onClick={() => setMobileMenuOpen(prev => !prev)}
+                            className="lg:hidden p-2 -ml-1.5 text-zinc-700 hover:bg-zinc-100 rounded-lg transition-colors"
+                            aria-label={mobileMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+                            aria-expanded={mobileMenuOpen}
+                        >
+                            {mobileMenuOpen ? <X size={20} strokeWidth={1.75} /> : <Menu size={20} strokeWidth={1.75} />}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setMobileMenuOpen(false);
+                                onSelectView(user.role === 'admin' ? 'admin' : user.role === 'student' ? 'deadlines' : 'welcome');
+                            }}
+                            className="text-left focus:outline-none truncate"
+                        >
+                            <BrandLogo size="md" variant="dark" subtitle="BTS NDRC" />
+                        </button>
+                    </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
                         <div className="hidden md:flex items-center gap-2.5">
                             <div className="w-7 h-7 rounded-md bg-zinc-100 border border-zinc-200 flex items-center justify-center text-zinc-700 font-mono font-semibold text-xs">
                                 {user.name?.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase() || 'U'}
@@ -171,18 +186,43 @@ export default function TrackingSystem({
                         <div className="hidden md:block w-px h-5 bg-zinc-200" />
                         <button
                             onClick={onLogout}
-                            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100 rounded-lg transition-colors border border-zinc-200"
+                            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100 rounded-lg transition-colors border border-zinc-200"
+                            title="Déconnexion"
                         >
-                            <LogOut size={14} strokeWidth={1.75} />
+                            <LogOut size={15} strokeWidth={1.75} />
                             <span className="hidden sm:inline">Déconnexion</span>
                         </button>
                     </div>
                 </div>
             </header>
 
+            {/* Backdrop mobile */}
+            {mobileMenuOpen && (
+                <div
+                    className="lg:hidden fixed inset-0 top-14 bg-zinc-950/40 backdrop-blur-[1px] z-40"
+                    onClick={() => setMobileMenuOpen(false)}
+                    aria-hidden="true"
+                />
+            )}
+
             {/* Side Navigation + Content */}
             <div className="flex">
-                <aside className="w-60 bg-white border-r border-zinc-200 fixed left-0 top-14 bottom-0 overflow-y-auto z-40 print:hidden">
+                <aside
+                    className={`w-64 lg:w-60 bg-white border-r border-zinc-200 fixed left-0 top-14 bottom-0 overflow-y-auto z-50 lg:z-40 transition-transform duration-200 ease-out print:hidden ${
+                        mobileMenuOpen ? 'translate-x-0 shadow-xl' : '-translate-x-full lg:translate-x-0'
+                    }`}
+                >
+                    {/* Identité utilisateur dans le tiroir mobile */}
+                    <div className="md:hidden px-4 py-3.5 border-b border-zinc-200 bg-zinc-50/70 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-8 h-8 rounded-md bg-white border border-zinc-200 flex items-center justify-center text-zinc-700 font-mono font-semibold text-xs shrink-0">
+                                {user.name?.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase() || 'U'}
+                            </div>
+                            <span className="text-sm font-medium text-zinc-900 truncate">{user.name}</span>
+                        </div>
+                        {getRoleBadge()}
+                    </div>
+
                     <div className="p-3 space-y-5">
                         {sections.map((section) => (
                             <div key={section}>
@@ -197,6 +237,7 @@ export default function TrackingSystem({
                                             <button
                                                 key={view.id}
                                                 onClick={() => {
+                                                    setMobileMenuOpen(false);
                                                     if (view.action === 'eval_E4') {
                                                         onOpenEvaluation('E4');
                                                     } else if (view.action === 'eval_E6') {
@@ -226,12 +267,12 @@ export default function TrackingSystem({
                 </aside>
 
                 {/* Main Content */}
-                <main className="flex-1 ml-60 min-h-[calc(100vh-3.5rem)] flex flex-col print:ml-0">
+                <main className="flex-1 min-w-0 w-full ml-0 lg:ml-60 min-h-[calc(100vh-3.5rem)] flex flex-col print:ml-0">
                     <div className="flex-1">
                         {renderContent()}
                     </div>
                     <footer className="py-5 border-t border-zinc-200 text-xs text-zinc-500 print:hidden bg-white">
-                        <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-3">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row justify-between items-center gap-3">
                             <span className="font-mono text-xs text-zinc-400">© {new Date().getFullYear()} CCF.NDRC — BTS NDRC</span>
                             <div className="flex items-center gap-5">
                                 <Link href="/privacy" className="hover:text-zinc-900 transition-colors">

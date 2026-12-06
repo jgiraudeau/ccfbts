@@ -155,7 +155,7 @@ export default function AdminPanel() {
     const inactiveTeachers = teachers.filter(t => !t.is_active).length;
 
     return (
-        <div className="p-6 lg:p-8 max-w-6xl mx-auto space-y-6 animate-fade-in">
+        <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-6 animate-fade-in">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-zinc-200 pb-5">
                 <div>

@@ -105,7 +105,7 @@ export default function WelcomeDashboard({ onNavigate }: WelcomeDashboardProps) 
     };
 
     return (
-        <div className="p-6 lg:p-8 max-w-6xl mx-auto space-y-9 animate-fade-in">
+        <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-8 sm:space-y-9 animate-fade-in">
             {/* Header */}
             <div className="border-b border-zinc-200 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>

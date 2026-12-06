@@ -182,7 +182,7 @@ export default function TeacherDashboard() {
         : filteredSubmissions;
 
     return (
-        <div className="p-6 lg:p-8 max-w-6xl mx-auto space-y-6 animate-fade-in">
+        <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-6 animate-fade-in">
             {/* Header */}
             <div className="border-b border-zinc-200 pb-5">
                 <p className="font-mono text-xs uppercase tracking-[0.16em] text-blue-700 mb-1">
@@ -243,7 +243,7 @@ export default function TeacherDashboard() {
                         <Filter size={14} strokeWidth={1.75} />
                         <span>Statut</span>
                     </div>
-                    <div className="flex gap-1 bg-zinc-100 p-1 rounded-lg">
+                    <div className="flex gap-1 bg-zinc-100 p-1 rounded-lg overflow-x-auto max-w-full">
                         {[
                             { value: 'all', label: 'Tous' },
                             { value: 'pending', label: 'En attente' },
@@ -288,7 +288,7 @@ export default function TeacherDashboard() {
                         </span>
                     </div>
 
-                    <div className="space-y-5 overflow-y-auto max-h-[calc(100vh-320px)] pr-1">
+                    <div className="space-y-5 lg:overflow-y-auto lg:max-h-[calc(100vh-320px)] lg:pr-1">
                         {Object.entries(
                             students.reduce((acc, student) => {
                                 const cName = student.class_name || "Sans classe";
